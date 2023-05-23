@@ -1,0 +1,103 @@
+// SPDX-License-Identifier: MIT
+
+pragma solidity ^0.8.18;
+
+import { IERC20 } from "@openzeppelin/contracts/token/ERC20/IERC20.sol";
+import { PaymentStorage } from "../storage/PaymentStorage.sol";
+import "../libraries/Structs.sol";
+
+contract AccountFacet {
+
+    error AmountIsZero();
+    error InvalidValue();
+    error InvalidService();
+    error ServiceIsTerminate();
+    error InsufficientBalance();
+
+    event DepositBalance(address indexed user, uint indexed amount);
+    event DepositSecurity(uint indexed id, uint indexed amount);
+    event WithdrawBalance(address indexed user, uint indexed amount);
+    event WithdrawSecurity(uint indexed id, address indexed operator, uint indexed amount);
+
+    function getAccountType(address _user) external view returns (AccountType) {
+        return PaymentStorage.layout().userAccounts[_user].accountType;
+    }
+
+    function getUserAccount(address _user) external view returns (Account memory) {
+        return PaymentStorage.layout().userAccounts[_user];
+    }
+
+    function getService(uint _id) external view returns (Service memory) {
+        return PaymentStorage.layout().subscription[_id];
+    }
+
+    function getWithdrawSecurityQuota(uint _id) external view returns (uint) {
+        return _withdrawSecurityQuota(_id);
+    }
+
+    function depositBalance(uint _amount) external {
+        if (_amount == 0) revert AmountIsZero();
+
+        PaymentStorage.Layout storage layout = PaymentStorage.layout();
+        IERC20(layout.usdt).transferFrom(msg.sender, address(this), _amount);
+        // Overflow not possible: the sum of all balances is capped by usdt totalSupply, and the sum is preserved by
+        unchecked {
+            layout.userAccounts[msg.sender].balance += _amount;
+        }
+
+        emit DepositBalance(msg.sender, _amount);
+    }
+
+    function depositSecurity(uint _id, uint _amount) external {
+        if (_amount == 0) revert AmountIsZero();
+
+        PaymentStorage.Layout storage layout = PaymentStorage.layout();
+        if (layout.subscription[_id].buyer != msg.sender) revert InvalidService();
+        if (layout.subscription[_id].end) revert ServiceIsTerminate();
+
+        IERC20(layout.usdt).transferFrom(msg.sender, address(this), _amount);
+        layout.subscription[_id].security += _amount;
+
+        emit DepositSecurity(_id, _amount);
+    }
+
+    function withdrawBalance(uint _amount) external {
+        if (_amount == 0) revert InvalidValue();
+        PaymentStorage.Layout storage layout = PaymentStorage.layout();
+        if (layout.userAccounts[msg.sender].balance < _amount) revert InsufficientBalance();
+
+        unchecked {
+            layout.userAccounts[msg.sender].balance -= _amount;
+        }
+        IERC20(layout.usdt).transfer(msg.sender, _amount);
+
+        emit WithdrawBalance(msg.sender, _amount);
+    }
+
+    function withdrawSecurity(uint _id, uint _amount) external {
+        PaymentStorage.Layout storage layout = PaymentStorage.layout();
+        if (layout.subscription[_id].buyer != msg.sender) revert InvalidService();
+        if (layout.subscription[_id].end) revert ServiceIsTerminate();
+        
+        uint quota = _withdrawSecurityQuota(_id);
+        if (quota < _amount) revert InsufficientBalance();
+        IERC20(layout.usdt).transfer(msg.sender, _amount);
+
+        Service storage service = layout.subscription[_id];
+        unchecked {
+            service.security -= _amount;
+        }
+
+        emit WithdrawSecurity(_id, msg.sender, _amount);
+    }
+
+    function _withdrawSecurityQuota(uint _id) internal view returns (uint) {
+        Service memory service = PaymentStorage.layout().subscription[_id];
+        unchecked {
+            uint security = service.security;
+            uint double = service.lastConsume * 2;
+            return double < security ? security - double : 0;
+        }
+    }
+
+}

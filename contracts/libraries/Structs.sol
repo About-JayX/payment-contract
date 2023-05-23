@@ -1,0 +1,21 @@
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.18;
+
+enum AccountType {
+    Personal,
+    Business
+}
+
+// user account
+struct Account {
+    AccountType accountType;
+    uint balance;
+}
+
+struct Service {
+    bool end;
+    address buyer;
+    address seller;
+    uint security;
+    uint lastConsume;
+}
