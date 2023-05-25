@@ -20,7 +20,6 @@ library AccessControlStorage {
     }
 
     bytes32 internal constant DEFAULT_ADMIN_ROLE = 0x00;
-    bytes32 internal constant ORDER_FACTORY_ROLE = keccak256('order.factory.role');
 
     bytes32 internal constant STORAGE_SLOT = keccak256('contracts.storage.AccessControl');
 
@@ -36,11 +35,6 @@ library AccessControlStorage {
     }
 
     function enforceIsOwner() internal view {
-        if (!layout().roles[ORDER_FACTORY_ROLE].members.contains(msg.sender)) 
-            revert NotRoleAuthorizedError(ORDER_FACTORY_ROLE, msg.sender);
-    }
-
-    function enforceIsOrderFactory() internal view {
         if (!layout().roles[DEFAULT_ADMIN_ROLE].members.contains(msg.sender)) 
             revert NotRoleAuthorizedError(DEFAULT_ADMIN_ROLE, msg.sender);
     }
