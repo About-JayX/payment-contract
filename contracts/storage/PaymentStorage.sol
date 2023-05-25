@@ -10,6 +10,7 @@ library PaymentStorage {
 
     struct Layout {
         address usdt;
+        address template;
         mapping(address => Account) userAccounts;
         mapping(bytes32 => Service) subscription;
     }
