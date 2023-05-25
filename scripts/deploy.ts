@@ -32,7 +32,8 @@ const main = async () => {
         'DiamondLoupeFacet',
         'RolesFacet',
         'AccountFacet',
-        'ManagerFacet'
+        'ManagerFacet',
+        'OrderFacet'
     ];
     const cut = [];
     for (const FacetName of FacetNames) {
