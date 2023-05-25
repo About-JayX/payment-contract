@@ -34,6 +34,13 @@ const main = async (args: any) => {
     await diamondInit.deployed();
     console.log('📦 DiamondInit deployed:', diamondInit.address);
 
+    const templateFactory = await ethers.getContractFactory("Template");
+    const template = await templateFactory.deploy();
+    console.log(`\n🚧 Waiting transaction ${template.deployTransaction.hash} to be confirmed...`);
+    await template.deployed();
+    console.log('📦 Template deployed:', template.address);
+    contractAddresses["Template"] = template.address;
+
     console.log(`\n🔔 Deploying facets`);
     const facets = [
         'DiamondLoupeFacet',
@@ -56,8 +63,8 @@ const main = async (args: any) => {
         });
     }
 
-    console.log(`\n🔔 Diamond cutting`);
-    const diamondCut= await ethers.getContractAt("IDiamondCut", diamond.address);
+    console.log(`\n🔔 Diamond cut`);
+    const diamondCut = await ethers.getContractAt("IDiamondCut", diamond.address);
     const funcCall = diamondInit.interface.encodeFunctionData("init");
     const tx = await diamondCut.diamondCut(
         cut,
@@ -73,6 +80,16 @@ const main = async (args: any) => {
         contractAddresses["Facets"] = faucetAddresses;
         save_contract_address(contractAddresses);
     }
+
+    const payment = await ethers.getContractAt("IPayment", diamond.address);
+
+    console.log(`🔔 setUSDTAddress`);
+    const setUSDT = await payment.setUSDTAddress(contractAddresses["USDT"]);
+    await setUSDT.wait();
+
+    console.log(`🔔 setTemplateAddress`);
+    const setTemplate = await payment.setTemplateAddress(template.address);
+    await setTemplate.wait();
 
     console.log(`\nDone!`);
 }
