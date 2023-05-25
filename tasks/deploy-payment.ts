@@ -1,0 +1,84 @@
+// @ts-nocheck
+import { task, types } from "hardhat/config";
+import { FacetCutAction, getSelectors } from "../scripts/libraries/diamond";
+import { get_contract_address, save_contract_address } from "../scripts/common";
+
+const main = async (args: any) => {
+    console.log(`\n🌐 Deploying payment contract to ${network.name}`);
+
+    console.log(`\n💻 Compiling contract...\n`);
+    // @ts-ignore
+    await run("compile");
+
+    const [owner] = await ethers.getSigners();
+    const contractAddresses = get_contract_address();
+    const faucetAddresses: {[key: string]: string} = {};
+
+    const DiamondCutFacet = await ethers.getContractFactory('DiamondCutFacet');
+    const diamondCutFacet = await DiamondCutFacet.deploy();
+    console.log(`\n🚧 Waiting transaction ${diamondCutFacet.deployTransaction.hash} to be confirmed...`);
+    await diamondCutFacet.deployed();
+    console.log('📦 DiamondCutFacet deployed:', diamondCutFacet.address);
+    faucetAddresses["DiamondCutFacet"] = diamondCutFacet.address;
+
+    const Diamond = await ethers.getContractFactory('Payment');
+    const diamond = await Diamond.deploy(owner.address, diamondCutFacet.address);
+    console.log(`\n🚧 Waiting transaction ${diamond.deployTransaction.hash} to be confirmed...`);
+    await diamond.deployed();
+    console.log('📦 Diamond deployed:', diamond.address);
+    contractAddresses["Payment"] = diamond.address;
+
+    const DiamondInit = await ethers.getContractFactory('DiamondInit');
+    const diamondInit = await DiamondInit.deploy();
+    console.log(`\n🚧 Waiting transaction ${diamondInit.deployTransaction.hash} to be confirmed...`);
+    await diamondInit.deployed();
+    console.log('📦 DiamondInit deployed:', diamondInit.address);
+
+    console.log(`\n🔔 Deploying facets`);
+    const facets = [
+        'DiamondLoupeFacet',
+        'RolesFacet',
+        'AccountFacet',
+        'ManagerFacet',
+        'OrderFacet'
+    ]
+    const cut = [];
+    for (const f of facets) {
+        const factory = await ethers.getContractFactory(f);
+        const facet = await factory.deploy();
+        await facet.deployed();
+        console.log(`📦 ${f} deployed: ${facet.address}`);
+        faucetAddresses[f] = facet.address;
+        cut.push({
+            facetAddress: facet.address,
+            action: FacetCutAction.Add,
+            functionSelectors: getSelectors(facet)
+        });
+    }
+
+    console.log(`\n🔔 Diamond cutting`);
+    const diamondCut= await ethers.getContractAt("IDiamondCut", diamond.address);
+    const funcCall = diamondInit.interface.encodeFunctionData("init");
+    const tx = await diamondCut.diamondCut(
+        cut,
+        diamondInit.address,
+        funcCall
+    );
+    const receipt = await tx.wait();
+    if (!receipt.status) {
+        throw Error(`\nDiamond upgrade failed: ${tx.hash}`);
+    }
+
+    if (args.save) {
+        contractAddresses["Facets"] = faucetAddresses;
+        save_contract_address(contractAddresses);
+    }
+
+    console.log(`\nDone!`);
+}
+
+task("deploy-payment", "")
+    .addOptionalParam("verify", "Set to true to verify contract", false, types.boolean)
+    .addOptionalParam("save", "", true, types.boolean)
+    .setAction(main)
+

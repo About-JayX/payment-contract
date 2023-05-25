@@ -52,12 +52,10 @@ const main = async () => {
     console.log('');
     console.log('Diamond Cut:', cut);
     const diamondCut = await ethers.getContractAt('IDiamondCut', diamond.address);
-    let tx;
-    let receipt;
     const functionCall = diamondInit.interface.encodeFunctionData("init");
-    tx = await diamondCut.diamondCut(cut, diamondInit.address, functionCall);
+    const tx = await diamondCut.diamondCut(cut, diamondInit.address, functionCall);
     console.log('Diamond cut tx: ', tx.hash);
-    receipt = await tx.wait();
+    const receipt = await tx.wait();
     if (!receipt.status) {
         throw Error(`Diamond upgrade failed: ${tx.hash}`);
     }
