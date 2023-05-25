@@ -45,6 +45,8 @@ interface IPayment {
     // ManagerFacet
     function setUSDTAddress(address _addr) external;
 
+    function setTemplateAddress(address _addr) external;
+
     function setAccountType(address _user, AccountType _type) external;
 
     function terminateByBusiness(bytes32 _id, uint _amount) external;

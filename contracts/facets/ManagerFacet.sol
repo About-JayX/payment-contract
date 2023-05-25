@@ -26,6 +26,13 @@ contract ManagerFacet {
         PaymentStorage.layout().usdt = _addr;
     }
 
+    function setTemplateAddress(address _addr) external {
+        if (_addr == address(0)) revert AddressIsZero();
+        AccessControlStorage.enforceIsOwner();
+
+        PaymentStorage.layout().template = _addr;
+    }
+
     function setAccountType(address _user, AccountType _type) external {
         if (_user == address(0)) revert AddressIsZero();
         AccessControlStorage.enforceIsOwner();

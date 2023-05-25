@@ -7,10 +7,6 @@ import { AccessControlStorage } from "../storage/AccessControlStorage.sol";
 import { ITemplate } from "../interfaces/ITemplate.sol";
 import { Service, AccountType } from "../libraries/Structs.sol";
 
-interface IPayment {
-    function subscribe(bytes32 _id, address _buyer, address _seller, uint _amount) external;
-}
-
 contract OrderFacet {
 
     error InvalidID();
