@@ -8,17 +8,15 @@ import "../libraries/Structs.sol";
 
 contract ManagerFacet {
 
-    error InvalidID();
+    
     error AmountIsZero();
     error AddressIsZero();
     error ArrayMismatch();
     error InvalidService();
-    error AccountTypeLimit();
     error ServiceIsTerminate();
     error InsufficientSecurity();
 
     event AccountTypeChange(address indexed user, uint indexed accountType);
-    event SubscribeService(bytes32 indexed id, address indexed buyer, address indexed seller, uint deposit);
     event TerminateService(bytes32 indexed id, address indexed operator, address buyer, address seller, uint amount);
 
     function setUSDTAddress(address _addr) external {
@@ -43,13 +41,6 @@ contract ManagerFacet {
     // for admin to terminate any user
     function terminateByOwner(bytes32 _id, uint _amount) external {
         _terminate(_id, _amount, true);
-    }
-
-    function subscribe(bytes32 _id, address _buyer, address _seller, uint _amount) external {
-        if (_buyer == address(0)) revert AddressIsZero();
-        if (_amount == 0) revert AmountIsZero();
-        AccessControlStorage.enforceIsOrderFactory();
-        _handleSubscribe(_id, _buyer, _seller, _amount);
     }
 
     function billing(
@@ -93,27 +84,6 @@ contract ManagerFacet {
                 ++i;
             }
         }
-    }
-
-    function _handleSubscribe(
-        bytes32 _id,
-        address _buyer,
-        address _seller,
-        uint _amount
-    ) internal {
-        PaymentStorage.Layout storage layout = PaymentStorage.layout();
-        if (layout.subscription[_id].buyer != address(0)) revert InvalidID();
-        if (layout.userAccounts[_seller].accountType != AccountType.Business) revert AccountTypeLimit();
-
-        Service storage service = layout.subscription[_id];
-        service.buyer = _buyer;
-        service.seller = _seller;
-        unchecked {
-            service.security = _amount;
-            service.lastConsume = _amount / 2;
-        }
-        
-        emit SubscribeService(_id, _buyer, _seller, _amount);
     }
 
     function _terminate(

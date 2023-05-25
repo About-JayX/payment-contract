@@ -1,0 +1,64 @@
+// SPDX-License-Identifier: MIT
+
+pragma solidity ^0.8.18;
+
+import "../libraries/Structs.sol";
+
+interface IPayment {
+
+    error InvalidID();
+    error AmountIsZero();
+    error AddressIsZero();
+    error InvalidValue();
+    error InvalidService();
+    error ArrayMismatch();
+    error AccountTypeLimit();
+    error ServiceIsTerminate();
+    error InsufficientSecurity();
+    error InsufficientBalance();
+
+    event DepositBalance(address indexed user, uint indexed amount);
+    event DepositSecurity(bytes32 indexed id, uint indexed amount);
+    event WithdrawBalance(address indexed user, uint indexed amount);
+    event WithdrawSecurity(bytes32 indexed id, address indexed operator, uint indexed amount);
+    event AccountTypeChange(address indexed user, uint indexed accountType);
+    event SubscribeService(bytes32 indexed id, address indexed buyer, address indexed seller, uint deposit);
+    event TerminateService(bytes32 indexed id, address indexed operator, address buyer, address seller, uint amount);
+
+    // AccountFacet
+    function getAccountType(address _user) external view returns (AccountType);
+
+    function getUserAccount(address _user) external view returns (Account memory);
+
+    function getService(bytes32 _id) external view returns (Service memory);
+
+    function getWithdrawSecurityQuota(bytes32 _id) external view returns (uint);
+
+    function depositBalance(uint _amount) external;
+
+    function depositSecurity(bytes32 _id, uint _amount) external;
+
+    function withdrawBalance(uint _amount) external;
+
+    function withdrawSecurity(bytes32 _id, uint _amount) external;
+
+    // ManagerFacet
+    function setUSDTAddress(address _addr) external;
+
+    function setAccountType(address _user, AccountType _type) external;
+
+    function terminateByBusiness(bytes32 _id, uint _amount) external;
+
+    function terminateByOwner(bytes32 _id, uint _amount) external;
+
+    function billing(
+        bytes32[] calldata _ids,
+        uint[] calldata _amounts
+    ) external;
+
+    // OrderFacet
+    function getPredictAddress(bytes32 _id) external view returns (address);
+
+    function execute(bytes32 _id, address _token, address _buyer, address _seller) external;
+
+}

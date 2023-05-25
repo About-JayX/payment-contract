@@ -5,6 +5,7 @@ import "@openzeppelin/contracts/proxy/Clones.sol";
 import { PaymentStorage } from "../storage/PaymentStorage.sol";
 import { AccessControlStorage } from "../storage/AccessControlStorage.sol";
 import { ITemplate } from "../interfaces/ITemplate.sol";
+import { Service, AccountType } from "../libraries/Structs.sol";
 
 interface IPayment {
     function subscribe(bytes32 _id, address _buyer, address _seller, uint _amount) external;
@@ -12,7 +13,11 @@ interface IPayment {
 
 contract OrderFacet {
 
+    error InvalidID();
     error AddressIsZero();
+    error AccountTypeLimit();
+
+    event SubscribeService(bytes32 indexed id, address indexed buyer, address indexed seller, uint deposit);
 
     function getPredictAddress(bytes32 _id) external view returns (address) {
         return Clones.predictDeterministicAddress(PaymentStorage.layout().template, _id);
@@ -24,7 +29,28 @@ contract OrderFacet {
 
         ITemplate template = ITemplate(Clones.cloneDeterministic(PaymentStorage.layout().template, _id));
         uint amount = template.withdrawToken(_token, address(this));
-        IPayment(address(this)).subscribe(_id, _buyer, _seller, amount);
+        _subscribe(_id, _buyer, _seller, amount);
+    }
+
+    function _subscribe(
+        bytes32 _id,
+        address _buyer,
+        address _seller,
+        uint _amount
+    ) internal {
+        PaymentStorage.Layout storage layout = PaymentStorage.layout();
+        if (layout.subscription[_id].buyer != address(0)) revert InvalidID();
+        if (layout.userAccounts[_seller].accountType != AccountType.Business) revert AccountTypeLimit();
+
+        Service storage service = layout.subscription[_id];
+        service.buyer = _buyer;
+        service.seller = _seller;
+        unchecked {
+            service.security = _amount;
+            service.lastConsume = _amount / 2;
+        }
+        
+        emit SubscribeService(_id, _buyer, _seller, _amount);
     }
 
 }
