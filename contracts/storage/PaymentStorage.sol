@@ -11,7 +11,7 @@ library PaymentStorage {
     struct Layout {
         address usdt;
         mapping(address => Account) userAccounts;
-        mapping(uint => Service) subscription;
+        mapping(bytes32 => Service) subscription;
     }
 
     function layout() internal pure returns (Layout storage l) {

@@ -15,9 +15,9 @@ contract AccountFacet {
     error InsufficientBalance();
 
     event DepositBalance(address indexed user, uint indexed amount);
-    event DepositSecurity(uint indexed id, uint indexed amount);
+    event DepositSecurity(bytes32 indexed id, uint indexed amount);
     event WithdrawBalance(address indexed user, uint indexed amount);
-    event WithdrawSecurity(uint indexed id, address indexed operator, uint indexed amount);
+    event WithdrawSecurity(bytes32 indexed id, address indexed operator, uint indexed amount);
 
     function getAccountType(address _user) external view returns (AccountType) {
         return PaymentStorage.layout().userAccounts[_user].accountType;
@@ -27,11 +27,11 @@ contract AccountFacet {
         return PaymentStorage.layout().userAccounts[_user];
     }
 
-    function getService(uint _id) external view returns (Service memory) {
+    function getService(bytes32 _id) external view returns (Service memory) {
         return PaymentStorage.layout().subscription[_id];
     }
 
-    function getWithdrawSecurityQuota(uint _id) external view returns (uint) {
+    function getWithdrawSecurityQuota(bytes32 _id) external view returns (uint) {
         return _withdrawSecurityQuota(_id);
     }
 
@@ -48,7 +48,7 @@ contract AccountFacet {
         emit DepositBalance(msg.sender, _amount);
     }
 
-    function depositSecurity(uint _id, uint _amount) external {
+    function depositSecurity(bytes32 _id, uint _amount) external {
         if (_amount == 0) revert AmountIsZero();
 
         PaymentStorage.Layout storage layout = PaymentStorage.layout();
@@ -74,7 +74,7 @@ contract AccountFacet {
         emit WithdrawBalance(msg.sender, _amount);
     }
 
-    function withdrawSecurity(uint _id, uint _amount) external {
+    function withdrawSecurity(bytes32 _id, uint _amount) external {
         PaymentStorage.Layout storage layout = PaymentStorage.layout();
         if (layout.subscription[_id].buyer != msg.sender) revert InvalidService();
         if (layout.subscription[_id].end) revert ServiceIsTerminate();
@@ -91,7 +91,7 @@ contract AccountFacet {
         emit WithdrawSecurity(_id, msg.sender, _amount);
     }
 
-    function _withdrawSecurityQuota(uint _id) internal view returns (uint) {
+    function _withdrawSecurityQuota(bytes32 _id) internal view returns (uint) {
         Service memory service = PaymentStorage.layout().subscription[_id];
         unchecked {
             uint security = service.security;

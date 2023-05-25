@@ -18,8 +18,8 @@ contract ManagerFacet {
     error InsufficientSecurity();
 
     event AccountTypeChange(address indexed user, uint indexed accountType);
-    event SubscribeService(uint indexed id, address indexed buyer, address indexed seller, uint deposit);
-    event TerminateService(uint indexed id, address indexed operator, address buyer, address seller, uint amount);
+    event SubscribeService(bytes32 indexed id, address indexed buyer, address indexed seller, uint deposit);
+    event TerminateService(bytes32 indexed id, address indexed operator, address buyer, address seller, uint amount);
 
     function setUSDTAddress(address _addr) external {
         if (_addr == address(0)) revert AddressIsZero();
@@ -36,16 +36,16 @@ contract ManagerFacet {
         emit AccountTypeChange(_user, uint(_type));
     }
 
-    function terminateByBusiness(uint _id, uint _amount) external {
+    function terminateByBusiness(bytes32 _id, uint _amount) external {
         _terminate(_id, _amount, false);
     }
 
     // for admin to terminate any user
-    function terminateByOwner(uint _id, uint _amount) external {
+    function terminateByOwner(bytes32 _id, uint _amount) external {
         _terminate(_id, _amount, true);
     }
 
-    function subscribe(uint _id, address _buyer, address _seller, uint _amount) external {
+    function subscribe(bytes32 _id, address _buyer, address _seller, uint _amount) external {
         if (_buyer == address(0)) revert AddressIsZero();
         if (_amount == 0) revert AmountIsZero();
         AccessControlStorage.enforceIsOrderFactory();
@@ -53,7 +53,7 @@ contract ManagerFacet {
     }
 
     function billing(
-        uint[] calldata _ids,
+        bytes32[] calldata _ids,
         uint[] calldata _amounts
     ) external {
         AccessControlStorage.enforceIsOwner();
@@ -96,7 +96,7 @@ contract ManagerFacet {
     }
 
     function _handleSubscribe(
-        uint _id,
+        bytes32 _id,
         address _buyer,
         address _seller,
         uint _amount
@@ -117,7 +117,7 @@ contract ManagerFacet {
     }
 
     function _terminate(
-        uint _id,
+        bytes32 _id,
         uint _amount,
         bool _force
     ) internal {
