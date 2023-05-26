@@ -2,9 +2,10 @@
 
 pragma solidity ^0.8.18;
 
+import "@openzeppelin/contracts/access/IAccessControl.sol";
 import "../libraries/Structs.sol";
 
-interface IPayment {
+interface IPayment is IAccessControl {
 
     error InvalidID();
     error AmountIsZero();

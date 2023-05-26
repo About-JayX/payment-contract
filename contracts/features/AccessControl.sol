@@ -5,7 +5,7 @@ pragma solidity ^0.8.0;
 import { EnumerableSet } from '@solidstate/contracts/data/EnumerableSet.sol';
 import { AddressUtils } from '@solidstate/contracts/utils/AddressUtils.sol';
 import { UintUtils } from '@solidstate/contracts/utils/UintUtils.sol';
-import { IAccessControl } from '../interfaces/IAccessControl.sol';
+import "@openzeppelin/contracts/access/IAccessControl.sol";
 import { AccessControlStorage } from '../storage/AccessControlStorage.sol';
 
 
@@ -64,8 +64,9 @@ abstract contract AccessControl is IAccessControl {
     /**
      * @inheritdoc IAccessControl
      */
-    function renounceRole(bytes32 role) external {
-        _renounceRole(role);
+    function renounceRole(bytes32 role, address account) external {
+        require(account == msg.sender, "AccessControl: can only renounce roles for self");
+        _renounceRole(role, account);
     }
 
     /*
@@ -155,7 +156,7 @@ abstract contract AccessControl is IAccessControl {
      * @notice relinquish role
      * @param role role to relinquish
      */
-    function _renounceRole(bytes32 role) internal virtual {
-        _revokeRole(role, msg.sender);
+    function _renounceRole(bytes32 role, address account) internal virtual {
+        _revokeRole(role, account);
     }
 }
