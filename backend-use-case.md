@@ -1,4 +1,4 @@
-# Frontend use case
+# Backend use case
 
 * Install dependency
 ```shell
@@ -7,7 +7,7 @@ npm i viem
 yarn add viem
 ```
 
-* Get a private RPC provider
+* Get a private RPC endpoint
 ```yaml
 #It is not recommended to use the public rpc endpoint on the backend, so you need to register your personal rpc endpoint through a third-party service provider
 
@@ -15,35 +15,132 @@ google doc tutorial:
 https://docs.google.com/document/d/1QpZbH9Oo5FjiwtjG7ql8kzN0u19xWcq0Ln-8GJj2p6g
 ```
 
-## Listen events
-
-### 1) Start listening from the latest block
-
-Code:
+* Init client
+publicClient:
 ```typescript
-const account = mnemonicToAccount('12-word mnemonic from .env');
-
-const walletClient = createWalletClient({
-  account,
+const publicWallet = createPublicClient({ 
   chain: polygonMumbai,
   transport: http(`https://polygon-mumbai.g.alchemy.com/v2/${API_KEY}`)
 });
+```
+walletClient:
+```typescript
+// Import wallet by mnemonic
+// 通过助记词导入钱包
+const account = mnemonicToAccount('12-word mnemonic from .env');
+// Import wallet by private key
+// 通过私钥导入钱包
+const account = privateKeyToAccount('private key from .env');
 
+const walletClient = createWalletClient({
+  // Choose one of two wallet account import methods
+  // 上面两种钱包账户导入方式二选一
+  account,
+  chain: polygonMumbai,
+  // Private RPC endpoint
+  // 私人RPC节点
+  transport: http(`https://polygon-mumbai.g.alchemy.com/v2/${API_KEY}`)
+});
+```
+
+## Listen events
+
+### 0) Events that need to be monitored
+### 0) 需要监听的事件
+
+USDT event:
+```typescript
+// eventName: 'Transfer'
+// args:
+//  from  - `0x{string}` - 发送者地址
+//  to    - `0x{string}` - 接收者地址
+//  value - bigint - 转账金额
+Transfer(from, to, value);
+```
+
+Payment event:
+```typescript
+// 用户账户类型发生变化的事件
+// eventName: 'AccountTypeChange'
+// args:
+//  user        - `0x{string}` - 用户地址
+//  accountType - number - 账户类型(0： personal, 1: business)
+AccountTypeChange(user, accountType);
+// 用户和商家达成订阅关系的事件
+// eventName: 'SubscribeService'
+// args:
+//  id      - bytes32 - 订阅ID(订单号)
+//  buyer   - `0x{string}` - 用户地址
+//  seller  - `0x{string}` - 商家地址
+//  deposit - bigint - 押金
+SubscribeService(id, buyer, seller, deposit);
+// 用户和商家解除订阅关系的事件
+// eventName: 'TerminateService'
+// args:
+//  id       - bytes32 - 订阅ID(订单号)
+//  operator - `0x{string}` - 操作人地址
+//  buyer    - `0x{string}` - 用户地址
+//  seller   - `0x{string}` - 商家地址
+//  amount   - bigint - 扣除的押金
+TerminateService(id, operator, buyer, seller, amount);
+// 用户存款的事件
+// eventName: 'DepositBalance'
+// args:
+//  user   - `0x{string}` - 用户地址
+//  amount - bigint - 存款的金额
+DepositBalance(user, amount);
+// 用户提款的事件
+// eventName: 'WithdrawBalance'
+// args:
+//  user   - `0x{string}` - 用户地址
+//  amount - bigint - 提款的金额
+WithdrawBalance(user, amount);
+// 增加订阅服务押金的事件
+// eventName: 'DepositSecurity'
+// args:
+//  id     - bytes32 - 订阅ID(订单号)
+//  amount - bigint - 增加的押金数量
+DepositSecurity(id, amount);
+// 从订阅押金提款的事件
+// eventName: 'WithdrawSecurity'
+// args:
+//  id       - bytes32 - 订阅ID(订单号)
+//  operator - `0x{string}` - 提款人地址
+//  amount   - bigint - 提款的金额
+WithdrawSecurity(id, operator, amount);
+```
+
+### 1) Start listening from the latest block
+### 1) 从最新的区块开始监听事件
+
+Code:
+```typescript
 const contract_abi: { [key: string]: any } = {};
-contract_abi["0xef8ce53e7a0d7e7b3d4b20d4247ff3234e2ffe44"] = usdtAbi;
-contract_abi["0xc0d9064d268b6f712f63f1f2a3ef34493bc1d295"] = paymentAbi;
-contract_abi["0x20f60782e19f4aa798a9f8c58c601f6751c71f4c"] = orderFactoryAbi;
+contract_abi["USDT_ADDRESS"] = usdtAbi;
+contract_abi["PAYMENT_ADDRESS"] = paymentAbi;
 
 const unwatch = publicClient.watchEvent({
     address: [
-        // usdt address
-        getAddress("0xef8ce53e7a0d7e7b3d4b20d4247ff3234e2ffe44"),
-        // payment address
-        getAddress("0xc0d9064d268b6f712f63f1f2a3ef34493bc1d295"),
-        // order factory address
-        getAddress("0x20f60782e19f4aa798a9f8c58c601f6751c71f4c")
+        getAddress("USDT_ADDRESS"),
+        getAddress("PAYMENT_ADDRESS")
     ],
     onLogs: (logs) => {
+        // 通常会将数据先存入redis
+        // 让其他服务来解析处理这些数据放入SQL中
+        // 来保证不阻塞监听
+        for (const log of logs) {
+            const txHash = log["transactionHash"];
+            const logIndex = log["logIndex"];
+            // key: value
+            // txHash-logIndex : log
+            // 推荐这样存入redis
+            // 因为同一个 txHash 下会有相同 eventName 不同 args 的事件
+            // logIndex 用来保证不会重复存入同一个 event
+        }
+
+        // 这下面代码是从 Redis 取出数据如何解析 logs
+        // Parse event logs
+        // 解析 event logs
         for (const log of logs) {
             const abi = contract_abi[log["address"]];
             const data = log["data"];
@@ -72,7 +169,7 @@ Return:
 tx: 0xeb5182308ae0a65791111ea7d5eb3687269261276f55366f87840bf23b754f14
 {
   eventName: 'AccountTypeChange',
-  args: { user: '0xB848F28A09943303c89EA5a6b66D45287AD745f9', level: 1n }
+  args: { user: '0xB848F28A09943303c89EA5a6b66D45287AD745f9', accountType: 1n }
 }
 --------------------
 tx: 0x12516b6acfa9662e6c45c4438affb876f2a660c8c7720c872b4bda9531822466
@@ -89,7 +186,7 @@ tx: 0x4c39e994489241a240e13f9d33fb617db80afe75ac429050b5c5a89c287f81da
 {
   eventName: 'SubscribeService',
   args: {
-    id: 233n,
+    id: '0x48656c6c6f2c204574686572732e6a7321000000000000000000000000000000',
     buyer: '0x3869E25C9F93a9d48D769e000A2bC603f4991a98',
     seller: '0xB848F28A09943303c89EA5a6b66D45287AD745f9',
     deposit: 1000000n
@@ -98,43 +195,51 @@ tx: 0x4c39e994489241a240e13f9d33fb617db80afe75ac429050b5c5a89c287f81da
 ```
 
 ### 2) Get the block log that has not been monitored
+### 2) 获取没有被监听到的区块事件日志
 > Because the listener listens from the latest block by default, it is necessary to obtain unlistened logs when the server is down or other problems occur
+
+> 因为监听器默认从最新的块开始监听，所以当服务器宕机或者出现其他问题时，需要获取之前没有被监听到的事件日志
 
 Code:
 ```typescript
-const account = mnemonicToAccount('12-word mnemonic from .env');
-
-const walletClient = createWalletClient({
-  account,
-  chain: polygonMumbai,
-  transport: http(`https://polygon-mumbai.g.alchemy.com/v2/${API_KEY}`)
-});
-
 const contract_abi: { [key: string]: any } = {};
-contract_abi["0xef8ce53e7a0d7e7b3d4b20d4247ff3234e2ffe44"] = usdtAbi;
-contract_abi["0xc0d9064d268b6f712f63f1f2a3ef34493bc1d295"] = paymentAbi;
-contract_abi["0x20f60782e19f4aa798a9f8c58c601f6751c71f4c"] = orderFactoryAbi;
+contract_abi["USDT_ADDRESS"] = usdtAbi;
+contract_abi["PAYMENT_ADDRESS"] = paymentAbi;
 
 // latest block
-const blockNumber = await publicClient.getBlockNumber();
+// 获取最新的区块
+const latestBlock = await publicClient.getBlockNumber();
 const filter = await publicClient.createEventFilter({
     address: [
-        // usdt address
-        getAddress("0xef8ce53e7a0d7e7b3d4b20d4247ff3234e2ffe44"),
-        // payment address
-        getAddress("0xc0d9064d268b6f712f63f1f2a3ef34493bc1d295"),
-        // order factory address
-        getAddress("0x20f60782e19f4aa798a9f8c58c601f6751c71f4c")
+        getAddress("USDT_ADDRESS"),
+        getAddress("PAYMENT_ADDRESS")
     ],
-    // fromBlock = The block deployed by the payment contract
+    // fromBlock 就是从哪个区块开始监听
+    // 需要从 Redis 或者其他存储数据的地方获取上一次backend停止服务之前监听到的区块高度(blockNumber)
     fromBlock: 35689630n,
-    toBlock: blockNumber,
+    toBlock: latestBlock,
 });
 
 const logs = await publicClient.getFilterLogs({
     filter
 });
 
+// 通常会将数据先存入redis
+// 让其他服务来解析处理这些数据放入SQL中
+// 来保证不阻塞监听
+for (const log of logs) {
+    const txHash = log["transactionHash"];
+    const logIndex = log["logIndex"];
+    // key: value
+    // txHash-logIndex : log
+    // 推荐这样存入redis
+    // 因为同一个 txHash 下会有相同的 event
+    // logIndex 用来保证不重复存入相同的 event
+}
+
+// 这下面代码是从 Redis 取出数据如何解析 logs
+// Parse event logs
+// 解析 event logs
 for (const log of logs) {
     const abi = contract_abi[log["address"]];
     const data = log["data"];
@@ -149,6 +254,7 @@ for (const log of logs) {
     console.log("--------------------");
     console.log(`tx: ${log["transactionHash"]}`);
     console.log(decode);
+    // const eventName = decode["eventName"];
 }
 ```
 Return:
@@ -157,7 +263,7 @@ Return:
 tx: 0xeb5182308ae0a65791111ea7d5eb3687269261276f55366f87840bf23b754f14
 {
   eventName: 'AccountTypeChange',
-  args: { user: '0xB848F28A09943303c89EA5a6b66D45287AD745f9', level: 1n }
+  args: { user: '0xB848F28A09943303c89EA5a6b66D45287AD745f9', accountType: 1n }
 }
 --------------------
 tx: 0x12516b6acfa9662e6c45c4438affb876f2a660c8c7720c872b4bda9531822466
@@ -174,7 +280,7 @@ tx: 0x4c39e994489241a240e13f9d33fb617db80afe75ac429050b5c5a89c287f81da
 {
   eventName: 'SubscribeService',
   args: {
-    id: 233n,
+    id: '0x48656c6c6f2c204574686572732e6a7321000000000000000000000000000000',
     buyer: '0x3869E25C9F93a9d48D769e000A2bC603f4991a98',
     seller: '0xB848F28A09943303c89EA5a6b66D45287AD745f9',
     deposit: 1000000n
@@ -182,24 +288,67 @@ tx: 0x4c39e994489241a240e13f9d33fb617db80afe75ac429050b5c5a89c287f81da
 }
 ```
 
+## Read functions
+
+* getPredictAddress (Payment contract)
+> 通过订单号获取收款地址
+```typescript
+//------------ solidity code ------------//
+function getPredictAddress(bytes32 _id) external view returns (address)
+
+//------------ backend code ------------//
+const id = toHex("123456", { size: 32 });
+const predictAddress = await walletClient.readContract({
+    address: PAYMENT_ADDRESS,
+    abi: PAYMENT_CONTRACT_ABI,
+    functionName: "getPredictAddress",
+    args: [
+        id
+    ]
+});
+console.log(`address: ${predictAddress}`);
+```
+
 ## Write functions
 
-* setUSDTAddress
+* execute (Payment contract)
+> 将用户和商家达成订阅关系
+```typescript
+//------------ solidity code ------------//
+function execute(bytes32 _id, address _token, address _buyer, address _seller) external
+
+//------------ backend code ------------//
+const id = toHex("123456", { size: 32 }); // 订单号
+const token = getAddress("0x000...000"); // USDT 地址
+const buyer = getAddress("0x000...000"); // 买家地址
+const seller = getAddress("0x000...000"); // 卖家地址
+
+const txHash = await walletClient?.writeContract({
+    address: PAYMENT_ADDRESS,
+    abi: PAYMENT_CONTRACT_ABI,
+    functionName: "execute",
+    args: [
+        id,
+        token,
+        buyer,
+        seller
+    ]
+});
+await publicClient.waitForTransactionReceipt({
+    hash: txHash
+});
+
+console.log("successful!");
+```
+
+* setUSDTAddress (Payment contract)
+> 设置USDT token的合约地址(可忽略)
 ```typescript
 //------------ solidity code ------------//
 // _addr - usdt contract address
 function setUSDTAddress(address _addr) external
 
 //------------ backend code ------------//
-// mnemonic example: legal winner thank year wave sausage worth useful legal winner thank yellow
-const account = mnemonicToAccount('12-word mnemonic from .env');
-
-const walletClient = createWalletClient({
-  account,
-  chain: polygonMumbai,
-  transport: http(`https://polygon-mumbai.g.alchemy.com/v2/${API_KEY}`)
-});
-
 const usdt_address = getAddress("0x000...000");
 const txHash = await walletClient?.writeContract({
     address: PAYMENT_ADDRESS,
@@ -216,7 +365,8 @@ await publicClient.waitForTransactionReceipt({
 console.log("successful!");
 ```
 
-* setAccountType
+* setAccountType (Payment contract)
+> 设置用户的账户类型
 ```typescript
 //------------ solidity code ------------//
 // _user - user wallet address
@@ -226,8 +376,6 @@ console.log("successful!");
 function setAccountType(address _user, AccountType _type) external
 
 //------------ backend code ------------//
-const walletClient = ...;
-
 const user_address = getAddress("0x000...000");
 const txHash = await walletClient?.writeContract({
     address: PAYMENT_ADDRESS,
@@ -245,16 +393,15 @@ await publicClient.waitForTransactionReceipt({
 console.log("successful!");
 ```
 
-* terminateByOwner
+* terminateByOwner (Payment contract)
+> 终止某个订阅
 ```typescript
 //------------ solidity code ------------//
 // _id - subscription id
-function terminateByOwner(uint _id, uint _amount) external
+function terminateByOwner(bytes32 _id, uint _amount) external
 
 //------------ backend code ------------//
-const walletClient = ...;
-
-const subscription_id = BigInt(123456);
+const subscription_id = toHex("123456", { size: 32 });
 const amount = parseUnits('50', 6);
 
 const txHash = await walletClient?.writeContract({
@@ -274,17 +421,16 @@ await publicClient.waitForTransactionReceipt({
 console.log("successful!");
 ```
 
-* billing
+* billing (Payment contract)
+> 从订阅服务中扣款
 ```typescript
 //------------ solidity code ------------//
-// _ids - subscription id list
+// _ids - subscription id list(订单号列表)
 // _amounts - bill amount list
-function billing(uint[] calldata _ids, uint[] calldata _amounts) external
+function billing(bytes32[] calldata _ids, uint[] calldata _amounts) external
 
 //------------ backend code ------------//
-const walletClient = ...;
-
-const ids = [BigInt(1), BigInt(2)];
+const ids = [toHex("123456", { size: 32 }), toHex("abcd", { size: 32 });];
 const amounts = [parseUnits('10', 6), parseUnits('20', 6)];
 
 const txHash = await walletClient?.writeContract({

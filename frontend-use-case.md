@@ -3,6 +3,25 @@
 ### Payment Contract
 > Read functions
 
+* getPredictAddress
+```typescript
+//------------ solidity code ------------//
+function getPredictAddress(bytes32 _id) external view returns (address)
+
+//------------ react code ------------//
+const publicClient = usePublicClient();
+
+const subscription_id = toHex("123456", { size: 32 });
+const predictAddress = await publicClient.readContract({
+    address: PAYMENT_ADDRESS,
+    abi: PAYMENT_CONTRACT_ABI,
+    functionName: "getPredictAddress",
+    args: [
+        subscription_id
+    ]
+});
+```
+
 * getAccountType
 ```typescript
 //------------ solidity code ------------//
@@ -50,7 +69,7 @@ const { accountType, balance } = await publicClient.readContract({
 * getService
 ```typescript
 //------------ solidity code ------------//
-function getService(uint _id) external view returns (Service memory)
+function getService(bytes32 _id) external view returns (Service memory)
 
 //------------ react code ------------//
 const publicClient = usePublicClient();
@@ -73,7 +92,7 @@ const { end, buyer, seller, security, lastConsume } = await publicClient.readCon
 * getWithdrawSecurityQuota
 ```typescript
 //------------ solidity code ------------//
-function getWithdrawSecurityQuota(uint _id) external view returns (uint)
+function getWithdrawSecurityQuota(bytes32 _id) external view returns (uint)
 
 //------------ react code ------------//
 const publicClient = usePublicClient();
@@ -192,7 +211,7 @@ console.log("deposit successful!");
 * depositSecurity
 ```typescript
 //------------ solidity code ------------//
-function depositSecurity(uint _id, uint _amount) external
+function depositSecurity(bytes32 _id, uint _amount) external
 
 //------------ react code ------------//
 const publicClient = usePublicClient();
@@ -246,7 +265,7 @@ if (allowance < deposit_amount) {
     });
 }
 
-const subscription_id = 123456n;
+const subscription_id = toHex("123456", { size: 32 });
 //It is necessary to determine whether the subscription id is valid before calling
 const txHash = await walletClient?.writeContract({
     address: payment_address,
@@ -294,12 +313,12 @@ console.log("withdraw successful!");
 * withdrawSecurity
 ```typescript
 //------------ solidity code ------------//
-function withdrawSecurity(uint _id, uint _amount) external
+function withdrawSecurity(bytes32 _id, uint _amount) external
 
 //------------ react code ------------//
 const { data: walletClient } = useWalletClient();
 
-const subscription_id = 123456n;
+const subscription_id = toHex("123456", { size: 32 });
 const amount = 100_000_000n;
 const txHash = await walletClient?.writeContract({
     address: PAYMENT_ADDRESS,
@@ -321,12 +340,12 @@ console.log("withdraw successful!");
 * terminateByBusiness
 ```typescript
 //------------ solidity code ------------//
-function terminateByBusiness(uint _id, uint _amount) external
+function terminateByBusiness(bytes32 _id, uint _amount) external
 
 //------------ react code ------------//
 const { data: walletClient } = useWalletClient();
 
-const subscription_id = 123456n
+const subscription_id = toHex("123456", { size: 32 });
 const amount = parseUnits('50', 6);
 
 const txHash = await walletClient?.writeContract({
@@ -344,28 +363,6 @@ await publicClient.waitForTransactionReceipt({
 });
 
 console.log("terminate successful!");
-```
-
-### OrderFactory Contract
-> Read functions
-
-* getPredictAddress
-```typescript
-//------------ solidity code ------------//
-function getPredictAddress(uint _id) external view returns (address)
-
-//------------ react code ------------//
-const publicClient = usePublicClient();
-
-const subscription_id = BigInt(123456);
-const predictAddress = await publicClient.readContract({
-    address: ORDERFACTORY_ADDRESS,
-    abi: ORDERFACTORY_CONTRACT_ABI,
-    functionName: "getPredictAddress",
-    args: [
-        subscription_id
-    ]
-});
 ```
 
 ### USDT(ERC20) Contract
