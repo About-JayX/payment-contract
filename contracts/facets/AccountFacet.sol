@@ -52,7 +52,6 @@ contract AccountFacet {
         if (_amount == 0) revert AmountIsZero();
 
         PaymentStorage.Layout storage layout = PaymentStorage.layout();
-        if (layout.subscription[_id].buyer != msg.sender) revert InvalidService();
         if (layout.subscription[_id].end) revert ServiceIsTerminate();
 
         IERC20(layout.usdt).transferFrom(msg.sender, address(this), _amount);
