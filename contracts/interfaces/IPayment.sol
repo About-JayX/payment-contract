@@ -17,6 +17,7 @@ interface IPayment is IAccessControl {
     error ServiceIsTerminate();
     error InsufficientSecurity();
     error InsufficientBalance();
+    error NotRoleAuthorizedError(bytes32, address user);
 
     event DepositBalance(address indexed user, uint indexed amount);
     event DepositSecurity(bytes32 indexed id, uint indexed amount);
