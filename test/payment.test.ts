@@ -339,12 +339,12 @@ describe("Payment test", () => {
     describe("Owner terminate test", () => {
 
         const key = ethers.utils.formatBytes32String("abc");
-        const price = ethers.utils.parseUnits("100", 6);
+        const deposit = ethers.utils.parseUnits("100", 6);
 
         before(async () => {
             const predictAddress = await payment.getPredictAddress(key);
     
-            const transfer = await usdt.transfer(predictAddress, price);
+            const transfer = await usdt.transfer(predictAddress, deposit);
             await transfer.wait();
     
             const execute = await payment.subscribe(key, usdt.address, owner.address, business.address);
@@ -353,7 +353,7 @@ describe("Payment test", () => {
 
         it ("owner interact terminateByOwner function", async () => {
             await expect(
-                payment.terminateByOwner(key, price)
+                payment.terminateByOwner(key, deposit)
             )
                 .to.emit(
                     payment,
@@ -364,7 +364,7 @@ describe("Payment test", () => {
                     owner.address,
                     owner.address,
                     business.address,
-                    price
+                    deposit
                 );
     
             expect(
@@ -385,7 +385,46 @@ describe("Payment test", () => {
                 await payment.getService(key)
             )
                 .to.eql(
-                    [true, owner.address, business.address, ethers.constants.Zero, price.div(2)]
+                    [true, owner.address, business.address, ethers.constants.Zero, deposit.div(2)]
+                );
+        });
+
+    });
+
+    describe("one-time-payment test", () => {
+
+        const key = ethers.utils.formatBytes32String("888");
+        const amount = ethers.utils.parseUnits("1", 6);
+
+        before(async () => {
+            const predictAddress = await payment.getPredictAddress(key);
+
+            const transfer = await usdt.transfer(predictAddress, amount);
+            await transfer.wait();
+        });
+
+        it ("owner interact settle function", async () => {
+            const [,balance] = await payment.getUserAccount(business.address);
+            
+            await expect(
+                payment.settle(key, usdt.address, business.address)
+            )
+                .to.emit(
+                    payment,
+                    "ReceivePayment"
+                )
+                .withArgs(
+                    key,
+                    business.address,
+                    usdt.address,
+                    amount
+                );
+
+            expect(
+                await payment.getUserAccount(business.address)
+            )
+                .to.eql(
+                    [1, balance.add(amount)]
                 );
         });
 

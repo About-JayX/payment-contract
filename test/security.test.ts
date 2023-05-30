@@ -1,66 +1,10 @@
 import { ethers } from "hardhat";
 import { expect } from "chai";
 import { loadFixture } from "@nomicfoundation/hardhat-network-helpers";
-import { FacetCutAction, getSelectors } from "../scripts/libraries/diamond";
+import { deployFixture } from "./common";
 
 describe("Security test", () => {
-    const deployFixture = async () => {
-        const [owner, user, business] = await ethers.getSigners();
-
-        const usdtFactory = await ethers.getContractFactory("MockUSDT");
-        const usdt = await usdtFactory.deploy();
-        await usdt.deployed();
-
-        const diamondCutFacet = await ethers.getContractFactory('DiamondCutFacet');
-        const diamondCut = await diamondCutFacet.deploy();
-        await diamondCut.deployed();
-
-        const diamondFactory = await ethers.getContractFactory("Payment");
-        const diamond = await diamondFactory.deploy(owner.address, diamondCut.address);
-        await diamond.deployed();
-
-        const diamondInitFactory = await ethers.getContractFactory("DiamondInit");
-        const diamondInit = await diamondInitFactory.deploy();
-        await diamondInit.deployed();
-
-        const templateFactory = await ethers.getContractFactory("Template");
-        const template = await templateFactory.deploy();
-        await template.deployed();
-
-        const facets = [
-            'DiamondLoupeFacet',
-            'RolesFacet',
-            'AccountFacet',
-            'ManagerFacet',
-            'OrderFacet'
-        ];
-        const cut = [];
-        for (const f of facets) {
-            const factory = await ethers.getContractFactory(f);
-            const facet = await factory.deploy();
-            await facet.deployed();
-
-            cut.push({
-                facetAddress: facet.address,
-                action: FacetCutAction.Add,
-                functionSelectors: getSelectors(facet) 
-            })
-        }
-
-        const dc = await ethers.getContractAt("IDiamondCut", diamond.address);
-        const funcCall = diamondInit.interface.encodeFunctionData("init");
-        const tx = await dc.diamondCut(cut, diamondInit.address, funcCall);
-        await tx.wait();
-
-        const payment = await ethers.getContractAt("IPayment", diamond.address);
-        const setUSDT = await payment.setUSDTAddress(usdt.address);
-        await setUSDT.wait();
-        const setTemplate = await payment.setTemplateAddress(template.address);
-        await setTemplate.wait();
-
-        return { usdt, payment, owner, user, business }
-    }
-
+    
     it ("non-owner cant interact setUSDTAddress function", async () => {
         const { payment, user } = await loadFixture(deployFixture);
 
@@ -181,6 +125,42 @@ describe("Security test", () => {
             );
     });
 
+    it ("non-owner cant interact settle function", async () => {
+        const { payment, user } = await loadFixture(deployFixture);
+
+        await expect(
+            payment.connect(user).settle(ethers.utils.formatBytes32String("test"), user.address, user.address)
+        )
+            .to.revertedWithCustomError(
+                payment,
+                "NotRoleAuthorizedError"
+            )
+            .withArgs(
+                ethers.constants.HashZero,
+                user.address
+            );
+    });
+
+    it ("settle function check zero address", async () => {
+        const { payment, user } = await loadFixture(deployFixture);
+
+        await expect(
+            payment.settle(ethers.utils.formatBytes32String("test"), ethers.constants.AddressZero, user.address)
+        )
+            .to.revertedWithCustomError(
+                payment,
+                "AddressIsZero"
+            );
+
+        await expect(
+            payment.settle(ethers.utils.formatBytes32String("test"), user.address, ethers.constants.AddressZero)
+        )
+            .to.revertedWithCustomError(
+                payment,
+                "AddressIsZero"
+            );
+    });
+
     describe("subscribe test", () => {
         const subscribeFixture = async () => {
             const { payment, usdt, owner, user, business } = await loadFixture(deployFixture);
@@ -198,11 +178,27 @@ describe("Security test", () => {
             const transfer = await usdt.connect(user).transfer(predictAddress, deposit);
             await transfer.wait();
 
-            const execute = await payment.subscribe(id, usdt.address, user.address, business.address);
-            await execute.wait();
+            const subscribe = await payment.subscribe(id, usdt.address, user.address, business.address);
+            await subscribe.wait();
 
             return { payment, usdt, owner, user, business, id, deposit }
         }
+
+        it ("non-owner cant interact subscribe function",async () => {
+            const { payment, id, user } = await loadFixture(subscribeFixture);
+
+            await expect(
+                payment.connect(user).subscribe(id, user.address, user.address, user.address)
+            )
+                .to.revertedWithCustomError(
+                    payment,
+                    "NotRoleAuthorizedError"
+                )
+                .withArgs(
+                    ethers.constants.HashZero,
+                    user.address
+                );
+        })
 
         it ("cant subscribe to an existing id", async () => {
             const { payment, usdt, id, user, business } = await loadFixture(subscribeFixture);
@@ -226,7 +222,7 @@ describe("Security test", () => {
                 );
         });
 
-        it ("execute function check zero-address", async () => {
+        it ("subscribe function check zero-address", async () => {
             const { payment, user } = await loadFixture(subscribeFixture);
 
             const id = ethers.utils.formatBytes32String("234");
