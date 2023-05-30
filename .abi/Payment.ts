@@ -45,6 +45,22 @@ export const paymentAbi = [
         "type": "error"
     },
     {
+        "inputs": [
+            {
+                "internalType": "bytes32",
+                "name": "",
+                "type": "bytes32"
+            },
+            {
+                "internalType": "address",
+                "name": "user",
+                "type": "address"
+            }
+        ],
+        "name": "NotRoleAuthorizedError",
+        "type": "error"
+    },
+    {
         "inputs": [],
         "name": "ServiceIsTerminate",
         "type": "error"
