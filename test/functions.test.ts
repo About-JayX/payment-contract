@@ -110,7 +110,7 @@ describe("Payment test", () => {
         await transfer.wait();
 
         await expect(
-            payment.execute(id, usdt.address, user.address, business.address)
+            payment.subscribe(id, usdt.address, user.address, business.address)
         )
             .to.emit(
                 payment,
@@ -347,7 +347,7 @@ describe("Payment test", () => {
             const transfer = await usdt.transfer(predictAddress, price);
             await transfer.wait();
     
-            const execute = await payment.execute(key, usdt.address, owner.address, business.address);
+            const execute = await payment.subscribe(key, usdt.address, owner.address, business.address);
             await execute.wait();
         });
 

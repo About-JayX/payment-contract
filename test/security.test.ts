@@ -197,7 +197,7 @@ describe("Security test", () => {
             const transfer = await usdt.connect(user).transfer(predictAddress, deposit);
             await transfer.wait();
 
-            const execute = await payment.execute(id, usdt.address, user.address, business.address);
+            const execute = await payment.subscribe(id, usdt.address, user.address, business.address);
             await execute.wait();
 
             return { payment, usdt, owner, user, business, id, deposit }
@@ -207,7 +207,7 @@ describe("Security test", () => {
             const { payment, usdt, id, user, business } = await subscribeFixture();
 
             await expect(
-                payment.execute(id, usdt.address, user.address, business.address)
+                payment.subscribe(id, usdt.address, user.address, business.address)
             )
                 .to.revertedWith("ERC1167: create2 failed");
         });
@@ -217,7 +217,7 @@ describe("Security test", () => {
 
             const id = ethers.utils.formatBytes32String("234");
             await expect(
-                payment.execute(id, usdt.address, owner.address, user.address)
+                payment.subscribe(id, usdt.address, owner.address, user.address)
             )
                 .to.revertedWithCustomError(
                     payment,
@@ -232,7 +232,7 @@ describe("Security test", () => {
             const zero = ethers.constants.AddressZero;
 
             await expect(
-                payment.execute(id, zero, user.address, user.address)
+                payment.subscribe(id, zero, user.address, user.address)
             )
                 .to.revertedWithCustomError(
                     payment,
@@ -240,7 +240,7 @@ describe("Security test", () => {
                 );
 
             await expect(
-                payment.execute(id, user.address, zero, user.address)
+                payment.subscribe(id, user.address, zero, user.address)
             )
                 .to.revertedWithCustomError(
                     payment,
@@ -248,7 +248,7 @@ describe("Security test", () => {
                 );
             
             await expect(
-                payment.execute(id, user.address, user.address, zero)
+                payment.subscribe(id, user.address, user.address, zero)
             )
                 .to.revertedWithCustomError(
                     payment,
