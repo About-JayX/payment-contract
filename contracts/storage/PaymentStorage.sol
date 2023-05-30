@@ -13,6 +13,8 @@ library PaymentStorage {
         address template;
         mapping(address => Account) userAccounts;
         mapping(bytes32 => Service) subscription;
+
+        uint[60] _gaps;
     }
 
     function layout() internal pure returns (Layout storage l) {
