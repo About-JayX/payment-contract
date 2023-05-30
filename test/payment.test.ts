@@ -2,6 +2,7 @@ import { SignerWithAddress } from "@nomiclabs/hardhat-ethers/signers";
 import { IPayment, MockUSDT } from "../typechain-types";
 import { ethers } from "hardhat";
 import { expect } from "chai";
+import { deployFixture } from "./common";
 import { FacetCutAction, getSelectors } from "../scripts/libraries/diamond";
 
 let usdt: MockUSDT;
@@ -17,58 +18,12 @@ const value = ethers.utils.parseUnits("300", 6);
 describe("Payment test", () => {
 
     before(async () => {
-        [owner, user, business] = await ethers.getSigners();
-
-        const usdtFactory = await ethers.getContractFactory("MockUSDT");
-        usdt = await usdtFactory.deploy();
-        await usdt.deployed();
-
-        const diamondCutFacet = await ethers.getContractFactory('DiamondCutFacet');
-        const diamondCut = await diamondCutFacet.deploy();
-        await diamondCut.deployed();
-
-        const diamondFactory = await ethers.getContractFactory("Payment");
-        const diamond = await diamondFactory.deploy(owner.address, diamondCut.address);
-        await diamond.deployed();
-
-        const diamondInitFactory = await ethers.getContractFactory("DiamondInit");
-        const diamondInit = await diamondInitFactory.deploy();
-        await diamondInit.deployed();
-
-        const templateFactory = await ethers.getContractFactory("Template");
-        const template = await templateFactory.deploy();
-        await template.deployed();
-
-        const facets = [
-            'DiamondLoupeFacet',
-            'RolesFacet',
-            'AccountFacet',
-            'ManagerFacet',
-            'OrderFacet'
-        ];
-        const cut = [];
-        for (const f of facets) {
-            const factory = await ethers.getContractFactory(f);
-            const facet = await factory.deploy();
-            await facet.deployed();
-
-            cut.push({
-                facetAddress: facet.address,
-                action: FacetCutAction.Add,
-                functionSelectors: getSelectors(facet) 
-            })
-        }
-
-        const dc = await ethers.getContractAt("IDiamondCut", diamond.address);
-        const funcCall = diamondInit.interface.encodeFunctionData("init");
-        const tx = await dc.diamondCut(cut, diamondInit.address, funcCall);
-        await tx.wait();
-
-        payment = await ethers.getContractAt("IPayment", diamond.address);
-        const setUSDT = await payment.setUSDTAddress(usdt.address);
-        await setUSDT.wait();
-        const setTemplate = await payment.setTemplateAddress(template.address);
-        await setTemplate.wait();
+        const result = await deployFixture();
+        usdt = result["usdt"];
+        payment = result["payment"];
+        owner = result["owner"];
+        user = result["user"];
+        business = result["business"];
 
         const ownerFaucet = await usdt.faucet(value);
         await ownerFaucet.wait();
