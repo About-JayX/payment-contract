@@ -26,6 +26,7 @@ interface IPayment is IAccessControl {
     event AccountTypeChange(address indexed user, uint indexed accountType);
     event SubscribeService(bytes32 indexed id, address indexed buyer, address indexed seller, uint deposit);
     event TerminateService(bytes32 indexed id, address indexed operator, address buyer, address seller, uint amount);
+    event ReceivePayment(bytes32 indexed id, address indexed user, address token, uint amount);
 
     // AccountFacet
     function getAccountType(address _user) external view returns (AccountType);
@@ -63,6 +64,8 @@ interface IPayment is IAccessControl {
     // OrderFacet
     function getPredictAddress(bytes32 _id) external view returns (address);
 
-    function execute(bytes32 _id, address _token, address _buyer, address _seller) external;
+    function subscribe(bytes32 _id, address _token, address _buyer, address _seller) external;
+
+    function settle(bytes32 _id, address _token, address _business) external;
 
 }

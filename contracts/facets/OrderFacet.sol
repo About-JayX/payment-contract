@@ -14,12 +14,13 @@ contract OrderFacet {
     error AccountTypeLimit();
 
     event SubscribeService(bytes32 indexed id, address indexed buyer, address indexed seller, uint deposit);
+    event ReceivePayment(bytes32 indexed id, address indexed user, address token, uint amount);
 
     function getPredictAddress(bytes32 _id) external view returns (address) {
         return Clones.predictDeterministicAddress(PaymentStorage.layout().template, _id);
     }
 
-    function execute(bytes32 _id, address _token, address _buyer, address _seller) external {
+    function subscribe(bytes32 _id, address _token, address _buyer, address _seller) external {
         if (_token == address(0)) revert AddressIsZero();
         if (_buyer == address(0)) revert AddressIsZero();
         // seller must be busniess, busniess address will not be zero
@@ -29,6 +30,21 @@ contract OrderFacet {
         ITemplate template = ITemplate(Clones.cloneDeterministic(PaymentStorage.layout().template, _id));
         uint amount = template.withdrawToken(_token, address(this));
         _subscribe(_id, _buyer, _seller, amount);
+    }
+
+    function settle(bytes32 _id, address _token, address _business) external {
+        if (_token == address(0)) revert AddressIsZero();
+        if (_business == address(0)) revert AddressIsZero();
+        AccessControlStorage.enforceIsOwner();
+
+        ITemplate template = ITemplate(Clones.cloneDeterministic(PaymentStorage.layout().template, _id));
+        uint amount = template.withdrawToken(_token, address(this));
+
+        unchecked {
+            PaymentStorage.layout().userAccounts[_business].balance += amount;
+        }
+
+        emit ReceivePayment(_id, _business, _token, amount);
     }
 
     function _subscribe(
