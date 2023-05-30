@@ -22,7 +22,8 @@ contract OrderFacet {
     function execute(bytes32 _id, address _token, address _buyer, address _seller) external {
         if (_token == address(0)) revert AddressIsZero();
         if (_buyer == address(0)) revert AddressIsZero();
-        if (_seller == address(0)) revert AddressIsZero();
+        // seller must be busniess, busniess address will not be zero
+        // if (_seller == address(0)) revert AddressIsZero();
         AccessControlStorage.enforceIsOwner();
 
         ITemplate template = ITemplate(Clones.cloneDeterministic(PaymentStorage.layout().template, _id));
