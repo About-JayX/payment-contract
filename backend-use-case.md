@@ -108,6 +108,13 @@ DepositSecurity(id, amount);
 //  operator - `0x{string}` - 提款人地址
 //  amount   - bigint - 提款的金额
 WithdrawSecurity(id, operator, amount);
+// 一次性支付释放资金给商家的事件
+// eventName: 'ReceivePayment'
+// args:
+//  id     - bytes32 - 订阅ID(订单号)
+//  user   - `0x{string}` - 提款人地址
+//  amount - bigint - 提款的金额
+ReceivePayment(id, user, amount);
 ```
 
 ### 1) Start listening from the latest block
@@ -311,11 +318,11 @@ console.log(`address: ${predictAddress}`);
 
 ## Write functions
 
-* execute (Payment contract)
+* subscribe (Payment contract)
 > 将用户和商家达成订阅关系
 ```typescript
 //------------ solidity code ------------//
-function execute(bytes32 _id, address _token, address _buyer, address _seller) external
+function subscribe(bytes32 _id, address _token, address _buyer, address _seller) external
 
 //------------ backend code ------------//
 const id = toHex("123456", { size: 32 }); // 订单号
@@ -326,12 +333,39 @@ const seller = getAddress("0x000...000"); // 卖家地址
 const txHash = await walletClient?.writeContract({
     address: PAYMENT_ADDRESS,
     abi: PAYMENT_CONTRACT_ABI,
-    functionName: "execute",
+    functionName: "subscribe",
     args: [
         id,
         token,
         buyer,
         seller
+    ]
+});
+await publicClient.waitForTransactionReceipt({
+    hash: txHash
+});
+
+console.log("successful!");
+```
+
+* settle (Payment contract)
+> 将一次性支付的资金释放给商家
+```typescript
+//------------ solidity code ------------//
+function settle(bytes32 _id, address _token, address _business) external
+
+//------------ backend code ------------//
+const id = toHex("123456", { size: 32 }); // 订单号
+const business = getAddress("0x000...000"); // 商家地址
+
+const txHash = await walletClient?.writeContract({
+    address: PAYMENT_ADDRESS,
+    abi: PAYMENT_CONTRACT_ABI,
+    functionName: "settle",
+    args: [
+        id,
+        token,
+        business
     ]
 });
 await publicClient.waitForTransactionReceipt({
