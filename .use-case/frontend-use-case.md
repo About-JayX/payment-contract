@@ -117,8 +117,10 @@ function withdrawBalance(uint _amount) external
 
 //------------ react code ------------//
 const { data: walletClient } = useWalletClient();
+const { address } = useAccount();
 
-const txHash = await walletClient?.writeContract({
+const { request } = await publicClient.simulateContract({
+    account: address,
     address: CONTRACT_ADDRESS,
     abi: CONTRACT_ABI,
     functionName: "withdrawBalance",
@@ -127,6 +129,8 @@ const txHash = await walletClient?.writeContract({
         WITHDRAW_AMOUNT
     ]
 });
+
+const txHash = await walletClient?.writeContract(request);
 
 await publicClient.waitForTransactionReceipt({
     hash: txHash
@@ -143,7 +147,7 @@ function depositBalance(uint _amount) external
 //------------ react code ------------//
 const publicClient = usePublicClient();
 const { data: walletClient } = useWalletClient();
-const { address } = useAccount()
+const { address } = useAccount();
 
 const usdt_address = getAddress("0x000....000");
 const payment_address = getAddress("0x000...000");
@@ -177,7 +181,8 @@ if (balance < deposit_amount) {
 }
 
 if (allowance < deposit_amount) {
-    const txHash = await walletClient?.writeContract({
+    const { request } = await publicClient.simulateContract({
+        account: address,
         address: usdt_address,
         abi: USDT_CONTRACT_ABI,
         functionName: "approve",
@@ -187,12 +192,15 @@ if (allowance < deposit_amount) {
         ]
     });
 
+    const txHash = await walletClient?.writeContract(request);
+
     await publicClient.waitForTransactionReceipt({
         hash: txHash
     });
 }
 
-const txHash = await walletClient?.writeContract({
+const { request } = await publicClient.simulateContract({
+    account: address,
     address: payment_address,
     abi: PAYMENT_CONTRACT_ABI,
     functionName: "depositBalance",
@@ -200,6 +208,8 @@ const txHash = await walletClient?.writeContract({
         deposit_amount
     ]
 });
+
+const txHash = await walletClient?.writeContract(request);
 
 await publicClient.waitForTransactionReceipt({
     hash: txHash
@@ -216,7 +226,7 @@ function depositSecurity(bytes32 _id, uint _amount) external
 //------------ react code ------------//
 const publicClient = usePublicClient();
 const { data: walletClient } = useWalletClient();
-const { address } = useAccount()
+const { address } = useAccount();
 
 const usdt_address = getAddress("0x000....000");
 const payment_address = getAddress("0x000...000");
@@ -250,7 +260,8 @@ if (balance < deposit_amount) {
 }
 
 if (allowance < deposit_amount) {
-    const txHash = await walletClient?.writeContract({
+    const { request } = await publicClient.simulateContract({
+        account: address,
         address: usdt_address,
         abi: USDT_CONTRACT_ABI,
         functionName: "approve",
@@ -259,6 +270,7 @@ if (allowance < deposit_amount) {
             BigInt(Number.MAX_SAFE_INTEGER)
         ]
     });
+    const txHash = await walletClient?.writeContract(request);
 
     await publicClient.waitForTransactionReceipt({
         hash: txHash
@@ -267,7 +279,8 @@ if (allowance < deposit_amount) {
 
 const subscription_id = toHex("123456", { size: 32 });
 //It is necessary to determine whether the subscription id is valid before calling
-const txHash = await walletClient?.writeContract({
+const { request } = await publicClient.simulateContract({
+    account: address,
     address: payment_address,
     abi: PAYMENT_CONTRACT_ABI,
     functionName: "depositSecurity",
@@ -276,6 +289,8 @@ const txHash = await walletClient?.writeContract({
         deposit_amount
     ]
 });
+
+const txHash = await walletClient?.writeContract(request);
 
 await publicClient.waitForTransactionReceipt({
     hash: txHash
@@ -291,10 +306,12 @@ function withdrawBalance(uint _amount) external
 
 //------------ react code ------------//
 const { data: walletClient } = useWalletClient();
+const { address } = useAccount();
 
 const withdraw_amount = parseUnits('100', 6);
 
-const txHash = await walletClient?.writeContract({
+const { request } = await publicClient.simulateContract({
+    account: address,
     address: PAYMENT_ADDRESS,
     abi: PAYMENT_CONTRACT_ABI,
     functionName: "withdrawBalance",
@@ -302,6 +319,8 @@ const txHash = await walletClient?.writeContract({
         withdraw_amount
     ]
 });
+
+const txHash = await walletClient?.writeContract(request);
 
 await publicClient.waitForTransactionReceipt({
     hash: txHash
@@ -317,10 +336,13 @@ function withdrawSecurity(bytes32 _id, uint _amount) external
 
 //------------ react code ------------//
 const { data: walletClient } = useWalletClient();
+const { address } = useAccount();
 
 const subscription_id = toHex("123456", { size: 32 });
 const amount = 100_000_000n;
-const txHash = await walletClient?.writeContract({
+
+const { request } = await publicClient.simulateContract({
+    account: address,
     address: PAYMENT_ADDRESS,
     abi: PAYMENT_CONTRACT_ABI,
     functionName: "withdrawSecurity",
@@ -329,6 +351,8 @@ const txHash = await walletClient?.writeContract({
         amount
     ]
 });
+
+const txHash = await walletClient?.writeContract(request);
 
 await publicClient.waitForTransactionReceipt({
     hash: txHash
@@ -344,11 +368,13 @@ function terminateByBusiness(bytes32 _id, uint _amount) external
 
 //------------ react code ------------//
 const { data: walletClient } = useWalletClient();
+const { address } = useAccount();
 
 const subscription_id = toHex("123456", { size: 32 });
 const amount = parseUnits('50', 6);
 
-const txHash = await walletClient?.writeContract({
+const { request } = await publicClient.simulateContract({
+    account: address,
     address: PAYMENT_ADDRESS,
     abi: PAYMENT_CONTRACT_ABI,
     functionName: "terminateByBusiness",
@@ -357,6 +383,8 @@ const txHash = await walletClient?.writeContract({
         amount
     ]
 });
+
+const txHash = await walletClient?.writeContract(request);
 
 await publicClient.waitForTransactionReceipt({
     hash: txHash
@@ -395,9 +423,11 @@ function transfer(address to, uint256 amount) external returns (bool)
 
 //------------ react code ------------//
 const publicClient = usePublicClient();
-const walletClient = useWalletClient();
+const { data: walletClient } = useWalletClient();
+const { address } = useAccount();
 
-const txHash = await walletClient?.writeContract({
+const { request } = await publicClient.simulateContract({
+    account: address,
     address: USDT_ADDRESS,
     abi: USDT_CONTRACT_ABI,
     functionName: "transfer",
@@ -406,6 +436,8 @@ const txHash = await walletClient?.writeContract({
         TOKEN_AMOUNT
     ]
 });
+
+const txHash = await walletClient?.writeContract(request);
 
 await publicClient.waitForTransactionReceipt({
     hash: txHash

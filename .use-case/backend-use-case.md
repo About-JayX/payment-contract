@@ -41,6 +41,9 @@ const walletClient = createWalletClient({
   // 私人RPC节点
   transport: http(`https://polygon-mumbai.g.alchemy.com/v2/${API_KEY}`)
 });
+
+// 获取钱包地址
+const [account] = await walletClient.getAddresses();
 ```
 
 ## Listen events
@@ -330,7 +333,10 @@ const token = getAddress("0x000...000"); // USDT 地址
 const buyer = getAddress("0x000...000"); // 买家地址
 const seller = getAddress("0x000...000"); // 卖家地址
 
-const txHash = await walletClient?.writeContract({
+const [account] = await walletClient.getAddresses();
+
+const { request } = await publicClient.simulateContract({
+    account: account,
     address: PAYMENT_ADDRESS,
     abi: PAYMENT_CONTRACT_ABI,
     functionName: "subscribe",
@@ -341,6 +347,9 @@ const txHash = await walletClient?.writeContract({
         seller
     ]
 });
+
+const txHash = await walletClient?.writeContract(request);
+
 await publicClient.waitForTransactionReceipt({
     hash: txHash
 });
@@ -358,7 +367,10 @@ function settle(bytes32 _id, address _token, address _business) external
 const id = toHex("123456", { size: 32 }); // 订单号
 const business = getAddress("0x000...000"); // 商家地址
 
-const txHash = await walletClient?.writeContract({
+const [account] = await walletClient.getAddresses();
+
+const { request } = await publicClient.simulateContract({
+    account: account,
     address: PAYMENT_ADDRESS,
     abi: PAYMENT_CONTRACT_ABI,
     functionName: "settle",
@@ -368,6 +380,9 @@ const txHash = await walletClient?.writeContract({
         business
     ]
 });
+
+const txHash = await walletClient?.writeContract(request);
+
 await publicClient.waitForTransactionReceipt({
     hash: txHash
 });
@@ -384,7 +399,11 @@ function setUSDTAddress(address _addr) external
 
 //------------ backend code ------------//
 const usdt_address = getAddress("0x000...000");
-const txHash = await walletClient?.writeContract({
+
+const [account] = await walletClient.getAddresses();
+
+const { request } = await publicClient.simulateContract({
+    account: account,
     address: PAYMENT_ADDRESS,
     abi: PAYMENT_CONTRACT_ABI,
     functionName: "setUSDTAddress",
@@ -392,6 +411,9 @@ const txHash = await walletClient?.writeContract({
         usdt_address
     ]
 });
+
+const txHash = await walletClient?.writeContract(request);
+
 await publicClient.waitForTransactionReceipt({
     hash: txHash
 });
@@ -411,7 +433,11 @@ function setAccountType(address _user, AccountType _type) external
 
 //------------ backend code ------------//
 const user_address = getAddress("0x000...000");
-const txHash = await walletClient?.writeContract({
+
+const [account] = await walletClient.getAddresses();
+
+const { request } = await publicClient.simulateContract({
+    account: account,
     address: PAYMENT_ADDRESS,
     abi: PAYMENT_CONTRACT_ABI,
     functionName: "setAccountType",
@@ -420,6 +446,9 @@ const txHash = await walletClient?.writeContract({
         1
     ]
 });
+
+const txHash = await walletClient?.writeContract(request);
+
 await publicClient.waitForTransactionReceipt({
     hash: txHash
 });
@@ -438,7 +467,10 @@ function terminateByOwner(bytes32 _id, uint _amount) external
 const subscription_id = toHex("123456", { size: 32 });
 const amount = parseUnits('50', 6);
 
-const txHash = await walletClient?.writeContract({
+const [account] = await walletClient.getAddresses();
+
+const { request } = await publicClient.simulateContract({
+    account: account,
     address: PAYMENT_ADDRESS,
     abi: PAYMENT_CONTRACT_ABI,
     functionName: "terminateByOwner",
@@ -447,6 +479,8 @@ const txHash = await walletClient?.writeContract({
         amount
     ]
 });
+
+const txHash = await walletClient?.writeContract(request);
 
 await publicClient.waitForTransactionReceipt({
     hash: txHash
@@ -467,7 +501,10 @@ function billing(bytes32[] calldata _ids, uint[] calldata _amounts) external
 const ids = [toHex("123456", { size: 32 }), toHex("abcd", { size: 32 });];
 const amounts = [parseUnits('10', 6), parseUnits('20', 6)];
 
-const txHash = await walletClient?.writeContract({
+const [account] = await walletClient.getAddresses();
+
+const { request } = await publicClient.simulateContract({
+    account: account,
     address: PAYMENT_ADDRESS,
     abi: PAYMENT_CONTRACT_ABI,
     functionName: "billing",
@@ -476,6 +513,8 @@ const txHash = await walletClient?.writeContract({
         amounts
     ]
 });
+
+const txHash = await walletClient?.writeContract(request);
 
 await publicClient.waitForTransactionReceipt({
     hash: txHash
