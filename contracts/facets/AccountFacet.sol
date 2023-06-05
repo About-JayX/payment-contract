@@ -35,6 +35,10 @@ contract AccountFacet {
         return _withdrawSecurityQuota(_id);
     }
 
+    function isTerminated(bytes32 _id) external view returns (bool) {
+        return PaymentStorage.layout().subscription[_id].terminated;
+    }
+
     function depositBalance(uint _amount) external {
         if (_amount == 0) revert AmountIsZero();
 
@@ -52,7 +56,7 @@ contract AccountFacet {
         if (_amount == 0) revert AmountIsZero();
 
         PaymentStorage.Layout storage layout = PaymentStorage.layout();
-        if (layout.subscription[_id].end) revert ServiceIsTerminate();
+        if (layout.subscription[_id].terminated) revert ServiceIsTerminate();
 
         IERC20(layout.usdt).transferFrom(msg.sender, address(this), _amount);
         layout.subscription[_id].security += _amount;
@@ -76,7 +80,7 @@ contract AccountFacet {
     function withdrawSecurity(bytes32 _id, uint _amount) external {
         PaymentStorage.Layout storage layout = PaymentStorage.layout();
         if (layout.subscription[_id].buyer != msg.sender) revert InvalidService();
-        if (layout.subscription[_id].end) revert ServiceIsTerminate();
+        if (layout.subscription[_id].terminated) revert ServiceIsTerminate();
         
         uint quota = _withdrawSecurityQuota(_id);
         if (quota < _amount) revert InsufficientBalance();

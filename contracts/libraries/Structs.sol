@@ -13,7 +13,7 @@ struct Account {
 }
 
 struct Service {
-    bool end;
+    bool terminated;
     address buyer;
     address seller;
     uint security;

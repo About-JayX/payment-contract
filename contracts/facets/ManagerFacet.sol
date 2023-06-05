@@ -101,7 +101,7 @@ contract ManagerFacet {
         PaymentStorage.Layout storage layout = PaymentStorage.layout();
         Service storage service = layout.subscription[_id];
 
-        if (service.end) revert ServiceIsTerminate();
+        if (service.terminated) revert ServiceIsTerminate();
 
         if (_force) {
             AccessControlStorage.enforceIsOwner();
@@ -125,7 +125,7 @@ contract ManagerFacet {
                 service.security = 0;
             }
         }
-        service.end = true;
+        service.terminated = true;
         
         emit TerminateService(_id, msg.sender, service.buyer, service.seller, _amount);
     }
