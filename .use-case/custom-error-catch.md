@@ -31,7 +31,7 @@ const main = async () => {
             hash: txhash
         });
 
-    } catch (err) {
+    } catch (err: any) {
         if (err instanceof BaseError) {
             if (err.cause instanceof ContractFunctionRevertedError) {
                 const cause: ContractFunctionRevertedError = err.cause;
@@ -40,6 +40,8 @@ const main = async () => {
                 console.log(`error name: ${errorName}`);
             }
         }
+        
+        console.log(`error reason: ${err.cause.reason}`);
     }
 }
 ```
