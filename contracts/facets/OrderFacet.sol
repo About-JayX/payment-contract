@@ -14,7 +14,7 @@ contract OrderFacet {
     error AccountTypeLimit();
 
     event SubscribeService(bytes32 indexed id, address indexed buyer, address indexed seller, uint deposit);
-    event ReceivePayment(bytes32 indexed id, address indexed user, address token, uint amount);
+    event OneTimePayment(bytes32 indexed id, address indexed receiver, address token, uint amount);
 
     function getPredictAddress(bytes32 _id) external view returns (address) {
         return Clones.predictDeterministicAddress(PaymentStorage.layout().template, _id);
@@ -44,7 +44,7 @@ contract OrderFacet {
             PaymentStorage.layout().userAccounts[_business].balance += amount;
         }
 
-        emit ReceivePayment(_id, _business, _token, amount);
+        emit OneTimePayment(_id, _business, _token, amount);
     }
 
     function _subscribe(

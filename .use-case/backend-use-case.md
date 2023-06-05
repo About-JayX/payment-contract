@@ -107,17 +107,18 @@ DepositSecurity(id, amount);
 // 从订阅押金提款的事件
 // eventName: 'WithdrawSecurity'
 // args:
-//  id       - bytes32 - 订阅ID(订单号)
-//  operator - `0x{string}` - 提款人地址
-//  amount   - bigint - 提款的金额
-WithdrawSecurity(id, operator, amount);
+//  id     - bytes32 - 订阅ID(订单号)
+//  user   - `0x{string}` - 提款人地址
+//  amount - bigint - 提款的金额
+WithdrawSecurity(id, user, amount);
 // 一次性支付释放资金给商家的事件
 // eventName: 'ReceivePayment'
 // args:
 //  id     - bytes32 - 订阅ID(订单号)
 //  user   - `0x{string}` - 提款人地址
+//  token  - 代币地址
 //  amount - bigint - 提款的金额
-ReceivePayment(id, user, amount);
+OneTimePayment(id, user, token amount);
 ```
 
 ### 1) Start listening from the latest block

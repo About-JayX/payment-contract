@@ -17,7 +17,7 @@ contract AccountFacet {
     event DepositBalance(address indexed user, uint indexed amount);
     event DepositSecurity(bytes32 indexed id, uint indexed amount);
     event WithdrawBalance(address indexed user, uint indexed amount);
-    event WithdrawSecurity(bytes32 indexed id, address indexed operator, uint indexed amount);
+    event WithdrawSecurity(bytes32 indexed id, address indexed user, uint indexed amount);
 
     function getAccountType(address _user) external view returns (AccountType) {
         return PaymentStorage.layout().userAccounts[_user].accountType;

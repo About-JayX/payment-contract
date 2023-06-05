@@ -22,11 +22,11 @@ interface IPayment is IAccessControl {
     event DepositBalance(address indexed user, uint indexed amount);
     event DepositSecurity(bytes32 indexed id, uint indexed amount);
     event WithdrawBalance(address indexed user, uint indexed amount);
-    event WithdrawSecurity(bytes32 indexed id, address indexed operator, uint indexed amount);
+    event WithdrawSecurity(bytes32 indexed id, address indexed user, uint indexed amount);
     event AccountTypeChange(address indexed user, uint indexed accountType);
     event SubscribeService(bytes32 indexed id, address indexed buyer, address indexed seller, uint deposit);
     event TerminateService(bytes32 indexed id, address indexed operator, address buyer, address seller, uint amount);
-    event ReceivePayment(bytes32 indexed id, address indexed user, address token, uint amount);
+    event OneTimePayment(bytes32 indexed id, address indexed receiver, address token, uint amount);
 
     // AccountFacet
     function getAccountType(address _user) external view returns (AccountType);
