@@ -19,13 +19,16 @@ interface IPayment is IAccessControl {
     error InsufficientBalance();
     error NotRoleAuthorizedError(bytes32, address user);
 
+    event BaseFeeUpdate(uint fee);
+    event CurrencyAddressUpdate(address _addr);
+    event TemaplateAddressUpdate(address _addr);
     event DepositBalance(address indexed user, uint indexed amount);
     event DepositSecurity(bytes32 indexed id, uint indexed amount);
     event WithdrawBalance(address indexed user, uint indexed amount);
     event WithdrawSecurity(bytes32 indexed id, address indexed user, uint indexed amount);
     event AccountTypeChange(address indexed user, uint indexed accountType);
     event SubscribeService(bytes32 indexed id, address indexed buyer, address indexed seller, uint deposit);
-    event TerminateService(bytes32 indexed id, address indexed operator, address buyer, address seller, uint amount);
+    event TerminateService(bytes32 indexed id, address indexed buyer, address indexed seller, uint amount);
     event OneTimePayment(bytes32 indexed id, address indexed receiver, address token, uint amount);
 
     // AccountFacet

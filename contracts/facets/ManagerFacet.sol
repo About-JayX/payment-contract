@@ -12,18 +12,22 @@ contract ManagerFacet {
     error AmountIsZero();
     error AddressIsZero();
     error ArrayMismatch();
+    error InvalidFee();
     error InvalidService();
     error ServiceIsTerminate();
     error InsufficientSecurity();
 
+    event CurrencyAddressUpdate(address _addr);
+    event TemaplateAddressUpdate(address _addr);
     event AccountTypeChange(address indexed user, uint indexed accountType);
-    event TerminateService(bytes32 indexed id, address indexed operator, address buyer, address seller, uint amount);
+    event TerminateService(bytes32 indexed id, address indexed buyer, address indexed seller, uint amount);
 
     function setUSDTAddress(address _addr) external {
         if (_addr == address(0)) revert AddressIsZero();
         AccessControlStorage.enforceIsOwner();
         
         PaymentStorage.layout().usdt = _addr;
+        emit CurrencyAddressUpdate(_addr);
     }
 
     function setTemplateAddress(address _addr) external {
@@ -31,6 +35,7 @@ contract ManagerFacet {
         AccessControlStorage.enforceIsOwner();
 
         PaymentStorage.layout().template = _addr;
+        emit TemaplateAddressUpdate(_addr);
     }
 
     function setAccountType(address _user, AccountType _type) external {
@@ -127,7 +132,7 @@ contract ManagerFacet {
         }
         service.terminated = true;
         
-        emit TerminateService(_id, msg.sender, service.buyer, service.seller, _amount);
+        emit TerminateService(_id, service.buyer, service.seller, _amount);
     }
 
 }

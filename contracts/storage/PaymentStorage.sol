@@ -9,6 +9,7 @@ library PaymentStorage {
     bytes32 internal constant STORAGE_SLOT = keccak256('contracts.storage.Payment');
 
     struct Layout {
+        uint baseFee;
         address usdt;
         address template;
         mapping(address => Account) userAccounts;
