@@ -10,6 +10,7 @@ enum AccountType {
 struct Account {
     AccountType accountType;
     uint balance;
+    uint baseFee;
 }
 
 struct Service {

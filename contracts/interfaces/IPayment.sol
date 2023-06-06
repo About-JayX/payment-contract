@@ -10,20 +10,21 @@ interface IPayment is IAccessControl {
     error InvalidID();
     error AmountIsZero();
     error AddressIsZero();
-    error InvalidValue();
+    error InvalidAmount();
+    error InvalidBaseFee();
     error InvalidService();
     error ArrayMismatch();
     error AccountTypeLimit();
     error ServiceIsTerminate();
-    error InsufficientSecurity();
     error InsufficientBalance();
     error NotRoleAuthorizedError(bytes32, address user);
 
-    event BaseFeeUpdate(uint fee);
+    event BaseFeeUpdate(address user, uint fee);
     event CurrencyAddressUpdate(address _addr);
     event TemaplateAddressUpdate(address _addr);
     event DepositBalance(address indexed user, uint indexed amount);
     event DepositSecurity(bytes32 indexed id, uint indexed amount);
+    event WithdrawServiceIncome(uint indexed amount);
     event WithdrawBalance(address indexed user, uint indexed amount);
     event WithdrawSecurity(bytes32 indexed id, address indexed user, uint indexed amount);
     event AccountTypeChange(address indexed user, uint indexed accountType);
@@ -53,16 +54,17 @@ interface IPayment is IAccessControl {
 
     function setTemplateAddress(address _addr) external;
 
+    function setBaseFee(uint _baseFee) external;
+
+    function setUserBaseFee(address _user, uint _baseFee) external;
+
+    function withdrawServiceIncome(address _to, uint _amount) external;
+
     function setAccountType(address _user, AccountType _type) external;
 
     function terminateByBusiness(bytes32 _id, uint _amount) external;
 
     function terminateByOwner(bytes32 _id, uint _amount) external;
-
-    function billing(
-        bytes32[] calldata _ids,
-        uint[] calldata _amounts
-    ) external;
 
     // OrderFacet
     function getPredictAddress(bytes32 _id) external view returns (address);
@@ -70,5 +72,10 @@ interface IPayment is IAccessControl {
     function subscribe(bytes32 _id, address _token, address _buyer, address _seller) external;
 
     function settle(bytes32 _id, address _token, address _business) external;
+
+    function billing(
+        bytes32[] calldata _ids,
+        uint[] calldata _amounts
+    ) external;
 
 }

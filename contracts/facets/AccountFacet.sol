@@ -8,8 +8,7 @@ import "../libraries/Structs.sol";
 
 contract AccountFacet {
 
-    error AmountIsZero();
-    error InvalidValue();
+    error InvalidAmount();
     error InvalidService();
     error ServiceIsTerminate();
     error InsufficientBalance();
@@ -40,7 +39,7 @@ contract AccountFacet {
     }
 
     function depositBalance(uint _amount) external {
-        if (_amount == 0) revert AmountIsZero();
+        if (_amount == 0) revert InvalidAmount();
 
         PaymentStorage.Layout storage layout = PaymentStorage.layout();
         IERC20(layout.usdt).transferFrom(msg.sender, address(this), _amount);
@@ -53,7 +52,8 @@ contract AccountFacet {
     }
 
     function depositSecurity(bytes32 _id, uint _amount) external {
-        if (_amount == 0) revert AmountIsZero();
+        if (_id == bytes32(0)) revert InvalidService();
+        if (_amount == 0) revert InvalidAmount();
 
         PaymentStorage.Layout storage layout = PaymentStorage.layout();
         if (layout.subscription[_id].terminated) revert ServiceIsTerminate();
@@ -65,7 +65,7 @@ contract AccountFacet {
     }
 
     function withdrawBalance(uint _amount) external {
-        if (_amount == 0) revert InvalidValue();
+        if (_amount == 0) revert InvalidAmount();
         PaymentStorage.Layout storage layout = PaymentStorage.layout();
         if (layout.userAccounts[msg.sender].balance < _amount) revert InsufficientBalance();
 
@@ -78,6 +78,8 @@ contract AccountFacet {
     }
 
     function withdrawSecurity(bytes32 _id, uint _amount) external {
+        if (_id == bytes32(0)) revert InvalidService();
+        if (_amount == 0) revert InvalidAmount();
         PaymentStorage.Layout storage layout = PaymentStorage.layout();
         if (layout.subscription[_id].buyer != msg.sender) revert InvalidService();
         if (layout.subscription[_id].terminated) revert ServiceIsTerminate();

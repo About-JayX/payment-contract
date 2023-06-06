@@ -5,13 +5,14 @@ import "@openzeppelin/contracts/proxy/Clones.sol";
 import { PaymentStorage } from "../storage/PaymentStorage.sol";
 import { AccessControlStorage } from "../storage/AccessControlStorage.sol";
 import { ITemplate } from "../interfaces/ITemplate.sol";
-import { Service, AccountType } from "../libraries/Structs.sol";
+import "../libraries/Structs.sol";
 
 contract OrderFacet {
 
     error InvalidID();
     error AddressIsZero();
     error AccountTypeLimit();
+    error ArrayMismatch();
 
     event SubscribeService(bytes32 indexed id, address indexed buyer, address indexed seller, uint deposit);
     event OneTimePayment(bytes32 indexed id, address indexed receiver, address token, uint amount);
@@ -47,6 +48,57 @@ contract OrderFacet {
         emit OneTimePayment(_id, _business, _token, amount);
     }
 
+    function billing(
+        bytes32[] calldata _ids,
+        uint[] calldata _amounts
+    ) external {
+        AccessControlStorage.enforceIsOwner();
+
+        uint len = _ids.length;
+        if (len != _amounts.length) revert ArrayMismatch();
+
+        PaymentStorage.Layout storage layout = PaymentStorage.layout();
+
+        address buyer;
+        address seller;
+        uint amount;
+        uint serviceFee;
+
+        uint userBalance;
+        uint userSecurity;
+        uint remainingAmount;
+        
+        unchecked {
+            for (uint i; i < len; ) {
+                Service storage service = layout.subscription[_ids[i]];
+                buyer = service.buyer;
+                seller = service.seller;
+                amount = _amounts[i];
+                serviceFee = _calculateServiceFee(seller, amount);
+
+                Account storage buyerAccount = layout.userAccounts[buyer];
+                userBalance = buyerAccount.balance;
+                userSecurity = service.security;
+
+                if (userBalance + userSecurity < amount) continue;
+
+                if (userBalance < amount) {
+                    remainingAmount = amount - userBalance;
+                    buyerAccount.balance = 0;
+                    service.security = userSecurity - remainingAmount;
+                } else {
+                    buyerAccount.balance -= amount;
+                }
+
+                service.lastConsume = amount;
+                layout.userAccounts[seller].balance += (amount - serviceFee);
+                layout.serviceIncome += serviceFee;
+
+                ++i;
+            }
+        }
+    }
+
     function _subscribe(
         bytes32 _id,
         address _buyer,
@@ -66,6 +118,20 @@ contract OrderFacet {
         }
         
         emit SubscribeService(_id, _buyer, _seller, _amount);
+    }
+
+    function _calculateServiceFee(address _user, uint _amount) internal view returns (uint) {
+        PaymentStorage.Layout storage layout = PaymentStorage.layout();
+        unchecked {
+            uint globalBaseFee = layout.baseFee;
+            uint userBaseFee = layout.userAccounts[_user].baseFee;
+
+            if (userBaseFee == 0) {
+                return _amount / globalBaseFee;
+            }
+
+            return _amount / (userBaseFee < globalBaseFee ? userBaseFee : globalBaseFee);
+        }
     }
 
 }
