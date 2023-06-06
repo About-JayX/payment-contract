@@ -58,9 +58,6 @@ contract OrderFacet {
         if (len != _amounts.length) revert ArrayMismatch();
 
         PaymentStorage.Layout storage layout = PaymentStorage.layout();
-
-        address buyer;
-        address seller;
         uint amount;
         uint serviceFee;
 
@@ -71,8 +68,8 @@ contract OrderFacet {
         unchecked {
             for (uint i; i < len; ) {
                 Service storage service = layout.subscription[_ids[i]];
-                buyer = service.buyer;
-                seller = service.seller;
+                address buyer = service.buyer;
+                address seller = service.seller;
                 amount = _amounts[i];
                 serviceFee = _calculateServiceFee(seller, amount);
 
