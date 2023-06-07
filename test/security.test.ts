@@ -2,6 +2,7 @@ import { ethers } from "hardhat";
 import { expect } from "chai";
 import { loadFixture } from "@nomicfoundation/hardhat-network-helpers";
 import { deployFixture } from "./common";
+import { percentConvert } from "../scripts/common";
 
 describe("Security test", () => {
     
@@ -97,7 +98,7 @@ describe("Security test", () => {
         )
             .to.revertedWithCustomError(
                 payment,
-                "AmountIsZero"
+                "InvalidAmount"
             );
     });
 
@@ -109,7 +110,7 @@ describe("Security test", () => {
         )
             .to.revertedWithCustomError(
                 payment,
-                "InvalidValue"
+                "InvalidAmount"
             );
     });
 
@@ -160,6 +161,130 @@ describe("Security test", () => {
                 "AddressIsZero"
             );
     });
+
+    it ("non-owner cant interact setBaseFee function", async () => {
+        const { payment, user } = await loadFixture(deployFixture);
+
+        await expect(
+            payment.connect(user).setBaseFee(1000)
+        )
+            .to.revertedWithCustomError(
+                payment,
+                "NotRoleAuthorizedError"
+            )
+            .withArgs(
+                ethers.constants.HashZero,
+                user.address
+            );
+    });
+
+    it ("setBaseFee function check args scope", async () => {
+        const { payment } = await loadFixture(deployFixture);
+
+        await expect(
+            payment.setBaseFee(0)
+        )
+            .to.revertedWithCustomError(
+                payment,
+                "InvalidBaseFee"
+            );
+        
+        await expect(
+            payment.setBaseFee(100001)
+        )
+            .to.revertedWithCustomError(
+                payment,
+                "InvalidBaseFee"
+            );
+    });
+
+    it ("non-owner cant interact setUserBaseFee function", async () => {
+        const { payment, user } = await loadFixture(deployFixture);
+
+        await expect(
+            payment.connect(user).setUserBaseFee(user.address, 1000)
+        )
+            .to.revertedWithCustomError(
+                payment,
+                "NotRoleAuthorizedError"
+            )
+            .withArgs(
+                ethers.constants.HashZero,
+                user.address
+            );
+    });
+
+    it ("setUserBaseFee function check zero address", async () => {
+        const { payment } = await loadFixture(deployFixture);
+
+        await expect(
+            payment.setUserBaseFee(ethers.constants.AddressZero, 1000)
+        )
+            .to.revertedWithCustomError(
+                payment,
+                "AddressIsZero"
+            );
+    });
+
+    it ("setUserBaseFee function check args scope", async () => {
+        const { payment, user } = await loadFixture(deployFixture);
+
+        await expect(
+            payment.setUserBaseFee(user.address, 0)
+        )
+            .to.revertedWithCustomError(
+                payment,
+                "InvalidBaseFee"
+            );
+        
+        await expect(
+            payment.setUserBaseFee(user.address, 100001)
+        )
+            .to.revertedWithCustomError(
+                payment,
+                "InvalidBaseFee"
+            );
+    });
+
+    it ("non-owner cant interact withdrawServiceIncome", async () => {
+        const { payment, user } = await loadFixture(deployFixture);
+
+        await expect(
+            payment.connect(user).withdrawServiceIncome(user.address, 100)
+        )
+            .to.revertedWithCustomError(
+                payment,
+                "NotRoleAuthorizedError"
+            )
+            .withArgs(
+                ethers.constants.HashZero,
+                user.address
+            );
+    });
+
+    it ("withdrawServiceIncome function amount cant be zero", async () => {
+        const { payment, user } = await loadFixture(deployFixture);
+
+        await expect(
+            payment.withdrawServiceIncome(user.address, 0)
+        )
+            .to.revertedWithCustomError(
+                payment,
+                "InvalidAmount"
+            );
+    });
+
+    it ("withdrawServiceIncome function amount cant exceed", async () => {
+        const { payment, user } = await loadFixture(deployFixture);
+
+        await expect(
+            payment.withdrawServiceIncome(user.address, 100)
+        )
+            .to.revertedWithCustomError(
+                payment,
+                "InsufficientBalance"
+            );
+    })
 
     describe("subscribe test", () => {
         const subscribeFixture = async () => {
@@ -253,7 +378,7 @@ describe("Security test", () => {
             )
                 .to.revertedWithCustomError(
                     payment,
-                    "InvalidService"
+                    "UnauthService"
                 );
         });
 
@@ -281,7 +406,7 @@ describe("Security test", () => {
             )
                 .to.revertedWithCustomError(
                     payment,
-                    "InsufficientSecurity"
+                    "InsufficientBalance"
                 );
         });
 
@@ -342,7 +467,7 @@ describe("Security test", () => {
             )
                 .to.revertedWithCustomError(
                     payment,
-                    "AmountIsZero"
+                    "InvalidAmount"
                 );
         });
 
@@ -369,7 +494,7 @@ describe("Security test", () => {
             )
                 .to.revertedWithCustomError(
                     payment,
-                    "InvalidService"
+                    "UnauthService"
                 );
         });
 

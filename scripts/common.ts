@@ -22,3 +22,7 @@ export function save_contract_address(address: { [key: string]: any }) {
         JSON.stringify(address, null, "\t")
     )
 }
+
+export function percentConvert(percent: number) {
+    return parseInt(`${percent * 1000}`);
+}
