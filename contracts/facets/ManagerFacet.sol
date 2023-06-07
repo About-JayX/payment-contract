@@ -12,7 +12,8 @@ contract ManagerFacet {
     error AddressIsZero();
     error InvalidAmount();
     error InvalidBaseFee();
-    error InvalidService();
+    error InvalidServiceID();
+    error UnauthService();
     error ServiceIsTerminate();
     error InsufficientBalance();
 
@@ -94,7 +95,7 @@ contract ManagerFacet {
         uint _amount,
         bool _force
     ) internal {
-        if (_id == bytes32(0)) revert InvalidService();
+        if (_id == bytes32(0)) revert InvalidServiceID();
 
         PaymentStorage.Layout storage layout = PaymentStorage.layout();
         Service storage service = layout.subscription[_id];
@@ -104,7 +105,7 @@ contract ManagerFacet {
         if (_force) {
             AccessControlStorage.enforceIsOwner();
         } else {
-            if (service.seller != msg.sender) revert InvalidService();
+            if (service.seller != msg.sender) revert UnauthService();
         }
 
         // avoid mutating original value

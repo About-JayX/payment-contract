@@ -7,12 +7,12 @@ import "../libraries/Structs.sol";
 
 interface IPayment is IAccessControl {
 
-    error InvalidID();
     error AmountIsZero();
     error AddressIsZero();
     error InvalidAmount();
     error InvalidBaseFee();
-    error InvalidService();
+    error InvalidServiceID();
+    error UnauthService();
     error ArrayMismatch();
     error AccountTypeLimit();
     error ServiceIsTerminate();

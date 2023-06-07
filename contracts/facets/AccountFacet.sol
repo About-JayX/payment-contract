@@ -9,7 +9,8 @@ import "../libraries/Structs.sol";
 contract AccountFacet {
 
     error InvalidAmount();
-    error InvalidService();
+    error InvalidServiceID();
+    error UnauthService();
     error ServiceIsTerminate();
     error InsufficientBalance();
 
@@ -52,7 +53,7 @@ contract AccountFacet {
     }
 
     function depositSecurity(bytes32 _id, uint _amount) external {
-        if (_id == bytes32(0)) revert InvalidService();
+        if (_id == bytes32(0)) revert InvalidServiceID();
         if (_amount == 0) revert InvalidAmount();
 
         PaymentStorage.Layout storage layout = PaymentStorage.layout();
@@ -78,10 +79,10 @@ contract AccountFacet {
     }
 
     function withdrawSecurity(bytes32 _id, uint _amount) external {
-        if (_id == bytes32(0)) revert InvalidService();
+        if (_id == bytes32(0)) revert InvalidServiceID();
         if (_amount == 0) revert InvalidAmount();
         PaymentStorage.Layout storage layout = PaymentStorage.layout();
-        if (layout.subscription[_id].buyer != msg.sender) revert InvalidService();
+        if (layout.subscription[_id].buyer != msg.sender) revert UnauthService();
         if (layout.subscription[_id].terminated) revert ServiceIsTerminate();
         
         uint quota = _withdrawSecurityQuota(_id);

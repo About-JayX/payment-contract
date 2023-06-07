@@ -9,7 +9,7 @@ import "../libraries/Structs.sol";
 
 contract OrderFacet {
 
-    error InvalidID();
+    error InvalidServiceID();
     error AddressIsZero();
     error AccountTypeLimit();
     error ArrayMismatch();
@@ -103,7 +103,7 @@ contract OrderFacet {
         uint _amount
     ) internal {
         PaymentStorage.Layout storage layout = PaymentStorage.layout();
-        if (layout.subscription[_id].buyer != address(0)) revert InvalidID();
+        if (layout.subscription[_id].buyer != address(0)) revert InvalidServiceID();
         if (layout.userAccounts[_seller].accountType != AccountType.Business) revert AccountTypeLimit();
 
         Service storage service = layout.subscription[_id];
