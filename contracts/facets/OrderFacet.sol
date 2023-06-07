@@ -55,7 +55,7 @@ contract OrderFacet {
         uint[] calldata _amounts
     ) external {
         AccessControlStorage.enforceIsOwner();
-        
+
         uint len = _ids.length;
         if (len != _amounts.length) revert ArrayMismatch();
 
@@ -136,7 +136,7 @@ contract OrderFacet {
                 return _amount / globalBaseFee;
             }
 
-            return _amount / (userBaseFee < globalBaseFee ? userBaseFee : globalBaseFee);
+            return _amount * (userBaseFee < globalBaseFee ? userBaseFee : globalBaseFee) / 100_000;
         }
     }
 
