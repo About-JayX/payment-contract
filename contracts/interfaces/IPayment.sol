@@ -51,6 +51,14 @@ interface IPayment is IAccessControl {
     function withdrawSecurity(bytes32 _id, uint _amount) external;
 
     // ManagerFacet
+    function getUSDTAddress() external view returns (address);
+
+    function getTemplateAddress() external view returns (address);
+
+    function getBaseFee() external view returns (uint);
+
+    function getServiceIncome() external view returns (uint);
+
     function setUSDTAddress(address _addr) external;
 
     function setTemplateAddress(address _addr) external;

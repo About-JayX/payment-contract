@@ -24,6 +24,22 @@ contract ManagerFacet {
     event AccountTypeChange(address indexed user, uint indexed accountType);
     event TerminateService(bytes32 indexed id, address indexed buyer, address indexed seller, uint amount);
 
+    function getUSDTAddress() external view returns (address) {
+        return PaymentStorage.layout().usdt;
+    }
+
+    function getTemplateAddress() external view returns (address) {
+        return PaymentStorage.layout().template;
+    }
+
+    function getBaseFee() external view returns (uint) {
+        return PaymentStorage.layout().baseFee;
+    }
+
+    function getServiceIncome() external view returns (uint) {
+        return PaymentStorage.layout().serviceIncome;
+    }
+
     function setUSDTAddress(address _addr) external {
         if (_addr == address(0)) revert AddressIsZero();
         AccessControlStorage.enforceIsOwner();
@@ -62,9 +78,9 @@ contract ManagerFacet {
     function withdrawServiceIncome(address _to, uint _amount) external {
         if (_to == address(0)) revert AddressIsZero();
         if (_amount == 0) revert InvalidAmount();
+        AccessControlStorage.enforceIsOwner();
         PaymentStorage.Layout storage layout = PaymentStorage.layout();
         if (_amount > layout.serviceIncome) revert InsufficientBalance();
-        AccessControlStorage.enforceIsOwner();
 
         unchecked {
             layout.serviceIncome -= _amount;
