@@ -54,6 +54,8 @@ contract OrderFacet {
         bytes32[] calldata _ids,
         uint[] calldata _amounts
     ) external {
+        AccessControlStorage.enforceIsOwner();
+        
         uint len = _ids.length;
         if (len != _amounts.length) revert ArrayMismatch();
 
