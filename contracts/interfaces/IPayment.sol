@@ -30,7 +30,8 @@ interface IPayment is IAccessControl {
     event AccountTypeChange(address indexed user, uint indexed accountType);
     event SubscribeService(bytes32 indexed id, address indexed buyer, address indexed seller, uint deposit);
     event TerminateService(bytes32 indexed id, address indexed buyer, address indexed seller, uint amount);
-    event OneTimePayment(bytes32 indexed id, address indexed receiver, address token, uint amount);
+    event OneTimePayment(bytes32 indexed id, address indexed receiver, address token, uint amount, uint fee);
+    event SubscriptionBilling(address[] businesses, uint[] amounts, uint[] fees);
 
     // AccountFacet
     function getAccountType(address _user) external view returns (AccountType);

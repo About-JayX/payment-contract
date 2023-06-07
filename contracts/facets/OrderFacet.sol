@@ -15,7 +15,8 @@ contract OrderFacet {
     error ArrayMismatch();
 
     event SubscribeService(bytes32 indexed id, address indexed buyer, address indexed seller, uint deposit);
-    event OneTimePayment(bytes32 indexed id, address indexed receiver, address token, uint amount);
+    event OneTimePayment(bytes32 indexed id, address indexed receiver, address token, uint amount, uint fee);
+    event SubscriptionBilling(address[] businesses, uint[] amounts, uint[] fees);
 
     function getPredictAddress(bytes32 _id) external view returns (address) {
         return Clones.predictDeterministicAddress(PaymentStorage.layout().template, _id);
@@ -40,38 +41,38 @@ contract OrderFacet {
 
         ITemplate template = ITemplate(Clones.cloneDeterministic(PaymentStorage.layout().template, _id));
         uint amount = template.withdrawToken(_token, address(this));
+        uint serviceFee = _calculateServiceFee(_business, amount);
 
         unchecked {
-            PaymentStorage.layout().userAccounts[_business].balance += amount;
+            PaymentStorage.layout().userAccounts[_business].balance += (amount - serviceFee);
         }
 
-        emit OneTimePayment(_id, _business, _token, amount);
+        emit OneTimePayment(_id, _business, _token, amount, serviceFee);
     }
 
     function billing(
         bytes32[] calldata _ids,
         uint[] calldata _amounts
     ) external {
-        AccessControlStorage.enforceIsOwner();
-
         uint len = _ids.length;
         if (len != _amounts.length) revert ArrayMismatch();
 
         PaymentStorage.Layout storage layout = PaymentStorage.layout();
-        uint amount;
-        uint serviceFee;
-
         uint userBalance;
         uint userSecurity;
         uint remainingAmount;
+
+        address[] memory addresses = new address[](len);
+        uint[] memory bills = new uint[](len);
+        uint[] memory fees = new uint[](len);
         
         unchecked {
             for (uint i; i < len; ) {
                 Service storage service = layout.subscription[_ids[i]];
                 address buyer = service.buyer;
                 address seller = service.seller;
-                amount = _amounts[i];
-                serviceFee = _calculateServiceFee(seller, amount);
+                uint amount = _amounts[i];
+                uint serviceFee = _calculateServiceFee(seller, amount);
 
                 Account storage buyerAccount = layout.userAccounts[buyer];
                 userBalance = buyerAccount.balance;
@@ -91,9 +92,15 @@ contract OrderFacet {
                 layout.userAccounts[seller].balance += (amount - serviceFee);
                 layout.serviceIncome += serviceFee;
 
+                addresses[i] = seller;
+                bills[i] = amount;
+                fees[i] = serviceFee;
+
                 ++i;
             }
         }
+
+        emit SubscriptionBilling(addresses, bills, fees);
     }
 
     function _subscribe(
