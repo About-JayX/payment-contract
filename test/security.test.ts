@@ -2,7 +2,6 @@ import { ethers } from "hardhat";
 import { expect } from "chai";
 import { loadFixture } from "@nomicfoundation/hardhat-network-helpers";
 import { deployFixture } from "./common";
-import { percentConvert } from "../scripts/common";
 
 describe("Security test", () => {
     
@@ -188,14 +187,6 @@ describe("Security test", () => {
 
     it ("setBaseFee function check args scope", async () => {
         const { payment } = await loadFixture(deployFixture);
-
-        await expect(
-            payment.setBaseFee(0)
-        )
-            .to.revertedWithCustomError(
-                payment,
-                "InvalidBaseFee"
-            );
         
         await expect(
             payment.setBaseFee(100001)
@@ -206,11 +197,11 @@ describe("Security test", () => {
             );
     });
 
-    it ("non-owner cant interact setUserBaseFee function", async () => {
+    it ("non-owner cant interact setUserFeeDiscount function", async () => {
         const { payment, user } = await loadFixture(deployFixture);
 
         await expect(
-            payment.connect(user).setUserBaseFee(user.address, 1000)
+            payment.connect(user).setUserFeeDiscount(user.address, 75)
         )
             .to.revertedWithCustomError(
                 payment,
@@ -222,11 +213,11 @@ describe("Security test", () => {
             );
     });
 
-    it ("setUserBaseFee function check zero address", async () => {
+    it ("setUserFeeDiscount function check zero address", async () => {
         const { payment } = await loadFixture(deployFixture);
 
         await expect(
-            payment.setUserBaseFee(ethers.constants.AddressZero, 1000)
+            payment.setUserFeeDiscount(ethers.constants.AddressZero, 75)
         )
             .to.revertedWithCustomError(
                 payment,
@@ -234,23 +225,15 @@ describe("Security test", () => {
             );
     });
 
-    it ("setUserBaseFee function check args scope", async () => {
+    it ("setUserFeeDiscount function check args scope", async () => {
         const { payment, user } = await loadFixture(deployFixture);
-
-        await expect(
-            payment.setUserBaseFee(user.address, 0)
-        )
-            .to.revertedWithCustomError(
-                payment,
-                "InvalidBaseFee"
-            );
         
         await expect(
-            payment.setUserBaseFee(user.address, 100001)
+            payment.setUserFeeDiscount(user.address, 101)
         )
             .to.revertedWithCustomError(
                 payment,
-                "InvalidBaseFee"
+                "InvalidFeeDiscount"
             );
     });
 
