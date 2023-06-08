@@ -11,6 +11,7 @@ interface IPayment is IAccessControl {
     error AddressIsZero();
     error InvalidAmount();
     error InvalidBaseFee();
+    error InvalidFeeDiscount();
     error InvalidServiceID();
     error UnauthService();
     error ArrayMismatch();
@@ -19,9 +20,10 @@ interface IPayment is IAccessControl {
     error InsufficientBalance();
     error NotRoleAuthorizedError(bytes32, address user);
 
-    event BaseFeeUpdate(address user, uint fee);
-    event CurrencyAddressUpdate(address _addr);
-    event TemaplateAddressUpdate(address _addr);
+    event BaseFeeChanged(uint fee);
+    event FeeDiscountChanged(address user, uint discount);
+    event CurrencyAddressChanged(address _addr);
+    event TemaplateAddressChanged(address _addr);
     event DepositBalance(address indexed user, uint indexed amount);
     event DepositSecurity(bytes32 indexed id, uint indexed amount);
     event WithdrawServiceIncome(uint indexed amount);
@@ -65,7 +67,7 @@ interface IPayment is IAccessControl {
 
     function setBaseFee(uint _baseFee) external;
 
-    function setUserBaseFee(address _user, uint _baseFee) external;
+    function setUserFeeDiscound(address _user, uint _discount) external;
 
     function withdrawServiceIncome(address _to, uint _amount) external;
 

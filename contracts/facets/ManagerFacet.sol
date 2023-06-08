@@ -12,14 +12,16 @@ contract ManagerFacet {
     error AddressIsZero();
     error InvalidAmount();
     error InvalidBaseFee();
+    error InvalidFeeDiscount();
     error InvalidServiceID();
     error UnauthService();
     error ServiceIsTerminate();
     error InsufficientBalance();
 
-    event BaseFeeUpdate(address user, uint fee);
-    event CurrencyAddressUpdate(address _addr);
-    event TemaplateAddressUpdate(address _addr);
+    event BaseFeeChanged(uint fee);
+    event FeeDiscountChanged(address user, uint discount);
+    event CurrencyAddressChanged(address _addr);
+    event TemaplateAddressChanged(address _addr);
     event WithdrawServiceIncome(uint indexed amount);
     event AccountTypeChange(address indexed user, uint indexed accountType);
     event TerminateService(bytes32 indexed id, address indexed buyer, address indexed seller, uint amount);
@@ -32,7 +34,7 @@ contract ManagerFacet {
         return PaymentStorage.layout().template;
     }
 
-    function getBaseFee() external view returns (uint) {
+    function getGlobalFeeRatio() external view returns (uint) {
         return PaymentStorage.layout().baseFee;
     }
 
@@ -45,7 +47,7 @@ contract ManagerFacet {
         AccessControlStorage.enforceIsOwner();
         
         PaymentStorage.layout().usdt = _addr;
-        emit CurrencyAddressUpdate(_addr);
+        emit CurrencyAddressChanged(_addr);
     }
 
     function setTemplateAddress(address _addr) external {
@@ -53,26 +55,24 @@ contract ManagerFacet {
         AccessControlStorage.enforceIsOwner();
 
         PaymentStorage.layout().template = _addr;
-        emit TemaplateAddressUpdate(_addr);
+        emit TemaplateAddressChanged(_addr);
     }
 
-    function setBaseFee(uint _baseFee) external {
-        if (_baseFee == 0) revert InvalidBaseFee();
-        if (_baseFee > 100000) revert InvalidBaseFee();
+    function setBaseFee(uint _feeRatio) external {
+        if (_feeRatio > 100000) revert InvalidBaseFee();
         AccessControlStorage.enforceIsOwner();
 
-        PaymentStorage.layout().baseFee = _baseFee;
-        emit BaseFeeUpdate(address(0), _baseFee);
+        PaymentStorage.layout().baseFee = _feeRatio;
+        emit BaseFeeChanged(_feeRatio);
     }
 
-    function setUserBaseFee(address _user, uint _baseFee) external {
+    function setUserFeeDiscount(address _user, uint _discount) external {
         if (_user == address(0)) revert AddressIsZero();
-        if (_baseFee == 0) revert InvalidBaseFee();
-        if (_baseFee > 100000) revert InvalidBaseFee();
+        if (_discount > 100) revert InvalidFeeDiscount();
         AccessControlStorage.enforceIsOwner();
 
-        PaymentStorage.layout().userAccounts[_user].baseFee = _baseFee;
-        emit BaseFeeUpdate(_user, _baseFee);
+        PaymentStorage.layout().userAccounts[_user].feeDiscount = _discount;
+        emit FeeDiscountChanged(_user, _discount);
     }
 
     function withdrawServiceIncome(address _to, uint _amount) external {

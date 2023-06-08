@@ -73,7 +73,7 @@ contract OrderFacet {
         unchecked {
             for (uint i; i < len; ) {
                 if (_ids[i] == bytes32(0)) revert InvalidServiceID();
-                
+
                 Service storage service = layout.subscription[_ids[i]];
                 address buyer = service.buyer;
                 address seller = service.seller;
@@ -132,15 +132,16 @@ contract OrderFacet {
 
     function _calculateServiceFee(address _user, uint _amount) internal view returns (uint) {
         PaymentStorage.Layout storage layout = PaymentStorage.layout();
+        uint baseFee = layout.baseFee;
+        if (baseFee == 0) return 0;
         unchecked {
-            uint globalBaseFee = layout.baseFee;
-            uint userBaseFee = layout.userAccounts[_user].baseFee;
+            uint discount = layout.userAccounts[_user].feeDiscount;
 
-            if (userBaseFee == 0) {
-                return _amount / globalBaseFee;
+            if (discount == 0) {
+                return _amount * baseFee / 100_000;
             }
 
-            return _amount * (userBaseFee < globalBaseFee ? userBaseFee : globalBaseFee) / 100_000;
+            return _amount * baseFee * discount / 10_000_000;
         }
     }
 
