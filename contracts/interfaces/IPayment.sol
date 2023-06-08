@@ -67,7 +67,7 @@ interface IPayment is IAccessControl {
 
     function setBaseFee(uint _baseFee) external;
 
-    function setUserFeeDiscound(address _user, uint _discount) external;
+    function setUserFeeDiscount(address _user, uint _discount) external;
 
     function withdrawServiceIncome(address _to, uint _amount) external;
 
