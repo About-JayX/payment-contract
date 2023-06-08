@@ -3,7 +3,7 @@ import { IPayment, MockUSDT } from "../typechain-types";
 import { ethers } from "hardhat";
 import { expect } from "chai";
 import { deployFixture } from "./common";
-import { FacetCutAction, getSelectors } from "../scripts/libraries/diamond";
+import { percentConvert } from "../scripts/common";
 
 let usdt: MockUSDT;
 let payment: IPayment;
@@ -53,7 +53,7 @@ describe("Payment test", () => {
             await payment.getUserAccount(business.address)
         )
             .to.eql(
-                [1, ethers.constants.Zero]
+                [1, ethers.constants.Zero, ethers.constants.Zero]
             );
     });
 
@@ -106,7 +106,7 @@ describe("Payment test", () => {
             await payment.getUserAccount(user.address)
         )
             .to.eql(
-                [0, amount]
+                [0, amount, ethers.constants.Zero]
             );
         
         expect(
@@ -130,12 +130,19 @@ describe("Payment test", () => {
             .to.eql(
                 [false, user.address, business.address, ethers.utils.parseUnits("100", 6), amount]
             );
-        
+
         expect(
             await payment.getUserAccount(user.address)
         )
             .to.eql(
-                [0, ethers.utils.parseUnits("30", 6)]
+                [0, ethers.utils.parseUnits("30", 6), ethers.constants.Zero]
+            );
+
+        expect(
+            await payment.getUserAccount(business.address)
+        )
+            .to.eql(
+                [1, amount, ethers.constants.Zero]
             );
     });
 
@@ -159,7 +166,14 @@ describe("Payment test", () => {
             await payment.getUserAccount(user.address)
         )
             .to.eql(
-                [0, ethers.constants.Zero]
+                [0, ethers.constants.Zero, ethers.constants.Zero]
+            );
+
+        expect(
+            await payment.getUserAccount(business.address)
+        )
+            .to.eql(
+                [1, ethers.utils.parseUnits("60", 6), ethers.constants.Zero]
             );
     });
 
@@ -234,7 +248,6 @@ describe("Payment test", () => {
             )
             .withArgs(
                 id,
-                business.address,
                 user.address,
                 business.address,
                 amount
@@ -244,14 +257,14 @@ describe("Payment test", () => {
             await payment.getUserAccount(user.address)
         )
             .to.eql(
-                [0, ethers.utils.parseUnits("40", 6)]
+                [0, ethers.utils.parseUnits("40", 6), ethers.constants.Zero]
             );
-        
+
         expect(
             await payment.getUserAccount(business.address)
         )
             .to.eql(
-                [1, ethers.utils.parseUnits("100", 6)]
+                [1, ethers.utils.parseUnits("100", 6), ethers.constants.Zero]
             );
         
         expect(
@@ -282,7 +295,7 @@ describe("Payment test", () => {
             await payment.getUserAccount(user.address)
         )
             .to.eql(
-                [0, ethers.constants.Zero]
+                [0, ethers.constants.Zero, ethers.constants.Zero]
             );
         
         expect(
@@ -317,7 +330,6 @@ describe("Payment test", () => {
                 .withArgs(
                     key,
                     owner.address,
-                    owner.address,
                     business.address,
                     deposit
                 );
@@ -326,14 +338,14 @@ describe("Payment test", () => {
                 await payment.getUserAccount(owner.address)
             )
                 .to.eql(
-                    [0, ethers.constants.Zero]
+                    [0, ethers.constants.Zero, ethers.constants.Zero]
                 );
             
             expect(
                 await payment.getUserAccount(business.address)
             )
                 .to.eql(
-                    [1, ethers.utils.parseUnits("200", 6)]
+                    [1, ethers.utils.parseUnits("200", 6), ethers.constants.Zero]
                 );
             
             expect(
@@ -359,27 +371,28 @@ describe("Payment test", () => {
         });
 
         it ("owner interact settle function", async () => {
-            const [,balance] = await payment.getUserAccount(business.address);
+            const [,balance,] = await payment.getUserAccount(business.address);
             
             await expect(
                 payment.settle(key, usdt.address, business.address)
             )
                 .to.emit(
                     payment,
-                    "ReceivePayment"
+                    "OneTimePayment"
                 )
                 .withArgs(
                     key,
                     business.address,
                     usdt.address,
-                    amount
+                    amount,
+                    ethers.constants.Zero
                 );
 
             expect(
                 await payment.getUserAccount(business.address)
             )
                 .to.eql(
-                    [1, balance.add(amount)]
+                    [1, balance.add(amount), ethers.constants.Zero]
                 );
         });
 
