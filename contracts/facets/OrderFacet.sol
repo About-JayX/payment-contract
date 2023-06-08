@@ -23,6 +23,7 @@ contract OrderFacet {
     }
 
     function subscribe(bytes32 _id, address _token, address _buyer, address _seller) external {
+        if (_id == bytes32(0)) revert InvalidServiceID();
         if (_token == address(0)) revert AddressIsZero();
         if (_buyer == address(0)) revert AddressIsZero();
         // seller must be busniess, busniess address will not be zero
@@ -35,6 +36,7 @@ contract OrderFacet {
     }
 
     function settle(bytes32 _id, address _token, address _business) external {
+        if (_id == bytes32(0)) revert InvalidServiceID();
         if (_token == address(0)) revert AddressIsZero();
         if (_business == address(0)) revert AddressIsZero();
         AccessControlStorage.enforceIsOwner();
@@ -70,6 +72,8 @@ contract OrderFacet {
         
         unchecked {
             for (uint i; i < len; ) {
+                if (_ids[i] == bytes32(0)) revert InvalidServiceID();
+                
                 Service storage service = layout.subscription[_ids[i]];
                 address buyer = service.buyer;
                 address seller = service.seller;
