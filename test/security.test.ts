@@ -142,8 +142,16 @@ describe("Security test", () => {
             );
     });
 
-    it ("settle function check zero address", async () => {
+    it ("settle function check zero args", async () => {
         const { payment, user } = await loadFixture(deployFixture);
+
+        await expect(
+            payment.settle(ethers.constants.HashZero, user.address, user.address)
+        )
+            .to.revertedWithCustomError(
+                payment,
+                "InvalidServiceID"
+            );
 
         await expect(
             payment.settle(ethers.utils.formatBytes32String("test"), ethers.constants.AddressZero, user.address)
@@ -347,11 +355,19 @@ describe("Security test", () => {
                 );
         });
 
-        it ("subscribe function check zero-address", async () => {
-            const { payment, user } = await loadFixture(subscribeFixture);
+        it ("subscribe function check zero args", async () => {
+            const { payment, user, usdt } = await loadFixture(subscribeFixture);
 
             const id = ethers.utils.formatBytes32String("234");
             const zero = ethers.constants.AddressZero;
+
+            await expect(
+                payment.subscribe(ethers.constants.HashZero, user.address, user.address, user.address)
+            )
+                .to.revertedWithCustomError(
+                    payment,
+                    "InvalidServiceID"
+                );
 
             await expect(
                 payment.subscribe(id, zero, user.address, user.address)
@@ -368,7 +384,15 @@ describe("Security test", () => {
                     payment,
                     "AddressIsZero"
                 );
-        })
+
+            await expect(
+                payment.subscribe(id, usdt.address, user.address, user.address)
+            )
+                .to.revertedWithCustomError(
+                    payment,
+                    "AccountTypeLimit"
+                );
+        });
 
         it ("non-busniess cant interact terminateByBusiness function", async () => {
             const { payment, id, deposit } = await loadFixture(subscribeFixture);
