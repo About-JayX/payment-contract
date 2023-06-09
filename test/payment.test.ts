@@ -249,7 +249,8 @@ describe("Payment test", () => {
                 id,
                 user.address,
                 business.address,
-                amount
+                amount,
+                ethers.constants.Zero
             );
 
         expect(
@@ -330,7 +331,8 @@ describe("Payment test", () => {
                     key,
                     owner.address,
                     business.address,
-                    deposit
+                    deposit,
+                    ethers.constants.Zero
                 );
     
             expect(
