@@ -35,7 +35,7 @@ contract ManagerFacet is ServiceFee {
         return PaymentStorage.layout().template;
     }
 
-    function getGlobalFeeRatio() external view returns (uint) {
+    function getBaseFee() external view returns (uint) {
         return PaymentStorage.layout().baseFee;
     }
 

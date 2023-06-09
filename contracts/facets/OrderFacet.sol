@@ -36,21 +36,23 @@ contract OrderFacet is ServiceFee {
         _subscribe(_id, _buyer, _seller, amount);
     }
 
-    function settle(bytes32 _id, address _token, address _business) external {
+    function settle(bytes32 _id, address _token, address _receiver) external {
         if (_id == bytes32(0)) revert InvalidServiceID();
         if (_token == address(0)) revert AddressIsZero();
-        if (_business == address(0)) revert AddressIsZero();
+        if (_receiver == address(0)) revert AddressIsZero();
         AccessControlStorage.enforceIsOwner();
+        PaymentStorage.Layout storage layout = PaymentStorage.layout();
 
-        ITemplate template = ITemplate(Clones.cloneDeterministic(PaymentStorage.layout().template, _id));
+        ITemplate template = ITemplate(Clones.cloneDeterministic(layout.template, _id));
         uint amount = template.withdrawToken(_token, address(this));
-        uint serviceFee = _calculateServiceFee(_business, amount);
+        uint serviceFee = _calculateServiceFee(_receiver, amount);
 
         unchecked {
-            PaymentStorage.layout().userAccounts[_business].balance += (amount - serviceFee);
+            layout.userAccounts[_receiver].balance += (amount - serviceFee);
+            layout.serviceIncome += serviceFee;
         }
 
-        emit OneTimePayment(_id, _business, _token, amount, serviceFee);
+        emit OneTimePayment(_id, _receiver, _token, amount, serviceFee);
     }
 
     function billing(
