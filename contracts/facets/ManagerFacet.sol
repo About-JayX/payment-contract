@@ -5,9 +5,10 @@ pragma solidity ^0.8.18;
 import { IERC20 } from "@openzeppelin/contracts/token/ERC20/IERC20.sol";
 import { PaymentStorage } from "../storage/PaymentStorage.sol";
 import { AccessControlStorage } from "../storage/AccessControlStorage.sol";
+import { ServiceFee } from  "../internals/ServiceFee.sol";
 import "../libraries/Structs.sol";
 
-contract ManagerFacet {
+contract ManagerFacet is ServiceFee {
 
     error AddressIsZero();
     error InvalidAmount();
@@ -24,7 +25,7 @@ contract ManagerFacet {
     event TemaplateAddressChanged(address _addr);
     event WithdrawServiceIncome(uint indexed amount);
     event AccountTypeChange(address indexed user, uint indexed accountType);
-    event TerminateService(bytes32 indexed id, address indexed buyer, address indexed seller, uint amount);
+    event TerminateService(bytes32 indexed id, address indexed buyer, address indexed seller, uint amount, uint fee);
 
     function getUSDTAddress() external view returns (address) {
         return PaymentStorage.layout().usdt;
@@ -128,6 +129,7 @@ contract ManagerFacet {
         uint deposit = service.security;
         if (deposit < _amount) revert InsufficientBalance();
 
+        uint fee;
         // Overflow not possible: the sum of all balances is capped by usdt totalSupply, and the sum is preserved by
         unchecked {
             if (_amount == 0) {
@@ -135,14 +137,16 @@ contract ManagerFacet {
                 service.security = 0;
             } else {
                 uint remaining = deposit - _amount;
+                fee = _calculateServiceFee(service.seller, _amount);
                 layout.userAccounts[service.buyer].balance += remaining;
-                layout.userAccounts[service.seller].balance += _amount;
+                layout.userAccounts[service.seller].balance += (_amount - fee);
+                layout.serviceIncome += fee;
                 service.security = 0;
             }
         }
         service.terminated = true;
         
-        emit TerminateService(_id, service.buyer, service.seller, _amount);
+        emit TerminateService(_id, service.buyer, service.seller, _amount, fee);
     }
 
 }

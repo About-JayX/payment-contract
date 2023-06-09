@@ -5,9 +5,10 @@ import "@openzeppelin/contracts/proxy/Clones.sol";
 import { PaymentStorage } from "../storage/PaymentStorage.sol";
 import { AccessControlStorage } from "../storage/AccessControlStorage.sol";
 import { ITemplate } from "../interfaces/ITemplate.sol";
+import { ServiceFee } from  "../internals/ServiceFee.sol";
 import "../libraries/Structs.sol";
 
-contract OrderFacet {
+contract OrderFacet is ServiceFee {
 
     error InvalidServiceID();
     error AddressIsZero();
@@ -128,21 +129,6 @@ contract OrderFacet {
         }
         
         emit SubscribeService(_id, _buyer, _seller, _amount);
-    }
-
-    function _calculateServiceFee(address _user, uint _amount) internal view returns (uint) {
-        PaymentStorage.Layout storage layout = PaymentStorage.layout();
-        uint baseFee = layout.baseFee;
-        if (baseFee == 0) return 0;
-        unchecked {
-            uint discount = layout.userAccounts[_user].feeDiscount;
-
-            if (discount == 0) {
-                return _amount * baseFee / 100_000;
-            }
-
-            return _amount * baseFee * discount / 10_000_000;
-        }
     }
 
 }

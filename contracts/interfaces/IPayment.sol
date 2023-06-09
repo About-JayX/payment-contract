@@ -31,7 +31,7 @@ interface IPayment is IAccessControl {
     event WithdrawSecurity(bytes32 indexed id, address indexed user, uint indexed amount);
     event AccountTypeChange(address indexed user, uint indexed accountType);
     event SubscribeService(bytes32 indexed id, address indexed buyer, address indexed seller, uint deposit);
-    event TerminateService(bytes32 indexed id, address indexed buyer, address indexed seller, uint amount);
+    event TerminateService(bytes32 indexed id, address indexed buyer, address indexed seller, uint amount, uint fee);
     event OneTimePayment(bytes32 indexed id, address indexed receiver, address token, uint amount, uint fee);
     event SubscriptionBilling(address[] businesses, uint[] amounts, uint[] fees);
 
