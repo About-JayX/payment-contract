@@ -17,7 +17,7 @@ contract OrderFacet is ServiceFee {
 
     event SubscribeService(bytes32 indexed id, address indexed buyer, address indexed seller, uint deposit);
     event OneTimePayment(bytes32 indexed id, address indexed receiver, address token, uint amount, uint fee);
-    event SubscriptionBilling(address[] businesses, uint[] amounts, uint[] fees);
+    event SubscriptionBilling(bytes32[] ids, uint[] amounts, uint[] fees);
 
     function getPredictAddress(bytes32 _id) external view returns (address) {
         return Clones.predictDeterministicAddress(PaymentStorage.layout().template, _id);
@@ -69,15 +69,16 @@ contract OrderFacet is ServiceFee {
         uint userSecurity;
         uint remainingAmount;
 
-        address[] memory addresses = new address[](len);
+        bytes32[] memory subIds = new bytes32[](len);
         uint[] memory bills = new uint[](len);
         uint[] memory fees = new uint[](len);
         
         unchecked {
             for (uint i; i < len; ) {
-                if (_ids[i] == bytes32(0)) revert InvalidServiceID();
+                bytes32 id = _ids[i];
+                if (id == bytes32(0)) revert InvalidServiceID();
 
-                Service storage service = layout.subscription[_ids[i]];
+                Service storage service = layout.subscription[id];
                 address buyer = service.buyer;
                 address seller = service.seller;
                 uint amount = _amounts[i];
@@ -101,7 +102,7 @@ contract OrderFacet is ServiceFee {
                 layout.userAccounts[seller].balance += (amount - serviceFee);
                 layout.serviceIncome += serviceFee;
 
-                addresses[i] = seller;
+                subIds[i] = id;
                 bills[i] = amount;
                 fees[i] = serviceFee;
 
@@ -109,7 +110,7 @@ contract OrderFacet is ServiceFee {
             }
         }
 
-        emit SubscriptionBilling(addresses, bills, fees);
+        emit SubscriptionBilling(subIds, bills, fees);
     }
 
     function _subscribe(
