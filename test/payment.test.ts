@@ -3,7 +3,6 @@ import { IPayment, MockUSDT } from "../typechain-types";
 import { ethers } from "hardhat";
 import { expect } from "chai";
 import { deployFixture } from "./common";
-import { percentConvert } from "../scripts/common";
 
 let usdt: MockUSDT;
 let payment: IPayment;

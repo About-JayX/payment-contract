@@ -23,6 +23,10 @@ export function save_contract_address(address: { [key: string]: any }) {
     )
 }
 
-export function percentConvert(percent: number) {
+export function feeRatioConvert(percent: number) {
     return parseInt(`${percent * 1000}`);
+}
+
+export function discountConvert(percent: number) {
+    return parseInt(`${percent * 10}`);
 }
