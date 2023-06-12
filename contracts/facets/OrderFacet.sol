@@ -5,10 +5,10 @@ import "@openzeppelin/contracts/proxy/Clones.sol";
 import { PaymentStorage } from "../storage/PaymentStorage.sol";
 import { AccessControlStorage } from "../storage/AccessControlStorage.sol";
 import { ITemplate } from "../interfaces/ITemplate.sol";
-import { ServiceFee } from  "../internals/ServiceFee.sol";
+import { Calculator } from  "../internals/Calculator.sol";
 import "../libraries/Structs.sol";
 
-contract OrderFacet is ServiceFee {
+contract OrderFacet is Calculator {
 
     error InvalidServiceID();
     error AddressIsZero();
@@ -45,14 +45,14 @@ contract OrderFacet is ServiceFee {
 
         ITemplate template = ITemplate(Clones.cloneDeterministic(layout.template, _id));
         uint amount = template.withdrawToken(_token, address(this));
-        uint serviceFee = _calculateServiceFee(_receiver, amount);
+        uint fee = _getServiceFee(_receiver, amount);
 
         unchecked {
-            layout.userAccounts[_receiver].balance += (amount - serviceFee);
-            layout.serviceIncome += serviceFee;
+            layout.userAccounts[_receiver].balance += (amount - fee);
+            layout.serviceIncome += fee;
         }
 
-        emit OneTimePayment(_id, _receiver, _token, amount, serviceFee);
+        emit OneTimePayment(_id, _receiver, _token, amount, fee);
     }
 
     function billing(
@@ -82,7 +82,7 @@ contract OrderFacet is ServiceFee {
                 address buyer = service.buyer;
                 address seller = service.seller;
                 uint amount = _amounts[i];
-                uint serviceFee = _calculateServiceFee(seller, amount);
+                uint fee = _getServiceFee(seller, amount);
 
                 Account storage buyerAccount = layout.userAccounts[buyer];
                 userBalance = buyerAccount.balance;
@@ -99,12 +99,12 @@ contract OrderFacet is ServiceFee {
                 }
 
                 service.lastConsume = amount;
-                layout.userAccounts[seller].balance += (amount - serviceFee);
-                layout.serviceIncome += serviceFee;
+                layout.userAccounts[seller].balance += (amount - fee);
+                layout.serviceIncome += fee;
 
                 subIds[i] = id;
                 bills[i] = amount;
-                fees[i] = serviceFee;
+                fees[i] = fee;
 
                 ++i;
             }

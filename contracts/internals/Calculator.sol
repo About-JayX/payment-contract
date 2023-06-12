@@ -4,9 +4,9 @@ pragma solidity ^0.8.18;
 
 import { PaymentStorage } from "../storage/PaymentStorage.sol";
 
-abstract contract ServiceFee {
+abstract contract Calculator {
     
-    function _calculateServiceFee(address _user, uint _amount) internal view returns (uint) {
+    function _getServiceFee(address _user, uint _amount) internal view returns (uint) {
         PaymentStorage.Layout storage layout = PaymentStorage.layout();
         uint baseFee = layout.baseFee;
         if (baseFee == 0) return 0;

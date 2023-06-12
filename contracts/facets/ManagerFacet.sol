@@ -5,10 +5,10 @@ pragma solidity ^0.8.18;
 import { IERC20 } from "@openzeppelin/contracts/token/ERC20/IERC20.sol";
 import { PaymentStorage } from "../storage/PaymentStorage.sol";
 import { AccessControlStorage } from "../storage/AccessControlStorage.sol";
-import { ServiceFee } from  "../internals/ServiceFee.sol";
+import { Calculator } from  "../internals/Calculator.sol";
 import "../libraries/Structs.sol";
 
-contract ManagerFacet is ServiceFee {
+contract ManagerFacet is Calculator {
 
     error AddressIsZero();
     error InvalidAmount();
@@ -137,7 +137,7 @@ contract ManagerFacet is ServiceFee {
                 service.security = 0;
             } else {
                 uint remaining = deposit - _amount;
-                fee = _calculateServiceFee(service.seller, _amount);
+                fee = _getServiceFee(service.seller, _amount);
                 layout.userAccounts[service.buyer].balance += remaining;
                 layout.userAccounts[service.seller].balance += (_amount - fee);
                 layout.serviceIncome += fee;
