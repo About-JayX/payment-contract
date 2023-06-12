@@ -80,6 +80,8 @@ interface IPayment is IAccessControl {
     // OrderFacet
     function getPredictAddress(bytes32 _id) external view returns (address);
 
+    function estimateServiceFee(uint _amount) external view returns (uint);
+
     function subscribe(bytes32 _id, address _token, address _buyer, address _seller) external;
 
     function settle(bytes32 _id, address _token, address _business) external;

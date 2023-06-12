@@ -23,6 +23,11 @@ contract OrderFacet is Calculator {
         return Clones.predictDeterministicAddress(PaymentStorage.layout().template, _id);
     }
 
+    function estimateServiceFee(uint _amount) external view returns (uint) {
+        if (_amount == 0) return 0;
+        return _getServiceFee(msg.sender, _amount);
+    }
+
     function subscribe(bytes32 _id, address _token, address _buyer, address _seller) external {
         if (_id == bytes32(0)) revert InvalidServiceID();
         if (_token == address(0)) revert AddressIsZero();
