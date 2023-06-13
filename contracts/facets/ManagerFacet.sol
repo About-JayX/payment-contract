@@ -16,7 +16,7 @@ contract ManagerFacet is Calculator {
     error InvalidFeeDiscount();
     error InvalidServiceID();
     error UnauthService();
-    error ServiceIsTerminate();
+    error ServiceTerminated();
     error InsufficientBalance();
 
     event BaseFeeChanged(uint fee);
@@ -117,7 +117,7 @@ contract ManagerFacet is Calculator {
         PaymentStorage.Layout storage layout = PaymentStorage.layout();
         Service storage service = layout.subscription[_id];
 
-        if (service.terminated) revert ServiceIsTerminate();
+        if (service.terminated) revert ServiceTerminated();
 
         if (_force) {
             AccessControlStorage.enforceIsOwner();
