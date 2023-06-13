@@ -428,7 +428,7 @@ describe("Security test", () => {
             )
                 .to.revertedWithCustomError(
                     payment,
-                    "ServiceIsTerminate"
+                    "ServiceTerminated"
                 );
         });
 
@@ -489,7 +489,7 @@ describe("Security test", () => {
             )
                 .to.revertedWithCustomError(
                     payment,
-                    "ServiceIsTerminate"
+                    "ServiceTerminated"
                 );
         });
 
@@ -528,7 +528,7 @@ describe("Security test", () => {
             )
                 .to.revertedWithCustomError(
                     payment,
-                    "ServiceIsTerminate"
+                    "ServiceTerminated"
                 );
         });
 

@@ -11,7 +11,7 @@ contract AccountFacet {
     error InvalidAmount();
     error InvalidServiceID();
     error UnauthService();
-    error ServiceIsTerminate();
+    error ServiceTerminated();
     error InsufficientBalance();
 
     event DepositBalance(address indexed user, uint indexed amount);
@@ -57,7 +57,7 @@ contract AccountFacet {
         if (_amount == 0) revert InvalidAmount();
 
         PaymentStorage.Layout storage layout = PaymentStorage.layout();
-        if (layout.subscription[_id].terminated) revert ServiceIsTerminate();
+        if (layout.subscription[_id].terminated) revert ServiceTerminated();
 
         IERC20(layout.usdt).transferFrom(msg.sender, address(this), _amount);
         layout.subscription[_id].security += _amount;
@@ -83,7 +83,7 @@ contract AccountFacet {
         if (_amount == 0) revert InvalidAmount();
         PaymentStorage.Layout storage layout = PaymentStorage.layout();
         if (layout.subscription[_id].buyer != msg.sender) revert UnauthService();
-        if (layout.subscription[_id].terminated) revert ServiceIsTerminate();
+        if (layout.subscription[_id].terminated) revert ServiceTerminated();
         
         uint quota = _withdrawSecurityQuota(_id);
         if (quota < _amount) revert InsufficientBalance();
