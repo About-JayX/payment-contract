@@ -11,11 +11,6 @@ export const paymentAbi = [
     },
     {
         "inputs": [],
-        "name": "AmountIsZero",
-        "type": "error"
-    },
-    {
-        "inputs": [],
         "name": "ArrayMismatch",
         "type": "error"
     },
@@ -26,22 +21,22 @@ export const paymentAbi = [
     },
     {
         "inputs": [],
-        "name": "InsufficientSecurity",
+        "name": "InvalidAmount",
         "type": "error"
     },
     {
         "inputs": [],
-        "name": "InvalidID",
+        "name": "InvalidBaseFee",
         "type": "error"
     },
     {
         "inputs": [],
-        "name": "InvalidService",
+        "name": "InvalidFeeDiscount",
         "type": "error"
     },
     {
         "inputs": [],
-        "name": "InvalidValue",
+        "name": "InvalidServiceID",
         "type": "error"
     },
     {
@@ -62,7 +57,12 @@ export const paymentAbi = [
     },
     {
         "inputs": [],
-        "name": "ServiceIsTerminate",
+        "name": "ServiceTerminated",
+        "type": "error"
+    },
+    {
+        "inputs": [],
+        "name": "UnauthService",
         "type": "error"
     },
     {
@@ -82,6 +82,32 @@ export const paymentAbi = [
             }
         ],
         "name": "AccountTypeChange",
+        "type": "event"
+    },
+    {
+        "anonymous": false,
+        "inputs": [
+            {
+                "indexed": false,
+                "internalType": "uint256",
+                "name": "fee",
+                "type": "uint256"
+            }
+        ],
+        "name": "BaseFeeChanged",
+        "type": "event"
+    },
+    {
+        "anonymous": false,
+        "inputs": [
+            {
+                "indexed": false,
+                "internalType": "address",
+                "name": "_addr",
+                "type": "address"
+            }
+        ],
+        "name": "CurrencyAddressChanged",
         "type": "event"
     },
     {
@@ -126,6 +152,25 @@ export const paymentAbi = [
         "anonymous": false,
         "inputs": [
             {
+                "indexed": false,
+                "internalType": "address",
+                "name": "user",
+                "type": "address"
+            },
+            {
+                "indexed": false,
+                "internalType": "uint256",
+                "name": "discount",
+                "type": "uint256"
+            }
+        ],
+        "name": "FeeDiscountChanged",
+        "type": "event"
+    },
+    {
+        "anonymous": false,
+        "inputs": [
+            {
                 "indexed": true,
                 "internalType": "bytes32",
                 "name": "id",
@@ -134,7 +179,7 @@ export const paymentAbi = [
             {
                 "indexed": true,
                 "internalType": "address",
-                "name": "user",
+                "name": "receiver",
                 "type": "address"
             },
             {
@@ -148,9 +193,15 @@ export const paymentAbi = [
                 "internalType": "uint256",
                 "name": "amount",
                 "type": "uint256"
+            },
+            {
+                "indexed": false,
+                "internalType": "uint256",
+                "name": "fee",
+                "type": "uint256"
             }
         ],
-        "name": "ReceivePayment",
+        "name": "OneTimePayment",
         "type": "event"
     },
     {
@@ -263,6 +314,44 @@ export const paymentAbi = [
         "anonymous": false,
         "inputs": [
             {
+                "indexed": false,
+                "internalType": "bytes32[]",
+                "name": "ids",
+                "type": "bytes32[]"
+            },
+            {
+                "indexed": false,
+                "internalType": "uint256[]",
+                "name": "amounts",
+                "type": "uint256[]"
+            },
+            {
+                "indexed": false,
+                "internalType": "uint256[]",
+                "name": "fees",
+                "type": "uint256[]"
+            }
+        ],
+        "name": "SubscriptionBilling",
+        "type": "event"
+    },
+    {
+        "anonymous": false,
+        "inputs": [
+            {
+                "indexed": false,
+                "internalType": "address",
+                "name": "_addr",
+                "type": "address"
+            }
+        ],
+        "name": "TemaplateAddressChanged",
+        "type": "event"
+    },
+    {
+        "anonymous": false,
+        "inputs": [
+            {
                 "indexed": true,
                 "internalType": "bytes32",
                 "name": "id",
@@ -271,17 +360,11 @@ export const paymentAbi = [
             {
                 "indexed": true,
                 "internalType": "address",
-                "name": "operator",
-                "type": "address"
-            },
-            {
-                "indexed": false,
-                "internalType": "address",
                 "name": "buyer",
                 "type": "address"
             },
             {
-                "indexed": false,
+                "indexed": true,
                 "internalType": "address",
                 "name": "seller",
                 "type": "address"
@@ -290,6 +373,12 @@ export const paymentAbi = [
                 "indexed": false,
                 "internalType": "uint256",
                 "name": "amount",
+                "type": "uint256"
+            },
+            {
+                "indexed": false,
+                "internalType": "uint256",
+                "name": "fee",
                 "type": "uint256"
             }
         ],
@@ -327,7 +416,7 @@ export const paymentAbi = [
             {
                 "indexed": true,
                 "internalType": "address",
-                "name": "operator",
+                "name": "user",
                 "type": "address"
             },
             {
@@ -338,6 +427,19 @@ export const paymentAbi = [
             }
         ],
         "name": "WithdrawSecurity",
+        "type": "event"
+    },
+    {
+        "anonymous": false,
+        "inputs": [
+            {
+                "indexed": true,
+                "internalType": "uint256",
+                "name": "amount",
+                "type": "uint256"
+            }
+        ],
+        "name": "WithdrawServiceIncome",
         "type": "event"
     },
     {
@@ -392,6 +494,25 @@ export const paymentAbi = [
     {
         "inputs": [
             {
+                "internalType": "uint256",
+                "name": "_amount",
+                "type": "uint256"
+            }
+        ],
+        "name": "estimateServiceFee",
+        "outputs": [
+            {
+                "internalType": "uint256",
+                "name": "",
+                "type": "uint256"
+            }
+        ],
+        "stateMutability": "view",
+        "type": "function"
+    },
+    {
+        "inputs": [
+            {
                 "internalType": "address",
                 "name": "_user",
                 "type": "address"
@@ -403,6 +524,19 @@ export const paymentAbi = [
                 "internalType": "enum AccountType",
                 "name": "",
                 "type": "uint8"
+            }
+        ],
+        "stateMutability": "view",
+        "type": "function"
+    },
+    {
+        "inputs": [],
+        "name": "getBaseFee",
+        "outputs": [
+            {
+                "internalType": "uint256",
+                "name": "",
+                "type": "uint256"
             }
         ],
         "stateMutability": "view",
@@ -460,7 +594,7 @@ export const paymentAbi = [
                 "components": [
                     {
                         "internalType": "bool",
-                        "name": "end",
+                        "name": "terminated",
                         "type": "bool"
                     },
                     {
@@ -493,6 +627,45 @@ export const paymentAbi = [
         "type": "function"
     },
     {
+        "inputs": [],
+        "name": "getServiceIncome",
+        "outputs": [
+            {
+                "internalType": "uint256",
+                "name": "",
+                "type": "uint256"
+            }
+        ],
+        "stateMutability": "view",
+        "type": "function"
+    },
+    {
+        "inputs": [],
+        "name": "getTemplateAddress",
+        "outputs": [
+            {
+                "internalType": "address",
+                "name": "",
+                "type": "address"
+            }
+        ],
+        "stateMutability": "view",
+        "type": "function"
+    },
+    {
+        "inputs": [],
+        "name": "getUSDTAddress",
+        "outputs": [
+            {
+                "internalType": "address",
+                "name": "",
+                "type": "address"
+            }
+        ],
+        "stateMutability": "view",
+        "type": "function"
+    },
+    {
         "inputs": [
             {
                 "internalType": "address",
@@ -512,6 +685,11 @@ export const paymentAbi = [
                     {
                         "internalType": "uint256",
                         "name": "balance",
+                        "type": "uint256"
+                    },
+                    {
+                        "internalType": "uint256",
+                        "name": "feeDiscount",
                         "type": "uint256"
                     }
                 ],
@@ -641,6 +819,19 @@ export const paymentAbi = [
     {
         "inputs": [
             {
+                "internalType": "uint256",
+                "name": "_baseFee",
+                "type": "uint256"
+            }
+        ],
+        "name": "setBaseFee",
+        "outputs": [],
+        "stateMutability": "nonpayable",
+        "type": "function"
+    },
+    {
+        "inputs": [
+            {
                 "internalType": "address",
                 "name": "_addr",
                 "type": "address"
@@ -660,6 +851,24 @@ export const paymentAbi = [
             }
         ],
         "name": "setUSDTAddress",
+        "outputs": [],
+        "stateMutability": "nonpayable",
+        "type": "function"
+    },
+    {
+        "inputs": [
+            {
+                "internalType": "address",
+                "name": "_user",
+                "type": "address"
+            },
+            {
+                "internalType": "uint256",
+                "name": "_discount",
+                "type": "uint256"
+            }
+        ],
+        "name": "setUserFeeDiscount",
         "outputs": [],
         "stateMutability": "nonpayable",
         "type": "function"
@@ -778,6 +987,24 @@ export const paymentAbi = [
             }
         ],
         "name": "withdrawSecurity",
+        "outputs": [],
+        "stateMutability": "nonpayable",
+        "type": "function"
+    },
+    {
+        "inputs": [
+            {
+                "internalType": "address",
+                "name": "_to",
+                "type": "address"
+            },
+            {
+                "internalType": "uint256",
+                "name": "_amount",
+                "type": "uint256"
+            }
+        ],
+        "name": "withdrawServiceIncome",
         "outputs": [],
         "stateMutability": "nonpayable",
         "type": "function"
