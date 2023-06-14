@@ -81,7 +81,7 @@ export const paymentAbi = [
                 "type": "uint256"
             }
         ],
-        "name": "AccountTypeChange",
+        "name": "AccountTypeChanged",
         "type": "event"
     },
     {
@@ -103,7 +103,7 @@ export const paymentAbi = [
             {
                 "indexed": false,
                 "internalType": "address",
-                "name": "_addr",
+                "name": "addr",
                 "type": "address"
             }
         ],
@@ -303,7 +303,7 @@ export const paymentAbi = [
             {
                 "indexed": false,
                 "internalType": "uint256",
-                "name": "deposit",
+                "name": "security",
                 "type": "uint256"
             }
         ],
@@ -341,11 +341,11 @@ export const paymentAbi = [
             {
                 "indexed": false,
                 "internalType": "address",
-                "name": "_addr",
+                "name": "addr",
                 "type": "address"
             }
         ],
-        "name": "TemaplateAddressChanged",
+        "name": "TemplateAddressChanged",
         "type": "event"
     },
     {
@@ -887,7 +887,7 @@ export const paymentAbi = [
             },
             {
                 "internalType": "address",
-                "name": "_business",
+                "name": "_receiver",
                 "type": "address"
             }
         ],
