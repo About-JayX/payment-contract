@@ -171,6 +171,10 @@ export default defineConfig({
         collapsed: true,
         items: [
           {
+            text: 'Introduction',
+            link: '/docs/events/Introduction'
+          },
+          {
             text: 'BaseFeeChanged',
             link: '/docs/events/BaseFeeChanged'
           },
@@ -183,8 +187,8 @@ export default defineConfig({
             link: '/docs/events/CurrencyAddressChanged'
           },
           {
-            text: 'TemaplateAddressChanged',
-            link: '/docs/events/TemaplateAddressChanged'
+            text: 'TemplateAddressChanged',
+            link: '/docs/events/TemplateAddressChanged'
           },
           {
             text: 'DepositBalance',
@@ -207,8 +211,8 @@ export default defineConfig({
             link: '/docs/events/WithdrawSecurity'
           },
           {
-            text: 'AccountTypeChange',
-            link: '/docs/events/AccountTypeChange'
+            text: 'AccountTypeChanged',
+            link: '/docs/events/AccountTypeChanged'
           },
           {
             text: 'SubscribeService',
@@ -225,56 +229,6 @@ export default defineConfig({
           {
             text: 'SubscriptionBilling',
             link: '/docs/events/SubscriptionBilling'
-          }
-        ]
-      },
-      {
-        text: 'Errors',
-        collapsed: true,
-        items: [
-          {
-            text: 'AddressIsZero',
-            link: '/docs/errors/AddressIsZero'
-          },
-          {
-            text: 'InvalidAmount',
-            link: '/docs/errors/InvalidAmount'
-          },
-          {
-            text: 'InvalidBaseFee',
-            link: '/docs/errors/InvalidBaseFee'
-          },
-          {
-            text: 'InvalidFeeDiscount',
-            link: '/docs/errors/InvalidFeeDiscount'
-          },
-          {
-            text: 'InvalidServiceID',
-            link: '/docs/errors/InvalidServiceID'
-          },
-          {
-            text: 'UnauthService',
-            link: '/docs/errors/UnauthService'
-          },
-          {
-            text: 'ArrayMismatch',
-            link: '/docs/errors/ArrayMismatch'
-          },
-          {
-            text: 'AccountTypeLimit',
-            link: '/docs/errors/AccountTypeLimit'
-          },
-          {
-            text: 'ServiceTerminated',
-            link: '/docs/errors/ServiceTerminated'
-          },
-          {
-            text: 'InsufficientBalance',
-            link: '/docs/errors/InsufficientBalance'
-          },
-          {
-            text: 'NotRoleAuthorizedError',
-            link: '/docs/errors/NotRoleAuthorizedError'
           }
         ]
       },
