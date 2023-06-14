@@ -146,6 +146,28 @@ export default defineConfig({
                 link: '/docs/functions/billing'
               }
             ]
+          },
+          {
+            text: "ERC-20",
+            collapsed: true,
+            items: [
+              {
+                text: 'balanceOf',
+                link: '/docs/functions/balanceOf'
+              },
+              {
+                text: 'allowance',
+                link: '/docs/functions/allowance'
+              },
+              {
+                text: 'approve',
+                link: '/docs/functions/approve'
+              },
+              {
+                text: 'transfer',
+                link: '/docs/functions/transfer'
+              }
+            ]
           }
         ]
       },
