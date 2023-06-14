@@ -10,12 +10,13 @@ import "../libraries/Structs.sol";
 
 contract OrderFacet is Calculator {
 
+    error InvalidAmount();
     error InvalidServiceID();
     error AddressIsZero();
     error AccountTypeLimit();
     error ArrayMismatch();
 
-    event SubscribeService(bytes32 indexed id, address indexed buyer, address indexed seller, uint deposit);
+    event SubscribeService(bytes32 indexed id, address indexed buyer, address indexed seller, uint security);
     event OneTimePayment(bytes32 indexed id, address indexed receiver, address token, uint amount, uint fee);
     event SubscriptionBilling(bytes32[] ids, uint[] amounts, uint[] fees);
 
@@ -87,6 +88,7 @@ contract OrderFacet is Calculator {
                 address buyer = service.buyer;
                 address seller = service.seller;
                 uint amount = _amounts[i];
+                if (amount == 0) revert InvalidAmount();
                 uint fee = _getServiceFee(seller, amount);
 
                 Account storage buyerAccount = layout.userAccounts[buyer];

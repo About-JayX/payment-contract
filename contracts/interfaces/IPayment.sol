@@ -21,15 +21,15 @@ interface IPayment is IAccessControl {
 
     event BaseFeeChanged(uint fee);
     event FeeDiscountChanged(address user, uint discount);
-    event CurrencyAddressChanged(address _addr);
-    event TemaplateAddressChanged(address _addr);
+    event CurrencyAddressChanged(address addr);
+    event TemplateAddressChanged(address addr);
     event DepositBalance(address indexed user, uint indexed amount);
     event DepositSecurity(bytes32 indexed id, uint indexed amount);
     event WithdrawServiceIncome(uint indexed amount);
     event WithdrawBalance(address indexed user, uint indexed amount);
     event WithdrawSecurity(bytes32 indexed id, address indexed user, uint indexed amount);
-    event AccountTypeChange(address indexed user, uint indexed accountType);
-    event SubscribeService(bytes32 indexed id, address indexed buyer, address indexed seller, uint deposit);
+    event AccountTypeChanged(address indexed user, uint indexed accountType);
+    event SubscribeService(bytes32 indexed id, address indexed buyer, address indexed seller, uint security);
     event TerminateService(bytes32 indexed id, address indexed buyer, address indexed seller, uint amount, uint fee);
     event OneTimePayment(bytes32 indexed id, address indexed receiver, address token, uint amount, uint fee);
     event SubscriptionBilling(bytes32[] ids, uint[] amounts, uint[] fees);
@@ -83,7 +83,7 @@ interface IPayment is IAccessControl {
 
     function subscribe(bytes32 _id, address _token, address _buyer, address _seller) external;
 
-    function settle(bytes32 _id, address _token, address _business) external;
+    function settle(bytes32 _id, address _token, address _receiver) external;
 
     function billing(
         bytes32[] calldata _ids,

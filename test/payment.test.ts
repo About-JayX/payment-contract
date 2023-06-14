@@ -41,7 +41,7 @@ describe("Payment test", () => {
         )
             .to.emit(
                 payment,
-                "AccountTypeChange"
+                "AccountTypeChanged"
             )
             .withArgs(
                 business.address,

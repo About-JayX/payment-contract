@@ -21,10 +21,10 @@ contract ManagerFacet is Calculator {
 
     event BaseFeeChanged(uint fee);
     event FeeDiscountChanged(address user, uint discount);
-    event CurrencyAddressChanged(address _addr);
-    event TemaplateAddressChanged(address _addr);
+    event CurrencyAddressChanged(address addr);
+    event TemplateAddressChanged(address addr);
     event WithdrawServiceIncome(uint indexed amount);
-    event AccountTypeChange(address indexed user, uint indexed accountType);
+    event AccountTypeChanged(address indexed user, uint indexed accountType);
     event TerminateService(bytes32 indexed id, address indexed buyer, address indexed seller, uint amount, uint fee);
 
     function getUSDTAddress() external view returns (address) {
@@ -56,7 +56,7 @@ contract ManagerFacet is Calculator {
         AccessControlStorage.enforceIsOwner();
 
         PaymentStorage.layout().template = _addr;
-        emit TemaplateAddressChanged(_addr);
+        emit TemplateAddressChanged(_addr);
     }
 
     function setBaseFee(uint _feeRatio) external {
@@ -96,7 +96,7 @@ contract ManagerFacet is Calculator {
         AccessControlStorage.enforceIsOwner();
 
         PaymentStorage.layout().userAccounts[_user].accountType = _type;
-        emit AccountTypeChange(_user, uint(_type));
+        emit AccountTypeChanged(_user, uint(_type));
     }
 
     function terminateByBusiness(bytes32 _id, uint _amount) external {
