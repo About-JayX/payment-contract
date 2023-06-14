@@ -5,9 +5,9 @@
 ```solidity
 function getService(bytes32 _id) external view returns (Service memory);
 ```
-### params
-- subscription id - `0x${string}`
-### Return
+#### Params
+- _id - `0x${string}` 订阅服务ID(Bytes32)
+#### Return
 - service data - [Service](/docs/structs/Service)
 
 ## Frontend

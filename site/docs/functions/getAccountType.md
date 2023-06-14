@@ -5,9 +5,9 @@
 ```solidity
 function getAccountType(address _user) external view returns (AccountType);
 ```
-### params
-- user address - `0x${string}`
-### Return
+#### Params
+- _user - `0x${string}` 用户钱包地址
+#### Return
 - account type - [AccountType](/docs/structs/AccountType)
 
 ## Frontend

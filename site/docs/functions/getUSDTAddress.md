@@ -5,9 +5,9 @@
 ```solidity
 function getUSDTAddress() external view returns (address);
 ```
-### params
+#### Params
 - none
-### Return
+#### Return
 - usdt contract address - `0x${string}`
 
 ## Frontend

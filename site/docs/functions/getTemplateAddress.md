@@ -5,9 +5,9 @@
 ```solidity
 function getTemplateAddress() external view returns (address);
 ```
-### params
+#### Params
 - none
-### Return
+#### Return
 - template contract address - `0x${string}`
 
 ## Frontend

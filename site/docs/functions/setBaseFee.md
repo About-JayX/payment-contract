@@ -5,10 +5,17 @@
 ```solidity
 function setBaseFee(uint _baseFee) external;
 ```
-### params
-- fee ratio - `bigint`
-### Return
+#### Params
+- _baseFee - `bigint` 手续费率
+#### Return
 - none
+
+## Event
+- emit [BaseFeeChanged(feeRatio)](/docs/events/BaseFeeChanged)
+
+## Error
+- 如果 `non-owner` 调用将会抛出错误 `NotRoleAuthorizedError`
+- 如果 `_baseFee > 100000` 将会抛出错误 `InvalidBaseFee`
 
 ## Frontend
 ```yaml

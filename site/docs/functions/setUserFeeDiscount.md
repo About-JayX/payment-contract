@@ -5,11 +5,18 @@
 ```solidity
 function setUserFeeDiscount(address _user, uint _discount) external;
 ```
-### params
-- user address - `0x${string}`
-- discount ratio - `bigint`
-### Return
+#### Params
+- _user - `0x${string}` 用户钱包地址
+- _discount - `bigint`  手续费折扣
+#### Return
 - none
+
+## Event
+- emit [FeeDiscountChanged(user, feeDiscount)](/docs/events/FeeDiscountChanged)
+
+## Error
+- 如果 `non-owner` 调用将会抛出错误 `NotRoleAuthorizedError`
+- 如果 `_discount > 100` 将会抛出错误 `InvalidFeeDiscount`
 
 ## Frontend
 ```yaml

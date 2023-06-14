@@ -8,11 +8,20 @@ function billing(
     uint[] calldata _amounts
 ) external;
 ```
-### params
-- subscription id list - `0x${string}[]`
-- bills - `0x${string}[]`
-### Return
+#### Params
+- _id - `0x${string}[]` 订阅服务ID列表(Bytes32)
+- _amounts - `0x${string}[]` 账单列表
+#### Return
 - none
+
+## Event
+- emit [SubscriptionBilling(ids, amounts, fess)](/docs/events/SubscriptionBilling)
+
+## Error
+- 如果 `non-owner` 调用将会抛出错误 `NotRoleAuthorizedError`
+- 如果 `_ids.length != _amounts.length` 将会抛出 `ArrayMismatch`
+- 如果 `_ids[x] == bytes32(0)` 将会抛出错误 `InvalidAmount`
+- 如果 `_amounts[x] == 0` 将会抛出错误 `AddressIsZero`
 
 ## Frontend
 ```yaml

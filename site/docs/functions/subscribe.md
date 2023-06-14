@@ -5,13 +5,24 @@
 ```solidity
 function subscribe(bytes32 _id, address _token, address _buyer, address _seller) external;
 ```
-### params
-- subscription id - `0x${string}`
-- token address - `0x${string}`
-- buyer address - `0x${string}`
-- seller address - `0x${string}`
-### Return
+#### Params
+- _id - `0x${string}` 订阅服务ID(Bytes32)
+- _token - `0x${string}` 货币地址
+- _buyer - `0x${string}` 用户地址
+- _seller - `0x${string}` 商家地址
+#### Return
 - none
+
+## Event
+- emit [SubscribeService(id, buyer, seller, amount)](/docs/events/SubscribeService)
+
+## Error
+- 如果 `non-owner` 调用将会抛出错误 `NotRoleAuthorizedError`
+- 如果 `_id == bytes32(0)` 将会抛出错误 `InvalidServiceID`
+- 如果 `_id` 已经被使用将会抛出错误 `InvalidServiceID`
+- 如果 `_token == address(0)` 将会抛出错误 `AddressIsZero`
+- 如果 `_buyer == address(0)` 将会抛出错误 `AddressIsZero`
+- 如果 `_seller` 的账户类型不是 `business` 将会抛出错误 `AccountTypeLimit`
 
 ## Frontend
 ```yaml

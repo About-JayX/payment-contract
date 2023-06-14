@@ -5,10 +5,9 @@
 ```solidity
 function getUserAccount(address _user) external view returns (Account memory);
 ```
-[Account](/docs/structs/Account) 的返回类型为`[number, bigint, bigint]`
-### params
+#### Params
 - user address - `0x${string}`
-### Return
+#### Return
 - account data - [Account](/docs/structs/Account)
 
 ## Frontend

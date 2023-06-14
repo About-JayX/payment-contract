@@ -5,10 +5,17 @@
 ```solidity
 function getTemplateAddress(address _addr) external;
 ```
-### params
-- template contradt address - `0x${string}`
-### Return
+#### Params
+- _addr - `0x${string}` Template合约地址
+#### Return
 - none
+
+## Event
+- emit [TemplateAddressChanged(addr)](/docs/events/TemplateAddressChanged)
+
+## Error
+- 如果 `non-owner` 调用将会抛出错误 `NotRoleAuthorizedError`
+- 如果 `_id == address(0)` 将会抛出错误 `AddressIsZero`
 
 ## Frontend
 ```yaml

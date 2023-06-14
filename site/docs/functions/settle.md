@@ -3,14 +3,23 @@
 
 ## Solidity
 ```solidity
-function settle(bytes32 _id, address _token, address _business) external;
+function settle(bytes32 _id, address _token, address _receiver) external;
 ```
-### params
-- subscription id - `0x${string}`
-- token address - `0x${string}`
-- business address - `0x${string}`
-### Return
+#### Params
+- _id - `0x${string}` 订阅服务ID(Bytes32)
+- _token - `0x${string}` 货币地址
+- _receiver - `0x${string}` 商家地址
+#### Return
 - none
+
+## Event
+- emit [OneTimePayment(id, receiver, amount)](/docs/events/OneTimePayment)
+
+## Error
+- 如果 `non-owner` 调用将会抛出错误 `NotRoleAuthorizedError`
+- 如果 `_id == bytes32(0)` 将会抛出错误 `InvalidServiceID`
+- 如果 `_token == address(0)` 将会抛出错误 `AddressIsZero`
+- 如果 `_receiver == address(0)` 将会抛出错误 `AddressIsZero`
 
 ## Frontend
 ```yaml

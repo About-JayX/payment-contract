@@ -5,9 +5,9 @@
 ```solidity
 function getPredictAddress(bytes32 _id) external view returns (address);
 ```
-### params
-- salt - `0x${string}`
-### Return
+#### Params
+- _id - `0x${string}` salt值(订单号)
+#### Return
 - predict address - `0x${string}`
 
 ## Frontend

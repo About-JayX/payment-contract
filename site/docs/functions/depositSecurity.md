@@ -5,11 +5,18 @@
 ```solidity
 function depositSecurity(bytes32 _id, uint _amount) external;
 ```
-### params
-- subscription id - `0x${string}`
-- amount - `bigint`
-### Return
+#### Params
+- _id - `0x${string}` 订阅服务ID(Bytes32)
+- _amount - `bigint`  增加的押金数量
+#### Return
 - none
+
+## Event
+- emit [DepositSecurity(id, amount)](/docs/events/DepositSecurity)
+
+## Error
+- 如果 `_id == bytes32(0)` 将会抛出错误 `InvalidServiceID`
+- 如果 `_amount == 0` 将会抛出错误 `InvalidAmount`
 
 ## Frontend
 ::: code-group

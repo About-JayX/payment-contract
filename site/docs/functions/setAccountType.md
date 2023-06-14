@@ -5,11 +5,18 @@
 ```solidity
 function setAccountType(address _user, AccountType _type) external;
 ```
-### params
-- user address - `0x${string}`
-- account type - [AccountType](/docs/structs/AccountType)
-### Return
+#### Params
+- _user - `0x${string}` 用户钱包地址
+- _type - [AccountType](/docs/structs/AccountType) 账户类型
+#### Return
 - none
+
+## Event
+- emit [AccountTypeChanged(user, type)](/docs/events/AccountTypeChanged)
+
+## Error
+- 如果 `non-owner` 调用将会抛出错误 `NotRoleAuthorizedError`
+- 如果 `_user == address(0)` 将会抛出错误 `AddressIsZero`
 
 ## Frontend
 ```yaml

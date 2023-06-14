@@ -5,10 +5,16 @@
 ```solidity
 function depositBalance(uint _amount) external;
 ```
-### params
-- amount - `bigint`
-### Return
+#### Params
+- amount - `bigint` 存款金额
+#### Return
 - none
+
+## Event
+- emit [DepositBalance(user, amount)](/docs/events/DepositBalance)
+
+## Error
+- 如果 `amount == 0` 将会抛出错误 `InvalidAmount`
 
 ## Frontend
 ::: code-group

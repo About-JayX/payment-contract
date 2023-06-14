@@ -5,11 +5,20 @@
 ```solidity
 function withdrawServiceIncome(address _to, uint _amount) external;
 ```
-### params
-- receiver address - `0x${string}`
-- amount - `bigint`
-### Return
+#### Params
+- _to - `0x${string}` 收款人地址
+- _amount - `bigint`  提款数量
+#### Return
 - none
+
+## Event
+- emit [WithdrawServiceIncome(amount)](/docs/events/WithdrawServiceIncome)
+
+## Error
+- 如果 `non-owner` 调用将会抛出错误 `NotRoleAuthorizedError`
+- 如果 `_to == address(0)` 将会抛出错误 `AddressIsZero`
+- 如果 `_amount == 0` 将会抛出错误 `InvalidAmount`
+- 如果 `_amount` 大于 `可提款数量` 将会抛出错误 `InsufficientBalance`
 
 ## Frontend
 ```yaml

@@ -5,11 +5,21 @@
 ```solidity
 function terminateByOwner(bytes32 _id, uint _amount) external;
 ```
-### params
-- subscription id - `0x${string}`
-- amount - `bigint`
-### Return
+#### Params
+- _id - `0x${string}` 订阅服务ID(Bytes32)
+- _amount - `bigint`  扣除的押金数量
+#### Return
 - none
+
+## Event
+- emit [TerminateService(id, buyer, seller, amount, fee)](/docs/events/TerminateService)
+
+## Error
+- 如果 `non-owner` 调用将会抛出错误 `NotRoleAuthorizedError`
+- 如果 `_id == bytes32(0)` 将会抛出错误 `InvalidServiceID`
+- 如果服务已经 `终止(Terminated)` 调用将会抛出错误 `ServiceTerminated`
+- 如果不是 `订阅服务的商家` 调用将会抛出错误 `UnauthService`
+- 如果 `_amount` 大于 `订阅服务押金` 将会抛出错误 `InsufficientBalance`
 
 ## Frontend
 ```yaml

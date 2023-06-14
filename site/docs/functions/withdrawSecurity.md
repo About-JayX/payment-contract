@@ -5,11 +5,20 @@
 ```solidity
 function withdrawSecurity(bytes32 _id, uint _amount) external;
 ```
-### params
-- subscription id - `0x${string}`
-- amount - `bigint`
-### Return
+#### Params
+- _id - `0x${string}` 订阅服务ID(Bytes32)
+- _amount - `bigint`  提取的押金数量
+#### Return
 - none
+
+## Event
+- emit [WithdrawSecurity(id, user, amount)](/docs/events/WithdrawSecurity)
+
+## Error
+- 如果 `_id == bytes32(0)` 将会抛出错误 `InvalidServiceID`
+- 如果 `_amount == 0` 将会抛出错误 `InvalidAmount`
+- 如果不是 `订阅服务的买家` 调用将会抛出错误 `UnauthService`
+- 如果服务已经 `终止(Terminated)` 调用将会抛出错误 `ServiceTerminated`
 
 ## Frontend
 ::: code-group

@@ -5,10 +5,17 @@
 ```solidity
 function setUSDTAddress(address _addr) external;
 ```
-### params
-- usdt token contradt address - `0x${string}`
-### Return
+#### Params
+- _addr - `0x${string}` USDT合约地址
+#### Return
 - none
+
+## Event
+- emit [CurrencyAddressChanged(addr)](/docs/events/CurrencyAddressChanged)
+
+## Error
+- 如果 `non-owner` 调用将会抛出错误 `NotRoleAuthorizedError`
+- 如果 `_id == address(0)` 将会抛出错误 `AddressIsZero`
 
 ## Frontend
 ```yaml

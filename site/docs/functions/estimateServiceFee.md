@@ -1,13 +1,13 @@
 # estimateServiceFee Function
-> 估算服务费
+> 估算服务手续费
 
 ## Solidity
 ```solidity
 function estimateServiceFee(uint _amount) external view returns (uint);
 ```
-### params
-- amount - `bigint`
-### Return
+#### Params
+- _amount - `bigint` 金额
+#### Return
 - service fee - `bigint`
 
 ## Frontend

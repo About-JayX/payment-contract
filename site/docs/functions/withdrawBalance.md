@@ -1,14 +1,22 @@
-# depositBalance Function
+# withdrawBalance Function
 > 从Payment账户余额中取款
 
 ## Solidity
 ```solidity
 function withdrawBalance(uint _amount) external;
 ```
-### params
-- amount - `bigint`
-### Return
+#### Params
+- _amount - `bigint`
+#### Return
 - none
+
+
+## Event
+- emit [withdrawBalance(user, amount)](/docs/events/withdrawBalance)
+
+## Error
+- 如果 `_amount == 0` 将会抛出错误 `InvalidAmount`
+- 如果 `_amount` 大于 `用户可取款金额` 将会抛出错误 `InsufficientBalance`
 
 ## Frontend
 ::: code-group
