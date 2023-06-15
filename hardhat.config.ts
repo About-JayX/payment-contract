@@ -53,14 +53,14 @@ const config: HardhatUserConfig = {
       chainId: 137,
       accounts: accounts
     },
-    ganache: {
+    local: {
       url: "HTTP://127.0.0.1:8545",
-      chainId: 1337,
+      chainId: 31337,
       accounts: {
         mnemonic: "test test test test test test test test test test test junk",
         path: "m/44'/60'/0'/0",
         initialIndex: 0,
-        count: 11,
+        count: 20,
         passphrase: "",
       }
     }
