@@ -24,7 +24,7 @@ export default defineConfig({
         text: 'Functions',
         items: [
           {
-            text: 'Generic read',
+            text: 'Common read',
             collapsed: true,
             items: [
               {
@@ -172,6 +172,99 @@ export default defineConfig({
         ]
       },
       {
+        text: 'Events',
+        items: [
+          {
+            text: 'Introduction',
+            link: '/docs/events/Introduction'
+          },
+          {
+            text: '监听所有事件',
+            link: '/docs/events/listenAnyone'
+          },
+          {
+            text: '监听单个事件',
+            link: '/docs/events/listenSomeOne'
+          },
+          {
+            text: 'Payment events',
+            collapsed: true,
+            items:[
+              {
+                text: 'BaseFeeChanged',
+                link: '/docs/events/BaseFeeChanged'
+              },
+              {
+                text: 'FeeDiscountChanged',
+                link: '/docs/events/FeeDiscountChanged'
+              },
+              {
+                text: 'CurrencyAddressChanged',
+                link: '/docs/events/CurrencyAddressChanged'
+              },
+              {
+                text: 'TemplateAddressChanged',
+                link: '/docs/events/TemplateAddressChanged'
+              },
+              {
+                text: 'DepositBalance',
+                link: '/docs/events/DepositBalance'
+              },
+              {
+                text: 'DepositSecurity',
+                link: '/docs/events/DepositSecurity'
+              },
+              {
+                text: 'WithdrawServiceIncome',
+                link: '/docs/events/WithdrawServiceIncome'
+              },
+              {
+                text: 'WithdrawBalance',
+                link: '/docs/events/WithdrawBalance'
+              },
+              {
+                text: 'WithdrawSecurity',
+                link: '/docs/events/WithdrawSecurity'
+              },
+              {
+                text: 'AccountTypeChanged',
+                link: '/docs/events/AccountTypeChanged'
+              },
+              {
+                text: 'SubscribeService',
+                link: '/docs/events/SubscribeService'
+              },
+              {
+                text: 'TerminateService',
+                link: '/docs/events/TerminateService'
+              },
+              {
+                text: 'OneTimePayment',
+                link: '/docs/events/OneTimePayment'
+              },
+              {
+                text: 'SubscriptionBilling',
+                link: '/docs/events/SubscriptionBilling'
+              }
+            ]
+          },
+          {
+            text: 'ERC-20 event',
+            collapsed: true,
+            items: [
+              {
+                text: 'Approval',
+                link: '/docs/event/Approval'
+              },
+              {
+                text: 'Transfer',
+                link: '/docs/event/Transfer'
+              }
+            ]
+          }
+        ]
+      },
+      {
         text: 'Structs',
         items: [
           {
@@ -185,72 +278,6 @@ export default defineConfig({
           {
             text: 'Service',
             link: '/docs/structs/Service'
-          }
-        ]
-      },
-      {
-        text: 'Events',
-        collapsed: true,
-        items: [
-          {
-            text: 'Introduction',
-            link: '/docs/events/Introduction'
-          },
-          {
-            text: 'BaseFeeChanged',
-            link: '/docs/events/BaseFeeChanged'
-          },
-          {
-            text: 'FeeDiscountChanged',
-            link: '/docs/events/FeeDiscountChanged'
-          },
-          {
-            text: 'CurrencyAddressChanged',
-            link: '/docs/events/CurrencyAddressChanged'
-          },
-          {
-            text: 'TemplateAddressChanged',
-            link: '/docs/events/TemplateAddressChanged'
-          },
-          {
-            text: 'DepositBalance',
-            link: '/docs/events/DepositBalance'
-          },
-          {
-            text: 'DepositSecurity',
-            link: '/docs/events/DepositSecurity'
-          },
-          {
-            text: 'WithdrawServiceIncome',
-            link: '/docs/events/WithdrawServiceIncome'
-          },
-          {
-            text: 'WithdrawBalance',
-            link: '/docs/events/WithdrawBalance'
-          },
-          {
-            text: 'WithdrawSecurity',
-            link: '/docs/events/WithdrawSecurity'
-          },
-          {
-            text: 'AccountTypeChanged',
-            link: '/docs/events/AccountTypeChanged'
-          },
-          {
-            text: 'SubscribeService',
-            link: '/docs/events/SubscribeService'
-          },
-          {
-            text: 'TerminateService',
-            link: '/docs/events/TerminateService'
-          },
-          {
-            text: 'OneTimePayment',
-            link: '/docs/events/OneTimePayment'
-          },
-          {
-            text: 'SubscriptionBilling',
-            link: '/docs/events/SubscriptionBilling'
           }
         ]
       },
