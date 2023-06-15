@@ -12,7 +12,7 @@ function withdrawBalance(uint _amount) external;
 
 
 ## Event
-- emit [withdrawBalance(user, amount)](/docs/events/withdrawBalance)
+- emit [WithdrawBalance(user, amount)](/docs/events/WithdrawBalance)
 
 ## Error
 - 如果 `_amount == 0` 将会抛出错误 `InvalidAmount`
