@@ -12,11 +12,20 @@ task("claim-usdt", "")
         const addresses = get_contract_address();
 
         const usdt = await ethers.getContractAt("MockUSDT", addresses["USDT"]);
-        const tx = await usdt
+        const faucet = await usdt
             .connect(accounts[args.account])
             .faucet(ethers.BigNumber.from(args.amount));
-        console.log(`🚧 Tx: ${tx.hash}`);
-        await tx.wait();
+        console.log(`🚧 Faucet tx: ${faucet.hash}`);
+        await faucet.wait();
+
+        const approve = await usdt
+            .connect(accounts[args.account])
+            .approve(
+                addresses["Payment"],
+                BigInt(Number.MAX_SAFE_INTEGER)
+            );
+        console.log(`🚧 Approve tx: ${approve.hash}`);
+        await approve.wait();
     
         console.log('✔️  Claimed');
     });

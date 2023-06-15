@@ -1,5 +1,6 @@
 # Events introduction
 
+## Payment
 - [BaseFeeChanged](/docs/events/BaseFeeChanged) - 手续费改变事件
 - [FeeDiscountChanged](/docs/events/FeeDiscountChanged) - 用户手续费折扣改变事件
 - [CurrencyAddressChanged](/docs/events/CurrencyAddressChanged) - 货币合约地址改变事件
@@ -14,3 +15,7 @@
 - [TerminateService](/docs/events/TerminateService) - 订阅服务终止事件
 - [OneTimePayment](/docs/events/OneTimePayment) - OneTimePayment释放资金事件
 - [SubscriptionBilling](/docs/events/SubscriptionBilling) - 订阅服务账单扣款事件
+
+## ERC-20
+- [Transfer](/docs/events/Transfer) - 代币转账事件
+- [Approval](/docs/events/Approval) - 授权额度事件

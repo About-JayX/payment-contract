@@ -64,6 +64,7 @@ const setType = async (user: string, accountType: number) => {
 ```
 ```ts [client.ts]
 import { createPublicClient, createWalletClient, http } from 'viem';
+import { privateKeyToAccount } from "viem/accounts";
 import { polygonMumbai } from 'viem/chains';
 
 export const publicClient = createPublicClient({

@@ -32,7 +32,7 @@ const { data: walletClient } = useWalletClient();
 const { address } = useAccount();
 
 const terminate = async (unique_id: string, amount: bigint) => {
-    const subscription_id = stringToHex(unique_id);
+    const subscription_id = stringToHex(unique_id, { size: 32 });
 
     try {
         const { request } = await publicClient.simulateContract({

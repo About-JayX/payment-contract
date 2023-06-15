@@ -67,11 +67,12 @@ const setDiscount = async (user: string) => {
 ```
 ```ts [utils.ts]
 export function discountRatioConvert(percent: number) {
-    return parseInt(`${percent * 10}`);
+    return Bigint(parseInt(`${percent * 10}`));
 }
 ```
 ```ts [client.ts]
 import { createPublicClient, createWalletClient, http } from 'viem';
+import { privateKeyToAccount } from "viem/accounts";
 import { polygonMumbai } from 'viem/chains';
 
 export const publicClient = createPublicClient({

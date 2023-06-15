@@ -21,7 +21,7 @@ import { paymentABI } from "./payment.abi.ts";
 const publicClient = usePublicClient();
 
 const getService = async (unique_id: string) => {
-    const salt_id = stringToHex(unique_id);
+    const salt_id = stringToHex(unique_id, { size: 32 });
     const { terminated, buyer, seller, security, lastConsume } = await publicClient.readContract({
         address: payment_address,
         abi: paymentABI,
@@ -53,7 +53,7 @@ import { payment_address } from "./addresses.ts";
 import { paymentABI } from "./payment.abi.ts";
 
 const getService = async (unique_id: string) => {
-    const subscription_id = stringToHex(unique_id);
+    const subscription_id = stringToHex(unique_id, { size: 32 });
     const { terminated, buyer, seller, security, lastConsume } = await publicClient.readContract({
         address: payment_address,
         abi: paymentABI,

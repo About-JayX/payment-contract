@@ -172,7 +172,7 @@ export const usdtABI = [
 ```
 :::
 
-### 2.过滤事件
+### 2.过滤&解析事件
 ::: code-group
 ```ts [example.ts]
 import { decodeEventLog } from "viem"
@@ -194,8 +194,9 @@ const unwatch = publicClient.watchEvent({
     onLogs: (logs) => {
         for (const log of logs) {
             const { address, data, topics } = log;
-            const config = Object.values(contractMap).find(item => item.address.toUpperCase() === address.toUpperCase());
-            const abi: any = config.abi;
+            const abi = Object.values(contractMap)
+                .find(elm => elm.address.toLowerCase() === address.toLowerCase())
+                .abi;
             const decode = decodeEventLog({
                 abi: abi,
                 data: data,

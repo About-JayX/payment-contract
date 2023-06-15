@@ -68,6 +68,7 @@ const billing = async (ids: `0x${string}`[], bills: bigint[]) => {
 ```
 ```ts [client.ts]
 import { createPublicClient, createWalletClient, http } from 'viem';
+import { privateKeyToAccount } from "viem/accounts";
 import { polygonMumbai } from 'viem/chains';
 
 export const publicClient = createPublicClient({

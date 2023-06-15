@@ -1,7 +1,7 @@
 # Payment ABI
 
 ```ts
-export const paymentAbi = [
+export const paymentABI = [
     {
         "inputs": [],
         "name": "AccountTypeLimit",

@@ -38,7 +38,7 @@ import { payment_address, usdt_address } from "./addresses.ts";
 import { paymentABI } from "./payment.abi.ts";
 
 const subscribe = async (unique_id: string, buyer: string, seller: string) => {
-    const subscription_id = stringToHex(unique_id);
+    const subscription_id = stringToHex(unique_id, { size: 32 });
     try {
         const { request } = await publicClient.simulateContract({
             account,
@@ -72,6 +72,7 @@ const subscribe = async (unique_id: string, buyer: string, seller: string) => {
 ```
 ```ts [client.ts]
 import { createPublicClient, createWalletClient, http } from 'viem';
+import { privateKeyToAccount } from "viem/accounts";
 import { polygonMumbai } from 'viem/chains';
 
 export const publicClient = createPublicClient({

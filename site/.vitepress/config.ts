@@ -160,6 +160,10 @@ export default defineConfig({
                 link: '/docs/functions/allowance'
               },
               {
+                text: 'decimals',
+                link: '/docs/functions/decimals'
+              },
+              {
                 text: 'approve',
                 link: '/docs/functions/approve'
               },
@@ -187,7 +191,7 @@ export default defineConfig({
             link: '/docs/events/listenSomeOne'
           },
           {
-            text: 'Payment events',
+            text: 'Payment Events',
             collapsed: true,
             items:[
               {
@@ -249,16 +253,16 @@ export default defineConfig({
             ]
           },
           {
-            text: 'ERC-20 event',
+            text: 'ERC-20 Events',
             collapsed: true,
             items: [
               {
                 text: 'Approval',
-                link: '/docs/event/Approval'
+                link: '/docs/events/Approval'
               },
               {
                 text: 'Transfer',
-                link: '/docs/event/Transfer'
+                link: '/docs/events/Transfer'
               }
             ]
           }

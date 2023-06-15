@@ -63,11 +63,12 @@ const setFee = async () => {
 ```
 ```ts [utils.ts]
 export function feeRatioConvert(percent: number) {
-    return parseInt(`${percent * 1000}`);
+    return Bigint(parseInt(`${percent * 1000}`));
 }
 ```
 ```ts [client.ts]
 import { createPublicClient, createWalletClient, http } from 'viem';
+import { privateKeyToAccount } from "viem/accounts";
 import { polygonMumbai } from 'viem/chains';
 
 export const publicClient = createPublicClient({
