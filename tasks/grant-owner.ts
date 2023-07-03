@@ -8,10 +8,9 @@ task("grant-owner", "")
         console.log(`\n🌐 Network: ${network.name}`);
         
         let addresses = get_contract_address();
-        const payment = addresses["Payment"];
-        if (!payment) return;
+        if (!addresses[network.name] || !addresses[network.name]["Payment"]) return;
 
-        await grantOwner(payment, args.a);
+        await grantOwner(addresses[network.name]["Payment"], args.a);
     })
 
 const grantOwner = async (addr: string, user: string) => {

@@ -1,5 +1,4 @@
 // @ts-nocheck
-
 import { task, types } from "hardhat/config";
 import { get_contract_address } from "../scripts/common";
 
@@ -10,8 +9,12 @@ task("claim-usdt", "")
         
         const accounts = await ethers.getSigners();
         const addresses = get_contract_address();
+        if (!addresses[network.name] || !addresses[network.name]["USDT"]) {
+            console.log("❗️ Unfound USDT address");
+            return;
+        }
 
-        const usdt = await ethers.getContractAt("MockUSDT", addresses["USDT"]);
+        const usdt = await ethers.getContractAt("MockUSDT", addresses[network.name]["USDT"]);
         const faucet = await usdt
             .connect(accounts[args.account])
             .faucet(ethers.BigNumber.from(args.amount));
