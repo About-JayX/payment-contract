@@ -26,7 +26,6 @@ const main = async (args: any) => {
     console.log(`\n🚧 Waiting transaction ${diamond.deployTransaction.hash} to be confirmed...`);
     await diamond.deployed();
     console.log('📦 Diamond deployed:', diamond.address);
-    contractAddresses["Payment"] = diamond.address;
 
     const DiamondInit = await ethers.getContractFactory('DiamondInit');
     const diamondInit = await DiamondInit.deploy();
@@ -39,7 +38,6 @@ const main = async (args: any) => {
     console.log(`\n🚧 Waiting transaction ${template.deployTransaction.hash} to be confirmed...`);
     await template.deployed();
     console.log('📦 Template deployed:', template.address);
-    contractAddresses["Template"] = template.address;
 
     console.log(`\n🔔 Deploying facets`);
     const facets = [
@@ -77,14 +75,17 @@ const main = async (args: any) => {
     }
 
     if (args.save) {
-        contractAddresses["Facets"] = faucetAddresses;
+        if (!contractAddresses[network.name]) contractAddresses[network.name] = {}
+        contractAddresses[network.name]["Payment"] = diamond.address;
+        contractAddresses[network.name]["Template"] = template.address;
+        contractAddresses[network.name]["Facets"] = faucetAddresses;
         save_contract_address(contractAddresses);
     }
 
     const payment = await ethers.getContractAt("IPayment", diamond.address);
 
     console.log(`🔔 setUSDTAddress`);
-    const setUSDT = await payment.setUSDTAddress(contractAddresses["USDT"]);
+    const setUSDT = await payment.setUSDTAddress(contractAddresses[network.name]["USDT"]);
     await setUSDT.wait();
 
     console.log(`🔔 setTemplateAddress`);
@@ -97,5 +98,5 @@ const main = async (args: any) => {
 task("deploy-payment", "")
     .addOptionalParam("verify", "Set to true to verify contract", false, types.boolean)
     .addOptionalParam("save", "", true, types.boolean)
-    .setAction(main)
+    .setAction(main);
 

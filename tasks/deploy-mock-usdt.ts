@@ -40,7 +40,8 @@ task("deploy-mock-usdt", "Deploys the mock usdt contract")
 
         if (args.save) {
             let addresses = get_contract_address();
-            addresses["USDT"] = mockUSDT.address;
+            if (!addresses[network.name]) addresses[network.name] = {};
+            addresses[network.name]["USDT"] = mockUSDT.address;
             save_contract_address(addresses);
         }
 
