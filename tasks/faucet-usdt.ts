@@ -10,7 +10,7 @@ task("claim-usdt", "")
         const accounts = await ethers.getSigners();
         const addresses = get_contract_address();
         if (!addresses[network.name] || !addresses[network.name]["USDT"]) {
-            console.log("❗️ Unfound USDT address");
+            console.log("❗️ No found USDT address");
             return;
         }
 
@@ -24,7 +24,7 @@ task("claim-usdt", "")
         const approve = await usdt
             .connect(accounts[args.account])
             .approve(
-                addresses["Payment"],
+                addresses[network.name]["Payment"],
                 BigInt(Number.MAX_SAFE_INTEGER)
             );
         console.log(`🚧 Approve tx: ${approve.hash}`);
