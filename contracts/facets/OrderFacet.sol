@@ -16,8 +16,8 @@ contract OrderFacet is Calculator {
     error AccountTypeLimit();
     error ArrayMismatch();
 
-    event SubscribeService(bytes32 indexed id, address indexed buyer, address indexed seller, uint security);
-    event OneTimePayment(bytes32 indexed id, address indexed receiver, address token, uint amount, uint fee);
+    event SubscribeService(bytes32 indexed id, address buyer, address seller, uint security);
+    event OneTimePayment(bytes32 indexed id, address receiver, address token, uint amount, uint fee);
     event SubscriptionBilling(bytes32[] ids, uint[] amounts, uint[] fees);
 
     function getPredictAddress(bytes32 _id) external view returns (address) {

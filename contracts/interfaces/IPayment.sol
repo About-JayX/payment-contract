@@ -23,16 +23,16 @@ interface IPayment is IAccessControl {
     event FeeDiscountChanged(address user, uint discount);
     event CurrencyAddressChanged(address addr);
     event TemplateAddressChanged(address addr);
-    event DepositBalance(address indexed user, uint indexed amount);
-    event DepositSecurity(bytes32 indexed id, uint indexed amount);
-    event WithdrawServiceIncome(uint indexed amount);
-    event WithdrawBalance(address indexed user, uint indexed amount);
-    event WithdrawSecurity(bytes32 indexed id, address indexed user, uint indexed amount);
+    event DepositBalance(address indexed user, uint amount);
+    event DepositSecurity(bytes32 indexed id, address indexed user, uint amount);
+    event WithdrawBalance(address indexed user, uint amount);
+    event WithdrawSecurity(bytes32 indexed id, address indexed user, uint amount);
+    event WithdrawServiceIncome(address indexed operator, address indexed to, uint amount);
     event AccountTypeChanged(address indexed user, uint indexed accountType);
-    event SubscribeService(bytes32 indexed id, address indexed buyer, address indexed seller, uint security);
-    event TerminateService(bytes32 indexed id, address indexed buyer, address indexed seller, uint amount, uint fee);
-    event OneTimePayment(bytes32 indexed id, address indexed receiver, address token, uint amount, uint fee);
+    event SubscribeService(bytes32 indexed id, address buyer, address seller, uint security);
+    event OneTimePayment(bytes32 indexed id, address receiver, address token, uint amount, uint fee);
     event SubscriptionBilling(bytes32[] ids, uint[] amounts, uint[] fees);
+    event TerminateService(bytes32 indexed id, address indexed operator, address buyer, address seller, uint amount, uint fee);
 
     // AccountFacet
     function getAccountType(address _user) external view returns (AccountType);

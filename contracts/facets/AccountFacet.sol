@@ -14,10 +14,10 @@ contract AccountFacet {
     error ServiceTerminated();
     error InsufficientBalance();
 
-    event DepositBalance(address indexed user, uint indexed amount);
-    event DepositSecurity(bytes32 indexed id, uint indexed amount);
-    event WithdrawBalance(address indexed user, uint indexed amount);
-    event WithdrawSecurity(bytes32 indexed id, address indexed user, uint indexed amount);
+    event DepositBalance(address indexed user, uint amount);
+    event DepositSecurity(bytes32 indexed id, address indexed user, uint amount);
+    event WithdrawBalance(address indexed user, uint amount);
+    event WithdrawSecurity(bytes32 indexed id, address indexed user, uint amount);
 
     function getAccountType(address _user) external view returns (AccountType) {
         return PaymentStorage.layout().userAccounts[_user].accountType;
@@ -62,7 +62,7 @@ contract AccountFacet {
         IERC20(layout.usdt).transferFrom(msg.sender, address(this), _amount);
         layout.subscription[_id].security += _amount;
 
-        emit DepositSecurity(_id, _amount);
+        emit DepositSecurity(_id, msg.sender, _amount);
     }
 
     function withdrawBalance(uint _amount) external {

@@ -23,9 +23,9 @@ contract ManagerFacet is Calculator {
     event FeeDiscountChanged(address user, uint discount);
     event CurrencyAddressChanged(address addr);
     event TemplateAddressChanged(address addr);
-    event WithdrawServiceIncome(uint indexed amount);
+    event WithdrawServiceIncome(address indexed operator, address indexed to, uint amount);
     event AccountTypeChanged(address indexed user, uint indexed accountType);
-    event TerminateService(bytes32 indexed id, address indexed buyer, address indexed seller, uint amount, uint fee);
+    event TerminateService(bytes32 indexed id, address indexed operator, address buyer, address seller, uint amount, uint fee);
 
     function getUSDTAddress() external view returns (address) {
         return PaymentStorage.layout().usdt;
@@ -88,7 +88,7 @@ contract ManagerFacet is Calculator {
         }
         IERC20(layout.usdt).transfer(_to, _amount);
 
-        emit WithdrawServiceIncome(_amount);
+        emit WithdrawServiceIncome(msg.sender, _to, _amount);
     }
 
     function setAccountType(address _user, AccountType _type) external {
@@ -146,7 +146,7 @@ contract ManagerFacet is Calculator {
         }
         service.terminated = true;
         
-        emit TerminateService(_id, service.buyer, service.seller, _amount, fee);
+        emit TerminateService(_id, msg.sender, service.buyer, service.seller, _amount, fee);
     }
 
 }

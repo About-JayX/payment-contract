@@ -189,6 +189,7 @@ describe("Payment test", () => {
             )
             .withArgs(
                 id,
+                user.address,
                 amount
             );
 
@@ -247,6 +248,7 @@ describe("Payment test", () => {
             )
             .withArgs(
                 id,
+                business.address,
                 user.address,
                 business.address,
                 amount,
@@ -329,6 +331,7 @@ describe("Payment test", () => {
                 )
                 .withArgs(
                     key,
+                    owner.address,
                     owner.address,
                     business.address,
                     deposit,
