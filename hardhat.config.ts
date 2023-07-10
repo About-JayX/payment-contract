@@ -10,8 +10,11 @@ dotenvConfig({ path: resolve(__dirname, dotenvConfigPath) });
 const {
   DEFAULT_NETWORK,
   MNEMONIC,
-  MOONBEAM_API_KEY,
-  POLYGON_API_KEY,
+  MOONBEAM_SCAN_KEY,
+  ARBITRUM_SCAN_KEY,
+  POLYGON_SCAN_KEY,
+  ARBITRUM_TESTNET_RPC_KEY,
+  POLYGON_TESTNET_RPC_KEY,
   GAS_REPORTER_ENABLE
 } = process.env;
 
@@ -43,8 +46,13 @@ const config: HardhatUserConfig = {
       chainId: 1287,
       accounts: accounts
     },
+    arbitrumTestnet: {
+      url: `https://arb-goerli.g.alchemy.com/v2/${ARBITRUM_TESTNET_RPC_KEY}`,
+      chainId: 421613,
+      accounts: accounts
+    },
     polygonMumbai: {
-      url: 'https://rpc.ankr.com/polygon_mumbai',
+      url: `https://polygon-mumbai.g.alchemy.com/v2/${POLYGON_TESTNET_RPC_KEY}`,
       chainId: 80001,
       accounts: accounts
     },
@@ -67,8 +75,9 @@ const config: HardhatUserConfig = {
   },
   etherscan: {
     apiKey: {
-      moonbaseAlpha: MOONBEAM_API_KEY!,
-      polygonMumbai: POLYGON_API_KEY!
+      moonbaseAlpha: MOONBEAM_SCAN_KEY!,
+      arbitrumGoerli: ARBITRUM_SCAN_KEY!,
+      polygonMumbai: POLYGON_SCAN_KEY!
     }
   }
 };

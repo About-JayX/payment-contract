@@ -10,11 +10,11 @@ task("grant-owner", "")
         let addresses = get_contract_address();
         if (!addresses[network.name] || !addresses[network.name]["Payment"]) return;
 
-        await grantOwner(addresses[network.name]["Payment"], args.a);
+        await grantOwner(addresses[network.name]["Payment"], args.address);
     })
 
 const grantOwner = async (addr: string, user: string) => {
-    const contract = await ethers.getContractAt("Payment", addr);
+    const contract = await ethers.getContractAt("IPayment", addr);
     const tx = await contract.grantRole(ethers.constants.HashZero, user);
     await tx.wait();
     console.log("grant done");

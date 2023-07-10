@@ -92,6 +92,47 @@ const main = async (args: any) => {
     const setTemplate = await payment.setTemplateAddress(template.address);
     await setTemplate.wait();
 
+    if (args.verify) {
+        try {
+            console.log(`\n🔎 Verifying contract...`);
+            
+            await run("verify:verify", {
+                address: diamondCutFacet.address
+            });
+
+            await run("verify:verify", {
+                address: diamond.address,
+                constructorArguments: [
+                    owner.address,
+                    diamondCutFacet.address
+                ]
+            });
+
+            await run("verify:verify", {
+                address: diamondInit.address
+            });
+
+            await run("verify:verify", {
+                address: template.address
+            });
+
+            for (const f of cut) {
+                await run("verify:verify", {
+                    address: f.facetAddress
+                });
+            }
+
+            console.log(`✔️ Contract verified`);
+        } catch (e: any) {
+            if (!e.message.includes("Already Verified")) {
+                console.log("✔️ Error verifying contract.  Try delete the ./build folder and try again.");
+                console.log(e);
+            } else {
+                console.log("❌ Contract already verified");
+            }
+        }
+    }
+
     console.log(`\nDone!`);
 }
 

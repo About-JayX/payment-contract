@@ -1,4 +1,4 @@
-export const usdtAbi = [
+export const erc20ABI = [
     {
         "inputs": [],
         "stateMutability": "nonpayable",

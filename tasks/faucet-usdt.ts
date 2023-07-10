@@ -4,7 +4,7 @@ import { get_contract_address } from "../scripts/common";
 
 task("claim-usdt", "")
     .addOptionalParam("account", "", 0, types.int)
-    .addOptionalParam("amount", "", 1000_000_000, types.int)
+    .addOptionalParam("amount", "", 10000_000_000, types.int)
     .setAction(async (args) => {
         
         const accounts = await ethers.getSigners();
