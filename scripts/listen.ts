@@ -2,7 +2,7 @@ import { createPublicClient, createWalletClient, decodeEventLog, getAddress, htt
 import { privateKeyToAccount } from "viem/accounts";
 import { hardhat } from 'viem/chains';
 import { get_contract_address } from './common';
-import { paymentAbi, erc20ABI } from './../.abi';
+import { paymentABI, erc20ABI } from './../.abi';
 
 export const publicClient = createPublicClient({
 	chain: hardhat,
@@ -22,7 +22,7 @@ const addresses = get_contract_address();
 const contractMap = {
     payment: {
         address: addresses["Payment"],
-        abi: paymentAbi
+        abi: paymentABI
     },
     usdt: {
         address: addresses["USDT"],
