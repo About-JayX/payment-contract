@@ -120,7 +120,7 @@ export const paymentABI = [
                 "type": "address"
             },
             {
-                "indexed": true,
+                "indexed": false,
                 "internalType": "uint256",
                 "name": "amount",
                 "type": "uint256"
@@ -140,6 +140,12 @@ export const paymentABI = [
             },
             {
                 "indexed": true,
+                "internalType": "address",
+                "name": "user",
+                "type": "address"
+            },
+            {
+                "indexed": false,
                 "internalType": "uint256",
                 "name": "amount",
                 "type": "uint256"
@@ -177,7 +183,7 @@ export const paymentABI = [
                 "type": "bytes32"
             },
             {
-                "indexed": true,
+                "indexed": false,
                 "internalType": "address",
                 "name": "receiver",
                 "type": "address"
@@ -289,13 +295,13 @@ export const paymentABI = [
                 "type": "bytes32"
             },
             {
-                "indexed": true,
+                "indexed": false,
                 "internalType": "address",
                 "name": "buyer",
                 "type": "address"
             },
             {
-                "indexed": true,
+                "indexed": false,
                 "internalType": "address",
                 "name": "seller",
                 "type": "address"
@@ -360,11 +366,17 @@ export const paymentABI = [
             {
                 "indexed": true,
                 "internalType": "address",
+                "name": "operator",
+                "type": "address"
+            },
+            {
+                "indexed": false,
+                "internalType": "address",
                 "name": "buyer",
                 "type": "address"
             },
             {
-                "indexed": true,
+                "indexed": false,
                 "internalType": "address",
                 "name": "seller",
                 "type": "address"
@@ -396,6 +408,12 @@ export const paymentABI = [
             },
             {
                 "indexed": true,
+                "internalType": "address",
+                "name": "to",
+                "type": "address"
+            },
+            {
+                "indexed": false,
                 "internalType": "uint256",
                 "name": "amount",
                 "type": "uint256"
@@ -421,6 +439,12 @@ export const paymentABI = [
             },
             {
                 "indexed": true,
+                "internalType": "address",
+                "name": "to",
+                "type": "address"
+            },
+            {
+                "indexed": false,
                 "internalType": "uint256",
                 "name": "amount",
                 "type": "uint256"
@@ -434,6 +458,18 @@ export const paymentABI = [
         "inputs": [
             {
                 "indexed": true,
+                "internalType": "address",
+                "name": "operator",
+                "type": "address"
+            },
+            {
+                "indexed": true,
+                "internalType": "address",
+                "name": "to",
+                "type": "address"
+            },
+            {
+                "indexed": false,
                 "internalType": "uint256",
                 "name": "amount",
                 "type": "uint256"
@@ -963,6 +999,11 @@ export const paymentABI = [
     {
         "inputs": [
             {
+                "internalType": "address",
+                "name": "_to",
+                "type": "address"
+            },
+            {
                 "internalType": "uint256",
                 "name": "_amount",
                 "type": "uint256"
@@ -979,6 +1020,11 @@ export const paymentABI = [
                 "internalType": "bytes32",
                 "name": "_id",
                 "type": "bytes32"
+            },
+            {
+                "internalType": "address",
+                "name": "_to",
+                "type": "address"
             },
             {
                 "internalType": "uint256",
