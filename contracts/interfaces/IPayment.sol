@@ -25,8 +25,8 @@ interface IPayment is IAccessControl {
     event TemplateAddressChanged(address addr);
     event DepositBalance(address indexed user, uint amount);
     event DepositSecurity(bytes32 indexed id, address indexed user, uint amount);
-    event WithdrawBalance(address indexed user, uint amount);
-    event WithdrawSecurity(bytes32 indexed id, address indexed user, uint amount);
+    event WithdrawBalance(address indexed user, address indexed to, uint amount);
+    event WithdrawSecurity(bytes32 indexed id, address indexed user, address indexed to, uint amount);
     event WithdrawServiceIncome(address indexed operator, address indexed to, uint amount);
     event AccountTypeChanged(address indexed user, uint indexed accountType);
     event SubscribeService(bytes32 indexed id, address buyer, address seller, uint security);
@@ -47,9 +47,9 @@ interface IPayment is IAccessControl {
 
     function depositSecurity(bytes32 _id, uint _amount) external;
 
-    function withdrawBalance(uint _amount) external;
+    function withdrawBalance(address _to, uint _amount) external;
 
-    function withdrawSecurity(bytes32 _id, uint _amount) external;
+    function withdrawSecurity(bytes32 _id, address _to, uint _amount) external;
 
     // ManagerFacet
     function getUSDTAddress() external view returns (address);

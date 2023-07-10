@@ -211,7 +211,7 @@ describe("Payment test", () => {
         const balance = await usdt.balanceOf(user.address);
 
         await expect(
-            payment.connect(user).withdrawSecurity(id, quota)
+            payment.connect(user).withdrawSecurity(id, user.address, quota)
         )
             .to.emit(
                 payment,
@@ -219,6 +219,7 @@ describe("Payment test", () => {
             )
             .withArgs(
                 id,
+                user.address,
                 user.address,
                 quota
             );
@@ -282,13 +283,14 @@ describe("Payment test", () => {
         const balance = await usdt.balanceOf(user.address);
 
         await expect(
-            payment.connect(user).withdrawBalance(amount)
+            payment.connect(user).withdrawBalance(user.address, amount)
         )
             .to.emit(
                 payment,
                 "WithdrawBalance"
             )
             .withArgs(
+                user.address,
                 user.address,
                 amount
             );

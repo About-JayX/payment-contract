@@ -314,6 +314,7 @@ describe("Service fee test", () => {
                 )
                 .withArgs(
                     id,
+                    business.address,
                     user.address,
                     business.address,
                     amount,
@@ -352,6 +353,7 @@ describe("Service fee test", () => {
                 )
                 .withArgs(
                     id,
+                    business.address,
                     user.address,
                     business.address,
                     amount,
@@ -372,7 +374,7 @@ describe("Service fee test", () => {
         });
 
         it("terminateByOwner function test", async () => {
-            const { payment, id, user, business, feeRatio, deposit } = await loadFixture(subscribeFixture);
+            const { payment, id, owner, user, business, feeRatio, deposit } = await loadFixture(subscribeFixture);
 
             const amount = deposit.div(2);
             const fee = amount.mul(feeRatio).div(100_000);
@@ -386,6 +388,7 @@ describe("Service fee test", () => {
                 )
                 .withArgs(
                     id,
+                    owner.address,
                     user.address,
                     business.address,
                     amount,
@@ -406,7 +409,7 @@ describe("Service fee test", () => {
         });
 
         it("terminateByOwner function test [fee discount]", async () => {
-            const { payment, id, user, business, feeRatio, deposit } = await loadFixture(subscribeFixture);
+            const { payment, id, owner, user, business, feeRatio, deposit } = await loadFixture(subscribeFixture);
 
             const amount = deposit.div(2);
             const discount = ethers.BigNumber.from(discountConvert(9.9));
@@ -424,6 +427,7 @@ describe("Service fee test", () => {
                 )
                 .withArgs(
                     id,
+                    owner.address,
                     user.address,
                     business.address,
                     amount,

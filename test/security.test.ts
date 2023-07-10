@@ -4,8 +4,8 @@ import { loadFixture } from "@nomicfoundation/hardhat-network-helpers";
 import { deployFixture } from "./common";
 
 describe("Security test", () => {
-    
-    it ("non-owner cant interact setUSDTAddress function", async () => {
+
+    it("non-owner cant interact setUSDTAddress function", async () => {
         const { payment, user } = await loadFixture(deployFixture);
 
         await expect(
@@ -21,7 +21,7 @@ describe("Security test", () => {
             );
     });
 
-    it ("setUSDTAddress function check zero-address",async () => {
+    it("setUSDTAddress function check zero-address", async () => {
         const { payment } = await loadFixture(deployFixture);
 
         await expect(
@@ -33,7 +33,7 @@ describe("Security test", () => {
             );
     });
 
-    it ("non-owner cant interact setTemplateAddress function", async () => {
+    it("non-owner cant interact setTemplateAddress function", async () => {
         const { payment, user } = await loadFixture(deployFixture);
 
         await expect(
@@ -49,7 +49,7 @@ describe("Security test", () => {
             );
     });
 
-    it ("setTemplateAddress function check zero-address", async () => {
+    it("setTemplateAddress function check zero-address", async () => {
         const { payment } = await loadFixture(deployFixture);
 
         await expect(
@@ -61,7 +61,7 @@ describe("Security test", () => {
             );
     });
 
-    it ("non-owner cant interact setAccountType function", async () => {
+    it("non-owner cant interact setAccountType function", async () => {
         const { payment, user } = await loadFixture(deployFixture);
 
         await expect(
@@ -77,7 +77,7 @@ describe("Security test", () => {
             );
     });
 
-    it ("setAccountType function check zero-address", async () => {
+    it("setAccountType function check zero-address", async () => {
         const { payment } = await loadFixture(deployFixture);
 
         await expect(
@@ -89,7 +89,7 @@ describe("Security test", () => {
             );
     });
 
-    it ("depositBalance function check zero value", async () => {
+    it("depositBalance function check zero value", async () => {
         const { payment } = await loadFixture(deployFixture);
 
         await expect(
@@ -101,11 +101,19 @@ describe("Security test", () => {
             );
     });
 
-    it ("withdrawBalance function check zero value", async () => {
-        const { payment } = await loadFixture(deployFixture);
-        
+    it("withdrawBalance function check zero args", async () => {
+        const { payment, user } = await loadFixture(deployFixture);
+
         await expect(
-            payment.withdrawBalance(ethers.constants.Zero)
+            payment.withdrawBalance(ethers.constants.AddressZero, ethers.constants.Zero)
+        )
+            .to.revertedWithCustomError(
+                payment,
+                "AddressIsZero"
+            );
+
+        await expect(
+            payment.withdrawBalance(user.address, ethers.constants.Zero)
         )
             .to.revertedWithCustomError(
                 payment,
@@ -113,11 +121,11 @@ describe("Security test", () => {
             );
     });
 
-    it ("withdrawBalance function amount cant exceed balance", async () => {
-        const { payment } = await loadFixture(deployFixture);
+    it("withdrawBalance function amount cant exceed balance", async () => {
+        const { payment, user, } = await loadFixture(deployFixture);
 
         await expect(
-            payment.withdrawBalance(ethers.BigNumber.from(1))
+            payment.withdrawBalance(user.address, ethers.BigNumber.from(1))
         )
             .to.revertedWithCustomError(
                 payment,
@@ -125,7 +133,7 @@ describe("Security test", () => {
             );
     });
 
-    it ("non-owner cant interact settle function", async () => {
+    it("non-owner cant interact settle function", async () => {
         const { payment, user } = await loadFixture(deployFixture);
 
         await expect(
@@ -141,7 +149,7 @@ describe("Security test", () => {
             );
     });
 
-    it ("settle function check zero args", async () => {
+    it("settle function check zero args", async () => {
         const { payment, user } = await loadFixture(deployFixture);
 
         await expect(
@@ -169,7 +177,7 @@ describe("Security test", () => {
             );
     });
 
-    it ("non-owner cant interact setBaseFee function", async () => {
+    it("non-owner cant interact setBaseFee function", async () => {
         const { payment, user } = await loadFixture(deployFixture);
 
         await expect(
@@ -185,9 +193,9 @@ describe("Security test", () => {
             );
     });
 
-    it ("setBaseFee function check args scope", async () => {
+    it("setBaseFee function check args scope", async () => {
         const { payment } = await loadFixture(deployFixture);
-        
+
         await expect(
             payment.setBaseFee(100001)
         )
@@ -197,7 +205,7 @@ describe("Security test", () => {
             );
     });
 
-    it ("non-owner cant interact setUserFeeDiscount function", async () => {
+    it("non-owner cant interact setUserFeeDiscount function", async () => {
         const { payment, user } = await loadFixture(deployFixture);
 
         await expect(
@@ -213,7 +221,7 @@ describe("Security test", () => {
             );
     });
 
-    it ("setUserFeeDiscount function check zero address", async () => {
+    it("setUserFeeDiscount function check zero address", async () => {
         const { payment } = await loadFixture(deployFixture);
 
         await expect(
@@ -225,9 +233,9 @@ describe("Security test", () => {
             );
     });
 
-    it ("setUserFeeDiscount function check args scope", async () => {
+    it("setUserFeeDiscount function check args scope", async () => {
         const { payment, user } = await loadFixture(deployFixture);
-        
+
         await expect(
             payment.setUserFeeDiscount(user.address, 101)
         )
@@ -237,7 +245,7 @@ describe("Security test", () => {
             );
     });
 
-    it ("non-owner cant interact withdrawServiceIncome", async () => {
+    it("non-owner cant interact withdrawServiceIncome", async () => {
         const { payment, user } = await loadFixture(deployFixture);
 
         await expect(
@@ -253,7 +261,7 @@ describe("Security test", () => {
             );
     });
 
-    it ("withdrawServiceIncome function amount cant be zero", async () => {
+    it("withdrawServiceIncome function amount cant be zero", async () => {
         const { payment, user } = await loadFixture(deployFixture);
 
         await expect(
@@ -265,7 +273,7 @@ describe("Security test", () => {
             );
     });
 
-    it ("withdrawServiceIncome function amount cant exceed", async () => {
+    it("withdrawServiceIncome function amount cant exceed", async () => {
         const { payment, user } = await loadFixture(deployFixture);
 
         await expect(
@@ -300,7 +308,7 @@ describe("Security test", () => {
             return { payment, usdt, owner, user, business, id, deposit }
         }
 
-        it ("non-owner cant interact subscribe function",async () => {
+        it("non-owner cant interact subscribe function", async () => {
             const { payment, id, user } = await loadFixture(subscribeFixture);
 
             await expect(
@@ -316,7 +324,7 @@ describe("Security test", () => {
                 );
         })
 
-        it ("cant subscribe to an existing id", async () => {
+        it("cant subscribe to an existing id", async () => {
             const { payment, usdt, id, user, business } = await loadFixture(subscribeFixture);
 
             await expect(
@@ -325,7 +333,7 @@ describe("Security test", () => {
                 .to.revertedWith("ERC1167: create2 failed");
         });
 
-        it ("cant subscribe to an non-busniess address", async () => {
+        it("cant subscribe to an non-busniess address", async () => {
             const { payment, usdt, owner, user } = await loadFixture(subscribeFixture);
 
             const id = ethers.utils.formatBytes32String("234");
@@ -338,7 +346,7 @@ describe("Security test", () => {
                 );
         });
 
-        it ("subscribe function check zero args", async () => {
+        it("subscribe function check zero args", async () => {
             const { payment, user, usdt } = await loadFixture(subscribeFixture);
 
             const id = ethers.utils.formatBytes32String("234");
@@ -377,9 +385,9 @@ describe("Security test", () => {
                 );
         });
 
-        it ("non-busniess cant interact terminateByBusiness function", async () => {
+        it("non-busniess cant interact terminateByBusiness function", async () => {
             const { payment, id, deposit } = await loadFixture(subscribeFixture);
-    
+
             await expect(
                 payment.terminateByBusiness(id, deposit)
             )
@@ -389,7 +397,7 @@ describe("Security test", () => {
                 );
         });
 
-        it ("non-owner cant interact terminateByOwner function", async () => {
+        it("non-owner cant interact terminateByOwner function", async () => {
             const { payment, user, id, deposit } = await loadFixture(subscribeFixture);
 
             await expect(
@@ -405,7 +413,7 @@ describe("Security test", () => {
                 );
         });
 
-        it ("terminateByOwner function amount cant exceed deposit", async () => {
+        it("terminateByOwner function amount cant exceed deposit", async () => {
             const { payment, id, deposit } = await loadFixture(subscribeFixture);
 
             await expect(
@@ -417,7 +425,7 @@ describe("Security test", () => {
                 );
         });
 
-        it ("cant interact terminate function when subscription ended", async () => {
+        it("cant interact terminate function when subscription ended", async () => {
             const { payment, id, deposit } = await loadFixture(subscribeFixture);
 
             const tx = await payment.terminateByOwner(id, deposit);
@@ -432,7 +440,7 @@ describe("Security test", () => {
                 );
         });
 
-        it ("non-owner cant interact billing function", async () => {
+        it("non-owner cant interact billing function", async () => {
             const { payment, user, id, deposit } = await loadFixture(subscribeFixture);
 
             await expect(
@@ -451,7 +459,7 @@ describe("Security test", () => {
                 );
         });
 
-        it ("billing function check array match", async () => {
+        it("billing function check array match", async () => {
             const { payment, id, deposit } = await loadFixture(subscribeFixture);
 
             await expect(
@@ -466,7 +474,7 @@ describe("Security test", () => {
                 );
         });
 
-        it ("depositSecurity function check zero value", async () => {
+        it("depositSecurity function check zero value", async () => {
             const { payment, id } = await loadFixture(subscribeFixture);
 
             await expect(
@@ -478,7 +486,7 @@ describe("Security test", () => {
                 );
         });
 
-        it ("cant interact depositSecurity function when subscription ended", async () => {
+        it("cant interact depositSecurity function when subscription ended", async () => {
             const { payment, id, deposit } = await loadFixture(subscribeFixture);
 
             const tx = await payment.terminateByOwner(id, deposit);
@@ -493,11 +501,39 @@ describe("Security test", () => {
                 );
         });
 
-        it ("non-buyer cant interact withdrawSecurity function", async () => {
-            const { payment, id } = await loadFixture(subscribeFixture);
+        it("withdrawSecurity function check zero args", async () => {
+            const { payment, id, user } = await loadFixture(subscribeFixture);
 
             await expect(
-                payment.withdrawSecurity(id, ethers.BigNumber.from(1))
+                payment.withdrawSecurity(ethers.constants.HashZero, user.address, ethers.BigNumber.from(1))
+            )
+                .to.revertedWithCustomError(
+                    payment,
+                    "InvalidServiceID"
+                );
+
+            await expect(
+                payment.withdrawSecurity(id, ethers.constants.AddressZero, ethers.BigNumber.from(1))
+            )
+                .to.revertedWithCustomError(
+                    payment,
+                    "AddressIsZero"
+                );
+
+            await expect(
+                payment.withdrawSecurity(id, user.address, ethers.constants.Zero)
+            )
+                .to.revertedWithCustomError(
+                    payment,
+                    "InvalidAmount"
+                );
+        });
+
+        it("non-buyer cant interact withdrawSecurity function", async () => {
+            const { payment, id, user } = await loadFixture(subscribeFixture);
+
+            await expect(
+                payment.withdrawSecurity(id, user.address, ethers.BigNumber.from(1))
             )
                 .to.revertedWithCustomError(
                     payment,
@@ -505,11 +541,11 @@ describe("Security test", () => {
                 );
         });
 
-        it ("withdrawSecurity function amount cant exceed balance", async () => {
+        it("withdrawSecurity function amount cant exceed balance", async () => {
             const { payment, user, id } = await loadFixture(subscribeFixture);
-    
+
             await expect(
-                payment.connect(user).withdrawSecurity(id, ethers.BigNumber.from(1))
+                payment.connect(user).withdrawSecurity(id, user.address, ethers.BigNumber.from(1))
             )
                 .to.revertedWithCustomError(
                     payment,
@@ -517,14 +553,14 @@ describe("Security test", () => {
                 );
         });
 
-        it ("cant interact withdrawSecurity function when subscription ended", async () => {
+        it("cant interact withdrawSecurity function when subscription ended", async () => {
             const { payment, user, id, deposit } = await loadFixture(subscribeFixture);
 
             const tx = await payment.terminateByOwner(id, deposit);
             await tx.wait();
 
             await expect(
-                payment.connect(user).withdrawSecurity(id, ethers.BigNumber.from(1))
+                payment.connect(user).withdrawSecurity(id, user.address, ethers.BigNumber.from(1))
             )
                 .to.revertedWithCustomError(
                     payment,

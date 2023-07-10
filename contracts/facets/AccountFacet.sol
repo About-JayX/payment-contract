@@ -8,6 +8,7 @@ import "../libraries/Structs.sol";
 
 contract AccountFacet {
 
+    error AddressIsZero();
     error InvalidAmount();
     error InvalidServiceID();
     error UnauthService();
@@ -16,8 +17,8 @@ contract AccountFacet {
 
     event DepositBalance(address indexed user, uint amount);
     event DepositSecurity(bytes32 indexed id, address indexed user, uint amount);
-    event WithdrawBalance(address indexed user, uint amount);
-    event WithdrawSecurity(bytes32 indexed id, address indexed user, uint amount);
+    event WithdrawBalance(address indexed user, address indexed to, uint amount);
+    event WithdrawSecurity(bytes32 indexed id, address indexed user, address indexed to, uint amount);
 
     function getAccountType(address _user) external view returns (AccountType) {
         return PaymentStorage.layout().userAccounts[_user].accountType;
@@ -65,21 +66,23 @@ contract AccountFacet {
         emit DepositSecurity(_id, msg.sender, _amount);
     }
 
-    function withdrawBalance(uint _amount) external {
+    function withdrawBalance(address _to, uint _amount) external {
+        if (_to == address(0)) revert AddressIsZero();
         if (_amount == 0) revert InvalidAmount();
         PaymentStorage.Layout storage layout = PaymentStorage.layout();
         if (layout.userAccounts[msg.sender].balance < _amount) revert InsufficientBalance();
 
+        IERC20(layout.usdt).transfer(_to, _amount);
         unchecked {
             layout.userAccounts[msg.sender].balance -= _amount;
         }
-        IERC20(layout.usdt).transfer(msg.sender, _amount);
 
-        emit WithdrawBalance(msg.sender, _amount);
+        emit WithdrawBalance(msg.sender, _to, _amount);
     }
 
-    function withdrawSecurity(bytes32 _id, uint _amount) external {
+    function withdrawSecurity(bytes32 _id, address _to, uint _amount) external {
         if (_id == bytes32(0)) revert InvalidServiceID();
+        if (_to == address(0)) revert AddressIsZero();
         if (_amount == 0) revert InvalidAmount();
         PaymentStorage.Layout storage layout = PaymentStorage.layout();
         if (layout.subscription[_id].buyer != msg.sender) revert UnauthService();
@@ -87,14 +90,14 @@ contract AccountFacet {
         
         uint quota = _withdrawSecurityQuota(_id);
         if (quota < _amount) revert InsufficientBalance();
-        IERC20(layout.usdt).transfer(msg.sender, _amount);
+        IERC20(layout.usdt).transfer(_to, _amount);
 
         Service storage service = layout.subscription[_id];
         unchecked {
             service.security -= _amount;
         }
 
-        emit WithdrawSecurity(_id, msg.sender, _amount);
+        emit WithdrawSecurity(_id, msg.sender, _to, _amount);
     }
 
     function _withdrawSecurityQuota(bytes32 _id) internal view returns (uint) {
