@@ -19,13 +19,13 @@ contract ManagerFacet is Calculator {
     error ServiceTerminated();
     error InsufficientBalance();
 
-    event BaseFeeChanged(uint fee);
-    event FeeDiscountChanged(address user, uint discount);
+    event BaseFeeChanged(uint feeRatio);
+    event FeeDiscountChanged(address user, uint discountRatio);
     event TokenRegisterChanged(address addr, bool enable);
     event TemplateAddressChanged(address addr);
     event WithdrawServiceIncome(address indexed caller, address token, address to, uint amount);
     event AccountTypeChanged(address indexed user, uint indexed accountType);
-    event TerminateService(bytes32 indexed id, address indexed operator, address buyer, address seller, uint amount, uint fee);
+    event TerminateService(bytes32 indexed id, address indexed caller, address buyer, address seller, uint amount, uint fee);
 
     function isRegisteredToken(address _token) external view returns (bool) {
         return PaymentStorage.layout().registeredToken[_token];

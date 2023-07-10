@@ -20,20 +20,20 @@ interface IPayment is IAccessControl {
     error InsufficientBalance();
     error NotRoleAuthorizedError(bytes32, address user);
 
-    event BaseFeeChanged(uint fee);
-    event FeeDiscountChanged(address user, uint discount);
+    event BaseFeeChanged(uint feeRatio);
+    event FeeDiscountChanged(address user, uint discountRatio);
     event TokenRegisterChanged(address addr, bool enable);
     event TemplateAddressChanged(address addr);
     event DepositBalance(address indexed caller, address indexed token, uint amount);
     event DepositSecurity(address indexed caller, address token, uint amount, bytes32 id);
     event WithdrawBalance(address indexed caller, address indexed token, address indexed to, uint amount);
-    event WithdrawSecurity(address indexed user, address token, address indexed to, uint amount, bytes32 id);
+    event WithdrawSecurity(address indexed caller, address token, address indexed to, uint amount, bytes32 id);
     event WithdrawServiceIncome(address indexed caller, address token, address to, uint amount);
     event AccountTypeChanged(address indexed user, uint indexed accountType);
     event SubscribeService(bytes32 indexed id, address buyer, address seller, uint security);
     event OneTimePayment(bytes32 indexed id, address receiver, address token, uint amount, uint fee);
     event SubscriptionBilling(bytes32[] ids, uint[] amounts, uint[] fees);
-    event TerminateService(bytes32 indexed id, address indexed operator, address buyer, address seller, uint amount, uint fee);
+    event TerminateService(bytes32 indexed id, address indexed caller, address buyer, address seller, uint amount, uint fee);
 
     // AccountFacet
     function getAccountType(address _user) external view returns (AccountType);
