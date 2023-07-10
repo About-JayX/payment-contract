@@ -40,6 +40,11 @@ export const paymentABI = [
         "type": "error"
     },
     {
+        "inputs": [],
+        "name": "InvalidToken",
+        "type": "error"
+    },
+    {
         "inputs": [
             {
                 "internalType": "bytes32",
@@ -90,7 +95,7 @@ export const paymentABI = [
             {
                 "indexed": false,
                 "internalType": "uint256",
-                "name": "fee",
+                "name": "feeRatio",
                 "type": "uint256"
             }
         ],
@@ -101,22 +106,15 @@ export const paymentABI = [
         "anonymous": false,
         "inputs": [
             {
-                "indexed": false,
+                "indexed": true,
                 "internalType": "address",
-                "name": "addr",
+                "name": "caller",
                 "type": "address"
-            }
-        ],
-        "name": "CurrencyAddressChanged",
-        "type": "event"
-    },
-    {
-        "anonymous": false,
-        "inputs": [
+            },
             {
                 "indexed": true,
                 "internalType": "address",
-                "name": "user",
+                "name": "token",
                 "type": "address"
             },
             {
@@ -134,14 +132,14 @@ export const paymentABI = [
         "inputs": [
             {
                 "indexed": true,
-                "internalType": "bytes32",
-                "name": "id",
-                "type": "bytes32"
+                "internalType": "address",
+                "name": "caller",
+                "type": "address"
             },
             {
-                "indexed": true,
+                "indexed": false,
                 "internalType": "address",
-                "name": "user",
+                "name": "token",
                 "type": "address"
             },
             {
@@ -149,6 +147,12 @@ export const paymentABI = [
                 "internalType": "uint256",
                 "name": "amount",
                 "type": "uint256"
+            },
+            {
+                "indexed": false,
+                "internalType": "bytes32",
+                "name": "id",
+                "type": "bytes32"
             }
         ],
         "name": "DepositSecurity",
@@ -166,7 +170,7 @@ export const paymentABI = [
             {
                 "indexed": false,
                 "internalType": "uint256",
-                "name": "discount",
+                "name": "discountRatio",
                 "type": "uint256"
             }
         ],
@@ -366,7 +370,7 @@ export const paymentABI = [
             {
                 "indexed": true,
                 "internalType": "address",
-                "name": "operator",
+                "name": "caller",
                 "type": "address"
             },
             {
@@ -401,9 +405,34 @@ export const paymentABI = [
         "anonymous": false,
         "inputs": [
             {
+                "indexed": false,
+                "internalType": "address",
+                "name": "addr",
+                "type": "address"
+            },
+            {
+                "indexed": false,
+                "internalType": "bool",
+                "name": "enable",
+                "type": "bool"
+            }
+        ],
+        "name": "TokenRegisterChanged",
+        "type": "event"
+    },
+    {
+        "anonymous": false,
+        "inputs": [
+            {
                 "indexed": true,
                 "internalType": "address",
-                "name": "user",
+                "name": "caller",
+                "type": "address"
+            },
+            {
+                "indexed": true,
+                "internalType": "address",
+                "name": "token",
                 "type": "address"
             },
             {
@@ -427,14 +456,14 @@ export const paymentABI = [
         "inputs": [
             {
                 "indexed": true,
-                "internalType": "bytes32",
-                "name": "id",
-                "type": "bytes32"
+                "internalType": "address",
+                "name": "caller",
+                "type": "address"
             },
             {
-                "indexed": true,
+                "indexed": false,
                 "internalType": "address",
-                "name": "user",
+                "name": "token",
                 "type": "address"
             },
             {
@@ -448,6 +477,12 @@ export const paymentABI = [
                 "internalType": "uint256",
                 "name": "amount",
                 "type": "uint256"
+            },
+            {
+                "indexed": false,
+                "internalType": "bytes32",
+                "name": "id",
+                "type": "bytes32"
             }
         ],
         "name": "WithdrawSecurity",
@@ -459,11 +494,17 @@ export const paymentABI = [
             {
                 "indexed": true,
                 "internalType": "address",
-                "name": "operator",
+                "name": "caller",
                 "type": "address"
             },
             {
-                "indexed": true,
+                "indexed": false,
+                "internalType": "address",
+                "name": "token",
+                "type": "address"
+            },
+            {
+                "indexed": false,
                 "internalType": "address",
                 "name": "to",
                 "type": "address"
@@ -499,6 +540,11 @@ export const paymentABI = [
     {
         "inputs": [
             {
+                "internalType": "address",
+                "name": "_token",
+                "type": "address"
+            },
+            {
                 "internalType": "uint256",
                 "name": "_amount",
                 "type": "uint256"
@@ -515,6 +561,11 @@ export const paymentABI = [
                 "internalType": "bytes32",
                 "name": "_id",
                 "type": "bytes32"
+            },
+            {
+                "internalType": "address",
+                "name": "_token",
+                "type": "address"
             },
             {
                 "internalType": "uint256",
@@ -600,6 +651,25 @@ export const paymentABI = [
     {
         "inputs": [
             {
+                "internalType": "address",
+                "name": "_token",
+                "type": "address"
+            }
+        ],
+        "name": "getProtocolIncome",
+        "outputs": [
+            {
+                "internalType": "uint256",
+                "name": "",
+                "type": "uint256"
+            }
+        ],
+        "stateMutability": "view",
+        "type": "function"
+    },
+    {
+        "inputs": [
+            {
                 "internalType": "bytes32",
                 "name": "role",
                 "type": "bytes32"
@@ -635,6 +705,11 @@ export const paymentABI = [
                     },
                     {
                         "internalType": "address",
+                        "name": "token",
+                        "type": "address"
+                    },
+                    {
+                        "internalType": "address",
                         "name": "buyer",
                         "type": "address"
                     },
@@ -664,33 +739,7 @@ export const paymentABI = [
     },
     {
         "inputs": [],
-        "name": "getServiceIncome",
-        "outputs": [
-            {
-                "internalType": "uint256",
-                "name": "",
-                "type": "uint256"
-            }
-        ],
-        "stateMutability": "view",
-        "type": "function"
-    },
-    {
-        "inputs": [],
         "name": "getTemplateAddress",
-        "outputs": [
-            {
-                "internalType": "address",
-                "name": "",
-                "type": "address"
-            }
-        ],
-        "stateMutability": "view",
-        "type": "function"
-    },
-    {
-        "inputs": [],
-        "name": "getUSDTAddress",
         "outputs": [
             {
                 "internalType": "address",
@@ -707,31 +756,29 @@ export const paymentABI = [
                 "internalType": "address",
                 "name": "_user",
                 "type": "address"
+            },
+            {
+                "internalType": "address[]",
+                "name": "_tokens",
+                "type": "address[]"
             }
         ],
         "name": "getUserAccount",
         "outputs": [
             {
-                "components": [
-                    {
-                        "internalType": "enum AccountType",
-                        "name": "accountType",
-                        "type": "uint8"
-                    },
-                    {
-                        "internalType": "uint256",
-                        "name": "balance",
-                        "type": "uint256"
-                    },
-                    {
-                        "internalType": "uint256",
-                        "name": "feeDiscount",
-                        "type": "uint256"
-                    }
-                ],
-                "internalType": "struct Account",
+                "internalType": "uint8",
                 "name": "",
-                "type": "tuple"
+                "type": "uint8"
+            },
+            {
+                "internalType": "uint256",
+                "name": "",
+                "type": "uint256"
+            },
+            {
+                "internalType": "uint256[]",
+                "name": "",
+                "type": "uint256[]"
             }
         ],
         "stateMutability": "view",
@@ -796,6 +843,51 @@ export const paymentABI = [
             }
         ],
         "stateMutability": "view",
+        "type": "function"
+    },
+    {
+        "inputs": [],
+        "name": "isRegisteredToken",
+        "outputs": [
+            {
+                "internalType": "bool",
+                "name": "",
+                "type": "bool"
+            }
+        ],
+        "stateMutability": "view",
+        "type": "function"
+    },
+    {
+        "inputs": [
+            {
+                "internalType": "bytes32",
+                "name": "_id",
+                "type": "bytes32"
+            }
+        ],
+        "name": "isTerminated",
+        "outputs": [
+            {
+                "internalType": "bool",
+                "name": "",
+                "type": "bool"
+            }
+        ],
+        "stateMutability": "view",
+        "type": "function"
+    },
+    {
+        "inputs": [
+            {
+                "internalType": "address",
+                "name": "_token",
+                "type": "address"
+            }
+        ],
+        "name": "registerToken",
+        "outputs": [],
+        "stateMutability": "nonpayable",
         "type": "function"
     },
     {
@@ -874,19 +966,6 @@ export const paymentABI = [
             }
         ],
         "name": "setTemplateAddress",
-        "outputs": [],
-        "stateMutability": "nonpayable",
-        "type": "function"
-    },
-    {
-        "inputs": [
-            {
-                "internalType": "address",
-                "name": "_addr",
-                "type": "address"
-            }
-        ],
-        "name": "setUSDTAddress",
         "outputs": [],
         "stateMutability": "nonpayable",
         "type": "function"
@@ -1000,6 +1079,24 @@ export const paymentABI = [
         "inputs": [
             {
                 "internalType": "address",
+                "name": "_token",
+                "type": "address"
+            }
+        ],
+        "name": "unregisterToken",
+        "outputs": [],
+        "stateMutability": "nonpayable",
+        "type": "function"
+    },
+    {
+        "inputs": [
+            {
+                "internalType": "address",
+                "name": "_token",
+                "type": "address"
+            },
+            {
+                "internalType": "address",
                 "name": "_to",
                 "type": "address"
             },
@@ -1023,6 +1120,11 @@ export const paymentABI = [
             },
             {
                 "internalType": "address",
+                "name": "_token",
+                "type": "address"
+            },
+            {
+                "internalType": "address",
                 "name": "_to",
                 "type": "address"
             },
@@ -1039,6 +1141,11 @@ export const paymentABI = [
     },
     {
         "inputs": [
+            {
+                "internalType": "address",
+                "name": "_token",
+                "type": "address"
+            },
             {
                 "internalType": "address",
                 "name": "_to",
