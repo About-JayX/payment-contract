@@ -3,16 +3,17 @@
 
 ## Solidity
 ```solidity
-function withdrawSecurity(bytes32 _id, uint _amount) external;
+function withdrawSecurity(bytes32 _id, address _to, uint _amount) external;
 ```
 #### Params
 - _id - `0x${string}` 订阅服务ID(Bytes32)
+- _to - `0x${string}` 提款地址
 - _amount - `bigint`  提取的押金数量
 #### Return
 - none
 
 ## Event
-- emit [WithdrawSecurity(id, user, amount)](/docs/events/WithdrawSecurity)
+- emit [WithdrawSecurity(id, user, to, amount)](/docs/events/WithdrawSecurity)
 
 ## Error
 - 如果 `_id == bytes32(0)` 将会抛出错误 `InvalidServiceID`
@@ -31,7 +32,7 @@ const publicClient = usePublicClient();
 const { data: walletClient } = useWalletClient();
 const { address } = useAccount();
 
-const withdraw = async (unique_id: string, amount: bigint) => {
+const withdraw = async (unique_id: string, to: `0x${string}` amount: bigint) => {
     const subscription_id = stringToHex(unique_id, { size: 32 });
 
     try {
@@ -42,6 +43,7 @@ const withdraw = async (unique_id: string, amount: bigint) => {
             functionName: "withdrawSecurity",
             args: [
                 subscription_id,
+                to,
                 amount
             ]
         });

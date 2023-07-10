@@ -3,16 +3,17 @@
 
 ## Solidity
 ```solidity
-function withdrawBalance(uint _amount) external;
+function withdrawBalance(address _to, uint _amount) external;
 ```
 #### Params
+- _to - `0x${string}` 提款地址
 - _amount - `bigint`
 #### Return
 - none
 
 
 ## Event
-- emit [WithdrawBalance(user, amount)](/docs/events/WithdrawBalance)
+- emit [WithdrawBalance(user, to, amount)](/docs/events/WithdrawBalance)
 
 ## Error
 - 如果 `_amount == 0` 将会抛出错误 `InvalidAmount`
@@ -29,7 +30,7 @@ const publicClient = usePublicClient();
 const { data: walletClient } = useWalletClient();
 const { address } = useAccount();
 
-const withdraw = async (amount: bigint) => {
+const withdraw = async (to: `0x${string}`, amount: bigint) => {
     try {
         const { request } = await publicClient.simulateContract({
             account: address!,
@@ -37,6 +38,7 @@ const withdraw = async (amount: bigint) => {
             abi: paymentABI,
             functionName: "withdrawBalance",
             args: [
+                to,
                 amount
             ]
         });
