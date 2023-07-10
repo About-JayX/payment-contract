@@ -10,22 +10,34 @@ contract AccountFacet {
 
     error AddressIsZero();
     error InvalidAmount();
+    error InvalidToken();
     error InvalidServiceID();
     error UnauthService();
     error ServiceTerminated();
     error InsufficientBalance();
 
-    event DepositBalance(address indexed user, uint amount);
-    event DepositSecurity(bytes32 indexed id, address indexed user, uint amount);
-    event WithdrawBalance(address indexed user, address indexed to, uint amount);
-    event WithdrawSecurity(bytes32 indexed id, address indexed user, address indexed to, uint amount);
+    event DepositBalance(address indexed caller, address indexed token, uint amount);
+    event DepositSecurity(address indexed caller, address token, uint amount, bytes32 id);
+    event WithdrawBalance(address indexed caller, address indexed token, address indexed to, uint amount);
+    event WithdrawSecurity(address indexed user, address token, address indexed to, uint amount, bytes32 id);
 
     function getAccountType(address _user) external view returns (AccountType) {
         return PaymentStorage.layout().userAccounts[_user].accountType;
     }
 
-    function getUserAccount(address _user) external view returns (Account memory) {
-        return PaymentStorage.layout().userAccounts[_user];
+    function getUserAccount(address _user, address[] calldata _tokens) external view returns (uint8, uint, uint[] memory) {
+        Account storage account = PaymentStorage.layout().userAccounts[_user];
+        uint len = _tokens.length;
+        uint[] memory tokenBalance = new uint[](len);
+        for (uint i; i < len; i++) {
+            tokenBalance[i] = account.balances[_tokens[i]];
+        }
+        
+        return (
+            uint8(account.accountType),
+            account.feeDiscount,
+            tokenBalance
+        );
     }
 
     function getService(bytes32 _id) external view returns (Service memory) {
@@ -40,64 +52,71 @@ contract AccountFacet {
         return PaymentStorage.layout().subscription[_id].terminated;
     }
 
-    function depositBalance(uint _amount) external {
+    function depositBalance(address _token, uint _amount) external {
+        if (_token == address(0)) revert AddressIsZero();
         if (_amount == 0) revert InvalidAmount();
 
         PaymentStorage.Layout storage layout = PaymentStorage.layout();
-        IERC20(layout.usdt).transferFrom(msg.sender, address(this), _amount);
+        if (!layout.registeredToken[_token]) revert InvalidToken();
+        IERC20(_token).transferFrom(msg.sender, address(this), _amount);
         // Overflow not possible: the sum of all balances is capped by usdt totalSupply, and the sum is preserved by
         unchecked {
-            layout.userAccounts[msg.sender].balance += _amount;
+            layout.userAccounts[msg.sender].balances[_token] += _amount;
         }
 
-        emit DepositBalance(msg.sender, _amount);
+        emit DepositBalance(msg.sender, _token, _amount);
     }
 
-    function depositSecurity(bytes32 _id, uint _amount) external {
+    function depositSecurity(bytes32 _id, address _token, uint _amount) external {
         if (_id == bytes32(0)) revert InvalidServiceID();
         if (_amount == 0) revert InvalidAmount();
 
         PaymentStorage.Layout storage layout = PaymentStorage.layout();
-        if (layout.subscription[_id].terminated) revert ServiceTerminated();
+        Service storage service = layout.subscription[_id];
+        if (service.terminated) revert ServiceTerminated();
+        if (service.token != _token) revert InvalidToken();
 
-        IERC20(layout.usdt).transferFrom(msg.sender, address(this), _amount);
-        layout.subscription[_id].security += _amount;
+        IERC20(_token).transferFrom(msg.sender, address(this), _amount);
+        service.security += _amount;
 
-        emit DepositSecurity(_id, msg.sender, _amount);
+        emit DepositSecurity(msg.sender, _token, _amount, _id);
     }
 
-    function withdrawBalance(address _to, uint _amount) external {
+    function withdrawBalance(address _token, address _to, uint _amount) external {
+        if (_token == address(0)) revert AddressIsZero();
         if (_to == address(0)) revert AddressIsZero();
         if (_amount == 0) revert InvalidAmount();
         PaymentStorage.Layout storage layout = PaymentStorage.layout();
-        if (layout.userAccounts[msg.sender].balance < _amount) revert InsufficientBalance();
+        Account storage account = layout.userAccounts[msg.sender];
+        if (account.balances[_token] < _amount) revert InsufficientBalance();
 
-        IERC20(layout.usdt).transfer(_to, _amount);
+        IERC20(_token).transfer(_to, _amount);
         unchecked {
-            layout.userAccounts[msg.sender].balance -= _amount;
+            account.balances[_token] -= _amount;
         }
 
-        emit WithdrawBalance(msg.sender, _to, _amount);
+        emit WithdrawBalance(msg.sender, _token, _to, _amount);
     }
 
-    function withdrawSecurity(bytes32 _id, address _to, uint _amount) external {
+    function withdrawSecurity(bytes32 _id, address _token, address _to, uint _amount) external {
         if (_id == bytes32(0)) revert InvalidServiceID();
         if (_to == address(0)) revert AddressIsZero();
         if (_amount == 0) revert InvalidAmount();
         PaymentStorage.Layout storage layout = PaymentStorage.layout();
-        if (layout.subscription[_id].buyer != msg.sender) revert UnauthService();
-        if (layout.subscription[_id].terminated) revert ServiceTerminated();
+        Service storage service = layout.subscription[_id];
+        if (service.buyer != msg.sender) revert UnauthService();
+        if (service.terminated) revert ServiceTerminated();
+        if (service.token != _token) revert InvalidToken();
         
         uint quota = _withdrawSecurityQuota(_id);
         if (quota < _amount) revert InsufficientBalance();
-        IERC20(layout.usdt).transfer(_to, _amount);
+        IERC20(_token).transfer(_to, _amount);
 
-        Service storage service = layout.subscription[_id];
         unchecked {
             service.security -= _amount;
         }
 
-        emit WithdrawSecurity(_id, msg.sender, _to, _amount);
+        emit WithdrawSecurity(msg.sender, _token, _to, _amount, _id);
     }
 
     function _withdrawSecurityQuota(bytes32 _id) internal view returns (uint) {

@@ -9,6 +9,7 @@ interface IPayment is IAccessControl {
 
     error AddressIsZero();
     error InvalidAmount();
+    error InvalidToken();
     error InvalidBaseFee();
     error InvalidFeeDiscount();
     error InvalidServiceID();
@@ -21,13 +22,13 @@ interface IPayment is IAccessControl {
 
     event BaseFeeChanged(uint fee);
     event FeeDiscountChanged(address user, uint discount);
-    event CurrencyAddressChanged(address addr);
+    event TokenRegisterChanged(address addr, bool enable);
     event TemplateAddressChanged(address addr);
-    event DepositBalance(address indexed user, uint amount);
-    event DepositSecurity(bytes32 indexed id, address indexed user, uint amount);
-    event WithdrawBalance(address indexed user, address indexed to, uint amount);
-    event WithdrawSecurity(bytes32 indexed id, address indexed user, address indexed to, uint amount);
-    event WithdrawServiceIncome(address indexed operator, address indexed to, uint amount);
+    event DepositBalance(address indexed caller, address indexed token, uint amount);
+    event DepositSecurity(address indexed caller, address token, uint amount, bytes32 id);
+    event WithdrawBalance(address indexed caller, address indexed token, address indexed to, uint amount);
+    event WithdrawSecurity(address indexed user, address token, address indexed to, uint amount, bytes32 id);
+    event WithdrawServiceIncome(address indexed caller, address token, address to, uint amount);
     event AccountTypeChanged(address indexed user, uint indexed accountType);
     event SubscribeService(bytes32 indexed id, address buyer, address seller, uint security);
     event OneTimePayment(bytes32 indexed id, address receiver, address token, uint amount, uint fee);
@@ -37,30 +38,34 @@ interface IPayment is IAccessControl {
     // AccountFacet
     function getAccountType(address _user) external view returns (AccountType);
 
-    function getUserAccount(address _user) external view returns (Account memory);
+    function getUserAccount(address _user, address[] calldata _tokens) external view returns (uint8, uint, uint[] memory);
 
     function getService(bytes32 _id) external view returns (Service memory);
 
     function getWithdrawSecurityQuota(bytes32 _id) external view returns (uint);
 
-    function depositBalance(uint _amount) external;
+    function isTerminated(bytes32 _id) external view returns (bool);
 
-    function depositSecurity(bytes32 _id, uint _amount) external;
+    function depositBalance(address _token, uint _amount) external;
 
-    function withdrawBalance(address _to, uint _amount) external;
+    function depositSecurity(bytes32 _id, address _token, uint _amount) external;
 
-    function withdrawSecurity(bytes32 _id, address _to, uint _amount) external;
+    function withdrawBalance(address _token, address _to, uint _amount) external;
+
+    function withdrawSecurity(bytes32 _id, address _token, address _to, uint _amount) external;
 
     // ManagerFacet
-    function getUSDTAddress() external view returns (address);
+    function isRegisteredToken() external view returns (bool);
 
     function getTemplateAddress() external view returns (address);
 
     function getBaseFee() external view returns (uint);
 
-    function getServiceIncome() external view returns (uint);
+    function getProtocolIncome(address _token) external view returns (uint);
 
-    function setUSDTAddress(address _addr) external;
+    function registerToken(address _token) external;
+
+    function unregisterToken(address _token) external;
 
     function setTemplateAddress(address _addr) external;
 
@@ -68,7 +73,7 @@ interface IPayment is IAccessControl {
 
     function setUserFeeDiscount(address _user, uint _discount) external;
 
-    function withdrawServiceIncome(address _to, uint _amount) external;
+    function withdrawServiceIncome(address _token, address _to, uint _amount) external;
 
     function setAccountType(address _user, AccountType _type) external;
 

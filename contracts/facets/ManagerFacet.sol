@@ -21,14 +21,14 @@ contract ManagerFacet is Calculator {
 
     event BaseFeeChanged(uint fee);
     event FeeDiscountChanged(address user, uint discount);
-    event CurrencyAddressChanged(address addr);
+    event TokenRegisterChanged(address addr, bool enable);
     event TemplateAddressChanged(address addr);
-    event WithdrawServiceIncome(address indexed operator, address indexed to, uint amount);
+    event WithdrawServiceIncome(address indexed caller, address token, address to, uint amount);
     event AccountTypeChanged(address indexed user, uint indexed accountType);
     event TerminateService(bytes32 indexed id, address indexed operator, address buyer, address seller, uint amount, uint fee);
 
-    function getUSDTAddress() external view returns (address) {
-        return PaymentStorage.layout().usdt;
+    function isRegisteredToken(address _token) external view returns (bool) {
+        return PaymentStorage.layout().registeredToken[_token];
     }
 
     function getTemplateAddress() external view returns (address) {
@@ -39,16 +39,24 @@ contract ManagerFacet is Calculator {
         return PaymentStorage.layout().baseFee;
     }
 
-    function getServiceIncome() external view returns (uint) {
-        return PaymentStorage.layout().serviceIncome;
+    function getProtocolIncome(address _token) external view returns (uint) {
+        return PaymentStorage.layout().protocolIncome[_token];
     }
 
-    function setUSDTAddress(address _addr) external {
-        if (_addr == address(0)) revert AddressIsZero();
+    function registerToken(address _token) external {
+        if (_token == address(0)) revert AddressIsZero();
         AccessControlStorage.enforceIsOwner();
         
-        PaymentStorage.layout().usdt = _addr;
-        emit CurrencyAddressChanged(_addr);
+        PaymentStorage.layout().registeredToken[_token] = true;
+        emit TokenRegisterChanged(_token, true);
+    }
+
+    function unregisterToken(address _token) external {
+        if (_token == address(0)) revert AddressIsZero();
+        AccessControlStorage.enforceIsOwner();
+        
+        PaymentStorage.layout().registeredToken[_token] = false;
+        emit TokenRegisterChanged(_token, false);
     }
 
     function setTemplateAddress(address _addr) external {
@@ -76,19 +84,20 @@ contract ManagerFacet is Calculator {
         emit FeeDiscountChanged(_user, _discount);
     }
 
-    function withdrawServiceIncome(address _to, uint _amount) external {
+    function withdrawServiceIncome(address _token, address _to, uint _amount) external {
+        if (_token == address(0)) revert AddressIsZero();
         if (_to == address(0)) revert AddressIsZero();
         if (_amount == 0) revert InvalidAmount();
         AccessControlStorage.enforceIsOwner();
         PaymentStorage.Layout storage layout = PaymentStorage.layout();
-        if (_amount > layout.serviceIncome) revert InsufficientBalance();
+        if (_amount > layout.protocolIncome[_token]) revert InsufficientBalance();
 
         unchecked {
-            layout.serviceIncome -= _amount;
+            layout.protocolIncome[_token] -= _amount;
         }
-        IERC20(layout.usdt).transfer(_to, _amount);
+        IERC20(_token).transfer(_to, _amount);
 
-        emit WithdrawServiceIncome(msg.sender, _to, _amount);
+        emit WithdrawServiceIncome(msg.sender, _token, _to, _amount);
     }
 
     function setAccountType(address _user, AccountType _type) external {
@@ -130,17 +139,18 @@ contract ManagerFacet is Calculator {
         if (deposit < _amount) revert InsufficientBalance();
 
         uint fee;
+        address token = service.token;
         // Overflow not possible: the sum of all balances is capped by usdt totalSupply, and the sum is preserved by
         unchecked {
             if (_amount == 0) {
-                layout.userAccounts[service.buyer].balance += deposit;
+                layout.userAccounts[service.buyer].balances[token] += deposit;
                 service.security = 0;
             } else {
                 uint remaining = deposit - _amount;
                 fee = _getServiceFee(service.seller, _amount);
-                layout.userAccounts[service.buyer].balance += remaining;
-                layout.userAccounts[service.seller].balance += (_amount - fee);
-                layout.serviceIncome += fee;
+                layout.userAccounts[service.buyer].balances[token] += remaining;
+                layout.userAccounts[service.seller].balances[token] += (_amount - fee);
+                layout.protocolIncome[token] += fee;
                 service.security = 0;
             }
         }

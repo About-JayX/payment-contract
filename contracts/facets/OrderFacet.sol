@@ -11,6 +11,7 @@ import "../libraries/Structs.sol";
 contract OrderFacet is Calculator {
 
     error InvalidAmount();
+    error InvalidToken();
     error InvalidServiceID();
     error AddressIsZero();
     error AccountTypeLimit();
@@ -39,7 +40,7 @@ contract OrderFacet is Calculator {
 
         ITemplate template = ITemplate(Clones.cloneDeterministic(PaymentStorage.layout().template, _id));
         uint amount = template.withdrawToken(_token, address(this));
-        _subscribe(_id, _buyer, _seller, amount);
+        _subscribe(_id, _token, _buyer, _seller, amount);
     }
 
     function settle(bytes32 _id, address _token, address _receiver) external {
@@ -54,8 +55,8 @@ contract OrderFacet is Calculator {
         uint fee = _getServiceFee(_receiver, amount);
 
         unchecked {
-            layout.userAccounts[_receiver].balance += (amount - fee);
-            layout.serviceIncome += fee;
+            layout.userAccounts[_receiver].balances[_token] += (amount - fee);
+            layout.protocolIncome[_token] += fee;
         }
 
         emit OneTimePayment(_id, _receiver, _token, amount, fee);
@@ -85,29 +86,29 @@ contract OrderFacet is Calculator {
                 if (id == bytes32(0)) revert InvalidServiceID();
 
                 Service storage service = layout.subscription[id];
-                address buyer = service.buyer;
+                address token = service.token;
                 address seller = service.seller;
                 uint amount = _amounts[i];
                 if (amount == 0) revert InvalidAmount();
                 uint fee = _getServiceFee(seller, amount);
 
-                Account storage buyerAccount = layout.userAccounts[buyer];
-                userBalance = buyerAccount.balance;
+                Account storage buyerAccount = layout.userAccounts[service.buyer];
+                userBalance = buyerAccount.balances[token];
                 userSecurity = service.security;
 
                 if (userBalance + userSecurity < amount) continue;
 
                 if (userBalance < amount) {
                     remainingAmount = amount - userBalance;
-                    buyerAccount.balance = 0;
+                    buyerAccount.balances[token] = 0;
                     service.security = userSecurity - remainingAmount;
                 } else {
-                    buyerAccount.balance -= amount;
+                    buyerAccount.balances[token] -= amount;
                 }
 
                 service.lastConsume = amount;
-                layout.userAccounts[seller].balance += (amount - fee);
-                layout.serviceIncome += fee;
+                layout.userAccounts[seller].balances[token] += (amount - fee);
+                layout.protocolIncome[token] += fee;
 
                 subIds[i] = id;
                 bills[i] = amount;
@@ -122,11 +123,13 @@ contract OrderFacet is Calculator {
 
     function _subscribe(
         bytes32 _id,
+        address _token,
         address _buyer,
         address _seller,
         uint _amount
     ) internal {
         PaymentStorage.Layout storage layout = PaymentStorage.layout();
+        if (!layout.registeredToken[_token]) revert InvalidToken();
         if (layout.subscription[_id].buyer != address(0)) revert InvalidServiceID();
         if (layout.userAccounts[_seller].accountType != AccountType.Business) revert AccountTypeLimit();
 

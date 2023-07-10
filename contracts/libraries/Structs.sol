@@ -9,12 +9,13 @@ enum AccountType {
 // user account
 struct Account {
     AccountType accountType;
-    uint balance;
     uint feeDiscount;
+    mapping(address => uint) balances;
 }
 
 struct Service {
     bool terminated;
+    address token;
     address buyer;
     address seller;
     uint security;
