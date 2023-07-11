@@ -50,8 +50,8 @@ export const deployFixture = async () => {
     await tx.wait();
 
     const payment = await ethers.getContractAt("IPayment", diamond.address);
-    const setUSDT = await payment.setUSDTAddress(usdt.address);
-    await setUSDT.wait();
+    const registerToken = await payment.registerToken(usdt.address);
+    await registerToken.wait();
     const setTemplate = await payment.setTemplateAddress(template.address);
     await setTemplate.wait();
 

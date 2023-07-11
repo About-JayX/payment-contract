@@ -5,569 +5,823 @@ import { deployFixture } from "./common";
 
 describe("Security test", () => {
 
-    it("non-owner cant interact setUSDTAddress function", async () => {
-        const { payment, user } = await loadFixture(deployFixture);
+    const subscribeFixture = async () => {
+        const { payment, usdt, owner, user, business } = await loadFixture(deployFixture);
 
-        await expect(
-            payment.connect(user).setUSDTAddress(user.address)
-        )
-            .to.revertedWithCustomError(
-                payment,
-                "NotRoleAuthorizedError"
-            )
-            .withArgs(
-                ethers.constants.HashZero,
-                user.address
-            );
-    });
+        const id = ethers.utils.formatBytes32String("123");
+        const deposit = ethers.utils.parseUnits('1', 6);
+        const predictAddress = await payment.getPredictAddress(id);
 
-    it("setUSDTAddress function check zero-address", async () => {
-        const { payment } = await loadFixture(deployFixture);
+        const setAccountType = await payment.setAccountType(business.address, 1);
+        await setAccountType.wait();
 
-        await expect(
-            payment.setUSDTAddress(ethers.constants.AddressZero)
-        )
-            .to.revertedWithCustomError(
-                payment,
-                "AddressIsZero"
-            );
-    });
+        const faucet = await usdt.connect(user).faucet(deposit);
+        await faucet.wait();
 
-    it("non-owner cant interact setTemplateAddress function", async () => {
-        const { payment, user } = await loadFixture(deployFixture);
+        const transfer = await usdt.connect(user).transfer(predictAddress, deposit);
+        await transfer.wait();
 
-        await expect(
-            payment.connect(user).setTemplateAddress(user.address)
-        )
-            .to.revertedWithCustomError(
-                payment,
-                "NotRoleAuthorizedError"
-            )
-            .withArgs(
-                ethers.constants.HashZero,
-                user.address
-            );
-    });
+        const subscribe = await payment.subscribe(id, usdt.address, user.address, business.address);
+        await subscribe.wait();
 
-    it("setTemplateAddress function check zero-address", async () => {
-        const { payment } = await loadFixture(deployFixture);
+        return { payment, usdt, owner, user, business, id, deposit }
+    }
 
-        await expect(
-            payment.setTemplateAddress(ethers.constants.AddressZero)
-        )
-            .to.revertedWithCustomError(
-                payment,
-                "AddressIsZero"
-            );
-    });
+    describe("ManagerFacet functions", () => {
 
-    it("non-owner cant interact setAccountType function", async () => {
-        const { payment, user } = await loadFixture(deployFixture);
+        describe("registerToken", () => {
 
-        await expect(
-            payment.connect(user).setAccountType(user.address, 1)
-        )
-            .to.revertedWithCustomError(
-                payment,
-                "NotRoleAuthorizedError"
-            )
-            .withArgs(
-                ethers.constants.HashZero,
-                user.address
-            );
-    });
+            it("Permission check", async () => {
+                const { payment, user } = await loadFixture(deployFixture);
 
-    it("setAccountType function check zero-address", async () => {
-        const { payment } = await loadFixture(deployFixture);
-
-        await expect(
-            payment.setAccountType(ethers.constants.AddressZero, 1)
-        )
-            .to.revertedWithCustomError(
-                payment,
-                "AddressIsZero"
-            );
-    });
-
-    it("depositBalance function check zero value", async () => {
-        const { payment } = await loadFixture(deployFixture);
-
-        await expect(
-            payment.depositBalance(ethers.constants.Zero)
-        )
-            .to.revertedWithCustomError(
-                payment,
-                "InvalidAmount"
-            );
-    });
-
-    it("withdrawBalance function check zero args", async () => {
-        const { payment, user } = await loadFixture(deployFixture);
-
-        await expect(
-            payment.withdrawBalance(ethers.constants.AddressZero, ethers.constants.Zero)
-        )
-            .to.revertedWithCustomError(
-                payment,
-                "AddressIsZero"
-            );
-
-        await expect(
-            payment.withdrawBalance(user.address, ethers.constants.Zero)
-        )
-            .to.revertedWithCustomError(
-                payment,
-                "InvalidAmount"
-            );
-    });
-
-    it("withdrawBalance function amount cant exceed balance", async () => {
-        const { payment, user, } = await loadFixture(deployFixture);
-
-        await expect(
-            payment.withdrawBalance(user.address, ethers.BigNumber.from(1))
-        )
-            .to.revertedWithCustomError(
-                payment,
-                "InsufficientBalance"
-            );
-    });
-
-    it("non-owner cant interact settle function", async () => {
-        const { payment, user } = await loadFixture(deployFixture);
-
-        await expect(
-            payment.connect(user).settle(ethers.utils.formatBytes32String("test"), user.address, user.address)
-        )
-            .to.revertedWithCustomError(
-                payment,
-                "NotRoleAuthorizedError"
-            )
-            .withArgs(
-                ethers.constants.HashZero,
-                user.address
-            );
-    });
-
-    it("settle function check zero args", async () => {
-        const { payment, user } = await loadFixture(deployFixture);
-
-        await expect(
-            payment.settle(ethers.constants.HashZero, user.address, user.address)
-        )
-            .to.revertedWithCustomError(
-                payment,
-                "InvalidServiceID"
-            );
-
-        await expect(
-            payment.settle(ethers.utils.formatBytes32String("test"), ethers.constants.AddressZero, user.address)
-        )
-            .to.revertedWithCustomError(
-                payment,
-                "AddressIsZero"
-            );
-
-        await expect(
-            payment.settle(ethers.utils.formatBytes32String("test"), user.address, ethers.constants.AddressZero)
-        )
-            .to.revertedWithCustomError(
-                payment,
-                "AddressIsZero"
-            );
-    });
-
-    it("non-owner cant interact setBaseFee function", async () => {
-        const { payment, user } = await loadFixture(deployFixture);
-
-        await expect(
-            payment.connect(user).setBaseFee(1000)
-        )
-            .to.revertedWithCustomError(
-                payment,
-                "NotRoleAuthorizedError"
-            )
-            .withArgs(
-                ethers.constants.HashZero,
-                user.address
-            );
-    });
-
-    it("setBaseFee function check args scope", async () => {
-        const { payment } = await loadFixture(deployFixture);
-
-        await expect(
-            payment.setBaseFee(100001)
-        )
-            .to.revertedWithCustomError(
-                payment,
-                "InvalidBaseFee"
-            );
-    });
-
-    it("non-owner cant interact setUserFeeDiscount function", async () => {
-        const { payment, user } = await loadFixture(deployFixture);
-
-        await expect(
-            payment.connect(user).setUserFeeDiscount(user.address, 75)
-        )
-            .to.revertedWithCustomError(
-                payment,
-                "NotRoleAuthorizedError"
-            )
-            .withArgs(
-                ethers.constants.HashZero,
-                user.address
-            );
-    });
-
-    it("setUserFeeDiscount function check zero address", async () => {
-        const { payment } = await loadFixture(deployFixture);
-
-        await expect(
-            payment.setUserFeeDiscount(ethers.constants.AddressZero, 75)
-        )
-            .to.revertedWithCustomError(
-                payment,
-                "AddressIsZero"
-            );
-    });
-
-    it("setUserFeeDiscount function check args scope", async () => {
-        const { payment, user } = await loadFixture(deployFixture);
-
-        await expect(
-            payment.setUserFeeDiscount(user.address, 101)
-        )
-            .to.revertedWithCustomError(
-                payment,
-                "InvalidFeeDiscount"
-            );
-    });
-
-    it("non-owner cant interact withdrawServiceIncome", async () => {
-        const { payment, user } = await loadFixture(deployFixture);
-
-        await expect(
-            payment.connect(user).withdrawServiceIncome(user.address, 100)
-        )
-            .to.revertedWithCustomError(
-                payment,
-                "NotRoleAuthorizedError"
-            )
-            .withArgs(
-                ethers.constants.HashZero,
-                user.address
-            );
-    });
-
-    it("withdrawServiceIncome function amount cant be zero", async () => {
-        const { payment, user } = await loadFixture(deployFixture);
-
-        await expect(
-            payment.withdrawServiceIncome(user.address, 0)
-        )
-            .to.revertedWithCustomError(
-                payment,
-                "InvalidAmount"
-            );
-    });
-
-    it("withdrawServiceIncome function amount cant exceed", async () => {
-        const { payment, user } = await loadFixture(deployFixture);
-
-        await expect(
-            payment.withdrawServiceIncome(user.address, 100)
-        )
-            .to.revertedWithCustomError(
-                payment,
-                "InsufficientBalance"
-            );
-    })
-
-    describe("subscribe test", () => {
-        const subscribeFixture = async () => {
-            const { payment, usdt, owner, user, business } = await loadFixture(deployFixture);
-
-            const id = ethers.utils.formatBytes32String("123");
-            const deposit = ethers.utils.parseUnits('1', 6);
-            const predictAddress = await payment.getPredictAddress(id);
-
-            const setAccountType = await payment.setAccountType(business.address, 1);
-            await setAccountType.wait();
-
-            const faucet = await usdt.connect(user).faucet(deposit);
-            await faucet.wait();
-
-            const transfer = await usdt.connect(user).transfer(predictAddress, deposit);
-            await transfer.wait();
-
-            const subscribe = await payment.subscribe(id, usdt.address, user.address, business.address);
-            await subscribe.wait();
-
-            return { payment, usdt, owner, user, business, id, deposit }
-        }
-
-        it("non-owner cant interact subscribe function", async () => {
-            const { payment, id, user } = await loadFixture(subscribeFixture);
-
-            await expect(
-                payment.connect(user).subscribe(id, user.address, user.address, user.address)
-            )
-                .to.revertedWithCustomError(
-                    payment,
-                    "NotRoleAuthorizedError"
+                await expect(
+                    payment.connect(user).registerToken(user.address)
                 )
-                .withArgs(
-                    ethers.constants.HashZero,
-                    user.address
-                );
-        })
+                    .to.revertedWithCustomError(
+                        payment,
+                        "NotRoleAuthorizedError"
+                    )
+                    .withArgs(
+                        ethers.constants.HashZero,
+                        user.address
+                    );
+            });
 
-        it("cant subscribe to an existing id", async () => {
-            const { payment, usdt, id, user, business } = await loadFixture(subscribeFixture);
+            it("Args check", async () => {
+                const { payment } = await loadFixture(deployFixture);
 
-            await expect(
-                payment.subscribe(id, usdt.address, user.address, business.address)
-            )
-                .to.revertedWith("ERC1167: create2 failed");
-        });
-
-        it("cant subscribe to an non-busniess address", async () => {
-            const { payment, usdt, owner, user } = await loadFixture(subscribeFixture);
-
-            const id = ethers.utils.formatBytes32String("234");
-            await expect(
-                payment.subscribe(id, usdt.address, owner.address, user.address)
-            )
-                .to.revertedWithCustomError(
-                    payment,
-                    "AccountTypeLimit"
-                );
-        });
-
-        it("subscribe function check zero args", async () => {
-            const { payment, user, usdt } = await loadFixture(subscribeFixture);
-
-            const id = ethers.utils.formatBytes32String("234");
-            const zero = ethers.constants.AddressZero;
-
-            await expect(
-                payment.subscribe(ethers.constants.HashZero, user.address, user.address, user.address)
-            )
-                .to.revertedWithCustomError(
-                    payment,
-                    "InvalidServiceID"
-                );
-
-            await expect(
-                payment.subscribe(id, zero, user.address, user.address)
-            )
-                .to.revertedWithCustomError(
-                    payment,
-                    "AddressIsZero"
-                );
-
-            await expect(
-                payment.subscribe(id, user.address, zero, user.address)
-            )
-                .to.revertedWithCustomError(
-                    payment,
-                    "AddressIsZero"
-                );
-
-            await expect(
-                payment.subscribe(id, usdt.address, user.address, user.address)
-            )
-                .to.revertedWithCustomError(
-                    payment,
-                    "AccountTypeLimit"
-                );
-        });
-
-        it("non-busniess cant interact terminateByBusiness function", async () => {
-            const { payment, id, deposit } = await loadFixture(subscribeFixture);
-
-            await expect(
-                payment.terminateByBusiness(id, deposit)
-            )
-                .to.revertedWithCustomError(
-                    payment,
-                    "UnauthService"
-                );
-        });
-
-        it("non-owner cant interact terminateByOwner function", async () => {
-            const { payment, user, id, deposit } = await loadFixture(subscribeFixture);
-
-            await expect(
-                payment.connect(user).terminateByOwner(id, deposit)
-            )
-                .to.revertedWithCustomError(
-                    payment,
-                    "NotRoleAuthorizedError"
+                await expect(
+                    payment.registerToken(ethers.constants.AddressZero)
                 )
-                .withArgs(
-                    ethers.constants.HashZero,
-                    user.address
-                );
+                    .to.revertedWithCustomError(
+                        payment,
+                        "AddressIsZero"
+                    );
+            });
+
         });
 
-        it("terminateByOwner function amount cant exceed deposit", async () => {
-            const { payment, id, deposit } = await loadFixture(subscribeFixture);
+        describe("unregisterToken", () => {
 
-            await expect(
-                payment.terminateByOwner(id, deposit.add(ethers.BigNumber.from(1)))
-            )
-                .to.revertedWithCustomError(
-                    payment,
-                    "InsufficientBalance"
-                );
-        });
+            it("Permission check", async () => {
+                const { payment, user } = await loadFixture(deployFixture);
 
-        it("cant interact terminate function when subscription ended", async () => {
-            const { payment, id, deposit } = await loadFixture(subscribeFixture);
-
-            const tx = await payment.terminateByOwner(id, deposit);
-            await tx.wait();
-
-            await expect(
-                payment.terminateByOwner(id, deposit)
-            )
-                .to.revertedWithCustomError(
-                    payment,
-                    "ServiceTerminated"
-                );
-        });
-
-        it("non-owner cant interact billing function", async () => {
-            const { payment, user, id, deposit } = await loadFixture(subscribeFixture);
-
-            await expect(
-                payment.connect(user).billing(
-                    [id],
-                    [deposit]
+                await expect(
+                    payment.connect(user).unregisterToken(user.address)
                 )
-            )
-                .to.revertedWithCustomError(
-                    payment,
-                    "NotRoleAuthorizedError"
+                    .to.revertedWithCustomError(
+                        payment,
+                        "NotRoleAuthorizedError"
+                    )
+                    .withArgs(
+                        ethers.constants.HashZero,
+                        user.address
+                    );
+            });
+
+            it("Args check", async () => {
+                const { payment } = await loadFixture(deployFixture);
+
+                await expect(
+                    payment.unregisterToken(ethers.constants.AddressZero)
                 )
-                .withArgs(
-                    ethers.constants.HashZero,
-                    user.address
-                );
+                    .to.revertedWithCustomError(
+                        payment,
+                        "AddressIsZero"
+                    );
+            });
+
         });
 
-        it("billing function check array match", async () => {
-            const { payment, id, deposit } = await loadFixture(subscribeFixture);
+        describe("setTemplateAddress", () => {
 
-            await expect(
-                payment.billing(
-                    [id, id],
-                    [deposit]
+            it("Permission check", async () => {
+                const { payment, user } = await loadFixture(deployFixture);
+
+                await expect(
+                    payment.connect(user).setTemplateAddress(user.address)
                 )
-            )
-                .to.revertedWithCustomError(
-                    payment,
-                    "ArrayMismatch"
-                );
+                    .to.revertedWithCustomError(
+                        payment,
+                        "NotRoleAuthorizedError"
+                    )
+                    .withArgs(
+                        ethers.constants.HashZero,
+                        user.address
+                    );
+            });
+
+            it("Args check", async () => {
+                const { payment } = await loadFixture(deployFixture);
+
+                await expect(
+                    payment.setTemplateAddress(ethers.constants.AddressZero)
+                )
+                    .to.revertedWithCustomError(
+                        payment,
+                        "AddressIsZero"
+                    );
+            });
+
         });
 
-        it("depositSecurity function check zero value", async () => {
-            const { payment, id } = await loadFixture(subscribeFixture);
+        describe("setBaseFee", () => {
 
-            await expect(
-                payment.depositSecurity(id, ethers.constants.Zero)
-            )
-                .to.revertedWithCustomError(
-                    payment,
-                    "InvalidAmount"
-                );
+            it("Permission check", async () => {
+                const { payment, user } = await loadFixture(deployFixture);
+
+                await expect(
+                    payment.connect(user).setBaseFee(1000)
+                )
+                    .to.revertedWithCustomError(
+                        payment,
+                        "NotRoleAuthorizedError"
+                    )
+                    .withArgs(
+                        ethers.constants.HashZero,
+                        user.address
+                    );
+            });
+
+            it("Args check", async () => {
+                const { payment } = await loadFixture(deployFixture);
+
+                await expect(
+                    payment.setBaseFee(100001)
+                )
+                    .to.revertedWithCustomError(
+                        payment,
+                        "InvalidBaseFee"
+                    );
+            });
+
         });
 
-        it("cant interact depositSecurity function when subscription ended", async () => {
-            const { payment, id, deposit } = await loadFixture(subscribeFixture);
+        describe("setUserFeeDiscount", () => {
 
-            const tx = await payment.terminateByOwner(id, deposit);
-            await tx.wait();
+            it("Permission check", async () => {
+                const { payment, user } = await loadFixture(deployFixture);
 
-            await expect(
-                payment.depositSecurity(id, ethers.BigNumber.from(1))
-            )
-                .to.revertedWithCustomError(
-                    payment,
-                    "ServiceTerminated"
-                );
+                await expect(
+                    payment.connect(user).setUserFeeDiscount(user.address, 75)
+                )
+                    .to.revertedWithCustomError(
+                        payment,
+                        "NotRoleAuthorizedError"
+                    )
+                    .withArgs(
+                        ethers.constants.HashZero,
+                        user.address
+                    );
+            });
+
+            it("Args check", async () => {
+                const { payment, user } = await loadFixture(deployFixture);
+
+                await expect(
+                    payment.setUserFeeDiscount(ethers.constants.AddressZero, 75)
+                )
+                    .to.revertedWithCustomError(
+                        payment,
+                        "AddressIsZero"
+                    );
+
+                await expect(
+                    payment.setUserFeeDiscount(user.address, 101)
+                )
+                    .to.revertedWithCustomError(
+                        payment,
+                        "InvalidFeeDiscount"
+                    );
+            });
+
         });
 
-        it("withdrawSecurity function check zero args", async () => {
-            const { payment, id, user } = await loadFixture(subscribeFixture);
+        describe("withdrawProtocolIncome", () => {
 
-            await expect(
-                payment.withdrawSecurity(ethers.constants.HashZero, user.address, ethers.BigNumber.from(1))
-            )
-                .to.revertedWithCustomError(
-                    payment,
-                    "InvalidServiceID"
-                );
+            it("Permission check", async () => {
+                const { payment, usdt, user } = await loadFixture(deployFixture);
 
-            await expect(
-                payment.withdrawSecurity(id, ethers.constants.AddressZero, ethers.BigNumber.from(1))
-            )
-                .to.revertedWithCustomError(
-                    payment,
-                    "AddressIsZero"
-                );
+                await expect(
+                    payment.connect(user).withdrawProtocolIncome(usdt.address, user.address, 100)
+                )
+                    .to.revertedWithCustomError(
+                        payment,
+                        "NotRoleAuthorizedError"
+                    )
+                    .withArgs(
+                        ethers.constants.HashZero,
+                        user.address
+                    );
+            });
 
-            await expect(
-                payment.withdrawSecurity(id, user.address, ethers.constants.Zero)
-            )
-                .to.revertedWithCustomError(
-                    payment,
-                    "InvalidAmount"
-                );
+            it("Args check", async () => {
+                const { payment, usdt, user } = await loadFixture(deployFixture);
+
+                await expect(
+                    payment.withdrawProtocolIncome(ethers.constants.AddressZero, user.address, 0)
+                )
+                    .to.revertedWithCustomError(
+                        payment,
+                        "AddressIsZero"
+                    );
+
+                await expect(
+                    payment.withdrawProtocolIncome(usdt.address, ethers.constants.AddressZero, 0)
+                )
+                    .to.revertedWithCustomError(
+                        payment,
+                        "AddressIsZero"
+                    );
+
+                await expect(
+                    payment.withdrawProtocolIncome(usdt.address, user.address, 0)
+                )
+                    .to.revertedWithCustomError(
+                        payment,
+                        "InvalidAmount"
+                    );
+
+                await expect(
+                    payment.withdrawProtocolIncome(usdt.address, user.address, 100)
+                )
+                    .to.revertedWithCustomError(
+                        payment,
+                        "InsufficientBalance"
+                    );
+            });
+
         });
 
-        it("non-buyer cant interact withdrawSecurity function", async () => {
-            const { payment, id, user } = await loadFixture(subscribeFixture);
+        describe("setAccountType", () => {
 
-            await expect(
-                payment.withdrawSecurity(id, user.address, ethers.BigNumber.from(1))
-            )
-                .to.revertedWithCustomError(
-                    payment,
-                    "UnauthService"
-                );
+            it("Permission check", async () => {
+                const { payment, user } = await loadFixture(deployFixture);
+
+                await expect(
+                    payment.connect(user).setAccountType(user.address, 1)
+                )
+                    .to.revertedWithCustomError(
+                        payment,
+                        "NotRoleAuthorizedError"
+                    )
+                    .withArgs(
+                        ethers.constants.HashZero,
+                        user.address
+                    );
+            });
+
+            it("Args check", async () => {
+                const { payment } = await loadFixture(deployFixture);
+
+                await expect(
+                    payment.setAccountType(ethers.constants.AddressZero, 1)
+                )
+                    .to.revertedWithCustomError(
+                        payment,
+                        "AddressIsZero"
+                    );
+            });
+
         });
 
-        it("withdrawSecurity function amount cant exceed balance", async () => {
-            const { payment, user, id } = await loadFixture(subscribeFixture);
+        describe("terminateByBusiness", () => {
 
-            await expect(
-                payment.connect(user).withdrawSecurity(id, user.address, ethers.BigNumber.from(1))
-            )
-                .to.revertedWithCustomError(
-                    payment,
-                    "InsufficientBalance"
-                );
+            it("Permission check", async () => {
+                const { payment, user, id, deposit } = await loadFixture(subscribeFixture);
+
+                await expect(
+                    payment.connect(user).terminateByBusiness(
+                        id, deposit
+                    )
+                )
+                    .to.revertedWithCustomError(
+                        payment,
+                        "UnauthService"
+                    )
+            });
+
+            it("Args check", async () => {
+                const { payment, deposit } = await loadFixture(subscribeFixture);
+
+                await expect(
+                    payment.terminateByBusiness(ethers.constants.HashZero, deposit)
+                )
+                    .to.revertedWithCustomError(
+                        payment,
+                        "InvalidServiceID"
+                    );
+            });
+
+            it("Terminated check", async () => {
+                const { payment, id, deposit } = await loadFixture(subscribeFixture);
+
+                const tx = await payment.terminateByOwner(id, deposit);
+                await tx.wait();
+
+                await expect(
+                    payment.terminateByBusiness(id, deposit)
+                )
+                    .to.revertedWithCustomError(
+                        payment,
+                        "ServiceTerminated"
+                    );
+            });
+
+            it("Overflow check", async () => {
+                const { payment, business, id, deposit } = await loadFixture(subscribeFixture);
+
+                await expect(
+                    payment.connect(business).terminateByBusiness(id, deposit.mul(2))
+                )
+                    .to.revertedWithCustomError(
+                        payment,
+                        "InsufficientBalance"
+                    );
+            });
+
         });
 
-        it("cant interact withdrawSecurity function when subscription ended", async () => {
-            const { payment, user, id, deposit } = await loadFixture(subscribeFixture);
+        describe("terminateByOwner", () => {
 
-            const tx = await payment.terminateByOwner(id, deposit);
-            await tx.wait();
+            it("Permission check", async () => {
+                const { payment, user, id, deposit } = await loadFixture(subscribeFixture);
 
-            await expect(
-                payment.connect(user).withdrawSecurity(id, user.address, ethers.BigNumber.from(1))
-            )
-                .to.revertedWithCustomError(
-                    payment,
-                    "ServiceTerminated"
-                );
+                await expect(
+                    payment.connect(user).terminateByOwner(
+                        id, deposit
+                    )
+                )
+                    .to.revertedWithCustomError(
+                        payment,
+                        "NotRoleAuthorizedError"
+                    )
+                    .withArgs(
+                        ethers.constants.HashZero,
+                        user.address
+                    );
+            });
+
+            it("Args check", async () => {
+                const { payment, deposit } = await loadFixture(subscribeFixture);
+
+                await expect(
+                    payment.terminateByOwner(ethers.constants.HashZero, deposit)
+                )
+                    .to.revertedWithCustomError(
+                        payment,
+                        "InvalidServiceID"
+                    );
+            });
+
+            it("Terminated check", async () => {
+                const { payment, id, deposit } = await loadFixture(subscribeFixture);
+
+                const tx = await payment.terminateByOwner(id, deposit);
+                await tx.wait();
+
+                await expect(
+                    payment.terminateByBusiness(id, deposit)
+                )
+                    .to.revertedWithCustomError(
+                        payment,
+                        "ServiceTerminated"
+                    );
+            });
+
+            it("Overflow check", async () => {
+                const { payment, id, deposit } = await loadFixture(subscribeFixture);
+
+                await expect(
+                    payment.terminateByOwner(id, deposit.mul(2))
+                )
+                    .to.revertedWithCustomError(
+                        payment,
+                        "InsufficientBalance"
+                    );
+            });
+
         });
 
+    });
+
+    describe("AccountFacet functions", () => {
+
+        describe("depositBalance", () => {
+
+            it("Args check", async () => {
+                const { payment, usdt } = await loadFixture(deployFixture);
+
+                await expect(
+                    payment.depositBalance(ethers.constants.AddressZero, 0)
+                )
+                    .to.revertedWithCustomError(
+                        payment,
+                        "AddressIsZero"
+                    );
+
+                await expect(
+                    payment.depositBalance(usdt.address, ethers.constants.Zero)
+                )
+                    .to.revertedWithCustomError(
+                        payment,
+                        "InvalidAmount"
+                    );
+            });
+
+        });
+
+        describe("depositSecurity", () => {
+
+            it("Args check", async () => {
+                const { payment, usdt, id } = await loadFixture(subscribeFixture);
+
+                await expect(
+                    payment.depositSecurity(ethers.constants.HashZero, usdt.address, 0)
+                )
+                    .to.revertedWithCustomError(
+                        payment,
+                        "InvalidServiceID"
+                    );
+
+                await expect(
+                    payment.depositSecurity(id, usdt.address, 0)
+                )
+                    .to.revertedWithCustomError(
+                        payment,
+                        "InvalidAmount"
+                    );
+
+                await expect(
+                    payment.depositSecurity(id, payment.address, ethers.BigNumber.from(100))
+                )
+                    .to.revertedWithCustomError(
+                        payment,
+                        "InvalidToken"
+                    );
+
+            });
+
+            it("Terminated check", async () => {
+                const { payment, usdt, id, deposit } = await loadFixture(subscribeFixture);
+
+                const tx = await payment.terminateByOwner(id, deposit);
+                await tx.wait();
+
+                await expect(
+                    payment.depositSecurity(id, usdt.address, ethers.BigNumber.from(100))
+                )
+                    .to.revertedWithCustomError(
+                        payment,
+                        "ServiceTerminated"
+                    );
+            })
+
+        });
+
+        describe("withdrawBalance", () => {
+
+            it("Args check", async () => {
+                const { payment, usdt, user } = await loadFixture(deployFixture);
+
+                await expect(
+                    payment.withdrawBalance(usdt.address, ethers.constants.AddressZero, ethers.constants.Zero)
+                )
+                    .to.revertedWithCustomError(
+                        payment,
+                        "AddressIsZero"
+                    );
+
+                await expect(
+                    payment.withdrawBalance(ethers.constants.AddressZero, user.address, ethers.constants.Zero)
+                )
+                    .to.revertedWithCustomError(
+                        payment,
+                        "AddressIsZero"
+                    );
+
+                await expect(
+                    payment.withdrawBalance(usdt.address, user.address, ethers.constants.Zero)
+                )
+                    .to.revertedWithCustomError(
+                        payment,
+                        "InvalidAmount"
+                    );
+            });
+
+            it("overflow check", async () => {
+                const { payment, usdt, user, } = await loadFixture(deployFixture);
+
+                await expect(
+                    payment.withdrawBalance(usdt.address, user.address, ethers.BigNumber.from(1))
+                )
+                    .to.revertedWithCustomError(
+                        payment,
+                        "InsufficientBalance"
+                    );
+            });
+
+        });
+
+        describe("withdrawSecurity", () => {
+
+            it("Permission check", async () => {
+                const { payment, user, id } = await loadFixture(subscribeFixture);
+
+                await expect(
+                    payment.withdrawSecurity(id, user.address, 1)
+                )
+                    .to.revertedWithCustomError(
+                        payment,
+                        "UnauthService"
+                    );
+            });
+
+            it("Args check", async () => {
+                const { payment, user, id } = await loadFixture(subscribeFixture);
+
+                await expect(
+                    payment.withdrawSecurity(ethers.constants.HashZero, user.address, 0)
+                )
+                    .to.revertedWithCustomError(
+                        payment,
+                        "InvalidServiceID"
+                    );
+
+                await expect(
+                    payment.withdrawSecurity(id, ethers.constants.AddressZero, 0)
+                )
+                    .to.revertedWithCustomError(
+                        payment,
+                        "AddressIsZero"
+                    );
+
+                await expect(
+                    payment.withdrawSecurity(id, user.address, 0)
+                )
+                    .to.revertedWithCustomError(
+                        payment,
+                        "InvalidAmount"
+                    )
+            });
+
+            it("Terminated check", async () => {
+                const { payment, user, id, deposit } = await loadFixture(subscribeFixture);
+
+                const tx = await payment.terminateByOwner(id, deposit);
+                await tx.wait();
+
+                await expect(
+                    payment.connect(user).withdrawSecurity(id, user.address, 1)
+                )
+                    .to.revertedWithCustomError(
+                        payment,
+                        "ServiceTerminated"
+                    );
+            });
+
+            it("Overflow check", async () => {
+                const { payment, user, id } = await loadFixture(subscribeFixture);
+
+                await expect(
+                    payment.connect(user).withdrawSecurity(id, user.address, 1)
+                )
+                    .to.revertedWithCustomError(
+                        payment,
+                        "InsufficientBalance"
+                    )
+            });
+
+        });
+
+    });
+
+    describe("OrderFacet functions", () => {
+
+        describe("subscribe", () => {
+
+            it("Permission check", async () => {
+                const { payment, usdt, user, business } = await loadFixture(deployFixture);
+
+                const id = ethers.utils.formatBytes32String("test");
+                const deposit = ethers.utils.parseUnits('1', 6);
+                const predictAddress = await payment.getPredictAddress(id);
+
+                const setAccountType = await payment.setAccountType(business.address, 1);
+                await setAccountType.wait();
+
+                const faucet = await usdt.connect(user).faucet(deposit);
+                await faucet.wait();
+
+                const transfer = await usdt.connect(user).transfer(predictAddress, deposit);
+                await transfer.wait();
+
+                await expect(
+                    payment.connect(user).subscribe(id, usdt.address, user.address, business.address)
+                )
+                    .to.revertedWithCustomError(
+                        payment,
+                        "NotRoleAuthorizedError"
+                    )
+                    .withArgs(
+                        ethers.constants.HashZero,
+                        user.address
+                    );
+            });
+
+            it("Args check", async () => {
+                const { payment, usdt, user, business } = await loadFixture(deployFixture);
+
+                const id = ethers.utils.formatBytes32String("test");
+                const deposit = ethers.utils.parseUnits('1', 6);
+                const predictAddress = await payment.getPredictAddress(id);
+
+                await expect(
+                    payment.subscribe(ethers.constants.HashZero, usdt.address, user.address, business.address)
+                )
+                    .to.revertedWithCustomError(
+                        payment,
+                        "InvalidServiceID"
+                    );
+
+                await expect(
+                    payment.subscribe(id, ethers.constants.AddressZero, user.address, business.address)
+                )
+                    .to.revertedWithCustomError(
+                        payment,
+                        "AddressIsZero"
+                    );
+
+                await expect(
+                    payment.subscribe(id, usdt.address, ethers.constants.AddressZero, business.address)
+                )
+                    .to.revertedWithCustomError(
+                        payment,
+                        "AddressIsZero"
+                    );
+
+                await expect(
+                    payment.subscribe(id, usdt.address, user.address, business.address)
+                )
+                    .to.revertedWithCustomError(
+                        payment,
+                        "InvalidAmount"
+                    );
+
+                const faucet = await usdt.connect(user).faucet(deposit);
+                await faucet.wait();
+
+                const transfer = await usdt.connect(user).transfer(predictAddress, deposit);
+                await transfer.wait();
+
+                await expect(
+                    payment.subscribe(id, usdt.address, user.address, business.address)
+                )
+                    .to.revertedWithCustomError(
+                        payment,
+                        "AccountTypeLimit"
+                    );
+            });
+
+            it ("Token check", async () => {
+                const { payment, usdt, user, business } = await loadFixture(deployFixture);
+
+                const id = ethers.utils.formatBytes32String("test");
+                const deposit = ethers.utils.parseUnits('1', 6);
+                const predictAddress = await payment.getPredictAddress(id);
+
+                const usdcFactory = await ethers.getContractFactory("MockUSDT");
+                const usdc = await usdcFactory.deploy();
+                await usdc.deployed();
+
+                const faucet = await usdc.connect(user).faucet(deposit);
+                await faucet.wait();
+
+                const transfer = await usdc.connect(user).transfer(predictAddress, deposit);
+                await transfer.wait();
+
+                await expect(
+                    payment.subscribe(id, usdc.address, user.address, business.address)
+                )
+                    .to.revertedWithCustomError(
+                        payment,
+                        "InvalidToken"
+                    );
+            });
+
+        });
+
+        describe("settle", () => {
+
+            it("Permission check", async () => {
+                const { payment, usdt, business } = await loadFixture(deployFixture);
+
+                const id = ethers.utils.formatBytes32String("test");
+
+                await expect(
+                    payment.connect(business).settle(id, usdt.address, business.address)
+                )
+                    .to.revertedWithCustomError(
+                        payment,
+                        "NotRoleAuthorizedError"
+                    )
+                    .withArgs(
+                        ethers.constants.HashZero,
+                        business.address
+                    );
+            });
+
+            it("Args check", async () => {
+                const { payment, usdt, user } = await loadFixture(deployFixture);
+
+                const id = ethers.utils.formatBytes32String("test");
+
+                await expect(
+                    payment.settle(ethers.constants.HashZero, usdt.address, user.address)
+                )
+                    .to.revertedWithCustomError(
+                        payment,
+                        "InvalidServiceID"
+                    );
+
+                await expect(
+                    payment.settle(id, ethers.constants.AddressZero, user.address)
+                )
+                    .to.revertedWithCustomError(
+                        payment,
+                        "AddressIsZero"
+                    );
+
+                await expect(
+                    payment.settle(id, usdt.address, ethers.constants.AddressZero)
+                )
+                    .to.revertedWithCustomError(
+                        payment,
+                        "AddressIsZero"
+                    );
+            });
+
+        });
+
+        describe("billing", () => {
+
+            it("Permission check", async () => {
+                const { payment, user } = await loadFixture(subscribeFixture);
+
+                await expect(
+                    payment.connect(user).billing(
+                        [ethers.constants.HashZero],
+                        [ethers.BigNumber.from(1)]
+                    )
+                )
+                    .to.revertedWithCustomError(
+                        payment,
+                        "NotRoleAuthorizedError"
+                    )
+                    .withArgs(
+                        ethers.constants.HashZero,
+                        user.address
+                    );
+            });
+
+            it("Args check", async () => {
+                const { payment, id, deposit } = await loadFixture(subscribeFixture);
+
+                await expect(
+                    payment.billing(
+                        [id, id],
+                        [deposit]
+                    )
+                )
+                    .to.revertedWithCustomError(
+                        payment,
+                        "ArrayMismatch"
+                    );
+
+                await expect(
+                    payment.billing(
+                        [ethers.constants.HashZero],
+                        [deposit]
+                    )
+                )
+                    .to.revertedWithCustomError(
+                        payment,
+                        "InvalidServiceID"
+                    );
+
+                await expect(
+                    payment.billing(
+                        [id],
+                        [ethers.constants.Zero]
+                    )
+                )
+                    .to.revertedWithCustomError(
+                        payment,
+                        "InvalidAmount"
+                    );
+            });
+
+        });
     });
 
 })
