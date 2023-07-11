@@ -84,9 +84,9 @@ const main = async (args: any) => {
 
     const payment = await ethers.getContractAt("IPayment", diamond.address);
 
-    console.log(`🔔 setUSDTAddress`);
-    const setUSDT = await payment.setUSDTAddress(contractAddresses[network.name]["USDT"]);
-    await setUSDT.wait();
+    console.log(`🔔 registerToken`);
+    const registerToken = await payment.registerToken(contractAddresses[network.name]["USDT"]);
+    await registerToken.wait();
 
     console.log(`🔔 setTemplateAddress`);
     const setTemplate = await payment.setTemplateAddress(template.address);
