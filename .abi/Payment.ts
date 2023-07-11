@@ -301,13 +301,56 @@ export const paymentABI = [
             {
                 "indexed": false,
                 "internalType": "address",
-                "name": "buyer",
+                "name": "business",
                 "type": "address"
             },
             {
                 "indexed": false,
                 "internalType": "address",
-                "name": "seller",
+                "name": "user",
+                "type": "address"
+            },
+            {
+                "indexed": false,
+                "internalType": "address",
+                "name": "token",
+                "type": "address"
+            },
+            {
+                "indexed": false,
+                "internalType": "uint256",
+                "name": "security",
+                "type": "uint256"
+            }
+        ],
+        "name": "SubscribeConfirm",
+        "type": "event"
+    },
+    {
+        "anonymous": false,
+        "inputs": [
+            {
+                "indexed": true,
+                "internalType": "bytes32",
+                "name": "id",
+                "type": "bytes32"
+            },
+            {
+                "indexed": false,
+                "internalType": "address",
+                "name": "user",
+                "type": "address"
+            },
+            {
+                "indexed": false,
+                "internalType": "address",
+                "name": "business",
+                "type": "address"
+            },
+            {
+                "indexed": false,
+                "internalType": "address",
+                "name": "token",
                 "type": "address"
             },
             {
