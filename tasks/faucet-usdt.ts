@@ -14,21 +14,21 @@ task("claim-usdt", "")
             return;
         }
 
-        const usdt = await ethers.getContractAt("MockUSDT", addresses[network.name]["USDT"]);
+        const usdt = await ethers.getContractAt("MockERC20", addresses[network.name]["USDT"]);
         const faucet = await usdt
             .connect(accounts[args.account])
             .faucet(ethers.BigNumber.from(args.amount));
         console.log(`🚧 Faucet tx: ${faucet.hash}`);
         await faucet.wait();
 
-        const approve = await usdt
-            .connect(accounts[args.account])
-            .approve(
-                addresses[network.name]["Payment"],
-                BigInt(Number.MAX_SAFE_INTEGER)
-            );
-        console.log(`🚧 Approve tx: ${approve.hash}`);
-        await approve.wait();
+        // const approve = await usdt
+        //     .connect(accounts[args.account])
+        //     .approve(
+        //         addresses[network.name]["Payment"],
+        //         BigInt(Number.MAX_SAFE_INTEGER)
+        //     );
+        // console.log(`🚧 Approve tx: ${approve.hash}`);
+        // await approve.wait();
     
         console.log('✔️  Claimed');
     });
