@@ -17,7 +17,8 @@ contract OrderFacet is Calculator {
     error AccountTypeLimit();
     error ArrayMismatch();
 
-    event SubscribeService(bytes32 indexed id, address buyer, address seller, uint security);
+    event SubscribeService(bytes32 indexed id, address user, address business, address token, uint security);
+    event SubscribeConfirm(bytes32 indexed id, address business, address user, address token, uint security);
     event OneTimePayment(bytes32 indexed id, address receiver, address token, uint amount, uint fee);
     event SubscriptionBilling(bytes32[] ids, uint[] amounts, uint[] fees);
 
@@ -142,7 +143,8 @@ contract OrderFacet is Calculator {
             service.lastConsume = _amount / 2;
         }
         
-        emit SubscribeService(_id, _buyer, _seller, _amount);
+        emit SubscribeService(_id, _buyer, _seller, _token, _amount);
+        emit SubscribeConfirm(_id, _seller, _buyer, _token, _amount);
     }
 
 }
