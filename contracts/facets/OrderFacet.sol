@@ -86,6 +86,7 @@ contract OrderFacet is Calculator {
                 if (id == bytes32(0)) revert InvalidServiceID();
 
                 Service storage service = layout.subscription[id];
+                if (service.buyer == address(0)) continue;
                 address token = service.token;
                 address seller = service.seller;
                 uint amount = _amounts[i];
@@ -128,9 +129,9 @@ contract OrderFacet is Calculator {
         address _seller,
         uint _amount
     ) internal {
+        if (_amount == 0) revert InvalidAmount();
         PaymentStorage.Layout storage layout = PaymentStorage.layout();
         if (!layout.registeredToken[_token]) revert InvalidToken();
-        if (layout.subscription[_id].buyer != address(0)) revert InvalidServiceID();
         if (layout.userAccounts[_seller].accountType != AccountType.Business) revert AccountTypeLimit();
 
         Service storage service = layout.subscription[_id];

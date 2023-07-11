@@ -98,7 +98,7 @@ contract AccountFacet {
         emit WithdrawBalance(msg.sender, _token, _to, _amount);
     }
 
-    function withdrawSecurity(bytes32 _id, address _token, address _to, uint _amount) external {
+    function withdrawSecurity(bytes32 _id, address _to, uint _amount) external {
         if (_id == bytes32(0)) revert InvalidServiceID();
         if (_to == address(0)) revert AddressIsZero();
         if (_amount == 0) revert InvalidAmount();
@@ -106,17 +106,16 @@ contract AccountFacet {
         Service storage service = layout.subscription[_id];
         if (service.buyer != msg.sender) revert UnauthService();
         if (service.terminated) revert ServiceTerminated();
-        if (service.token != _token) revert InvalidToken();
         
         uint quota = _withdrawSecurityQuota(_id);
         if (quota < _amount) revert InsufficientBalance();
-        IERC20(_token).transfer(_to, _amount);
+        IERC20(service.token).transfer(_to, _amount);
 
         unchecked {
             service.security -= _amount;
         }
 
-        emit WithdrawSecurity(msg.sender, _token, _to, _amount, _id);
+        emit WithdrawSecurity(msg.sender, service.token, _to, _amount, _id);
     }
 
     function _withdrawSecurityQuota(bytes32 _id) internal view returns (uint) {

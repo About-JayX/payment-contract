@@ -84,7 +84,7 @@ contract ManagerFacet is Calculator {
         emit FeeDiscountChanged(_user, _discount);
     }
 
-    function withdrawServiceIncome(address _token, address _to, uint _amount) external {
+    function withdrawProtocolIncome(address _token, address _to, uint _amount) external {
         if (_token == address(0)) revert AddressIsZero();
         if (_to == address(0)) revert AddressIsZero();
         if (_amount == 0) revert InvalidAmount();

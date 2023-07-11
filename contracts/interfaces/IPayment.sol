@@ -52,10 +52,10 @@ interface IPayment is IAccessControl {
 
     function withdrawBalance(address _token, address _to, uint _amount) external;
 
-    function withdrawSecurity(bytes32 _id, address _token, address _to, uint _amount) external;
+    function withdrawSecurity(bytes32 _id, address _to, uint _amount) external;
 
     // ManagerFacet
-    function isRegisteredToken() external view returns (bool);
+    function isRegisteredToken(address _token) external view returns (bool);
 
     function getTemplateAddress() external view returns (address);
 
@@ -73,7 +73,7 @@ interface IPayment is IAccessControl {
 
     function setUserFeeDiscount(address _user, uint _discount) external;
 
-    function withdrawServiceIncome(address _token, address _to, uint _amount) external;
+    function withdrawProtocolIncome(address _token, address _to, uint _amount) external;
 
     function setAccountType(address _user, AccountType _type) external;
 
