@@ -14,11 +14,20 @@ task("deploy-erc20", "Deploys the mock usdt contract")
         console.log(`\n💻 Compiling contract...\n`);;
         await run("compile");
 
-        const erc20Factory = await ethers.getContractFactory("ERC20");
+        const erc20Factory = await ethers.getContractFactory("MockERC20");
         const erc20 = await erc20Factory.deploy(args.name, args.symbol);
 
         console.log(`\n🚧 Waiting transaction ${erc20.deployTransaction.hash} to be confirmed...`);
         await erc20.deployTransaction.wait();
+
+        if (args.save) {
+            let addresses = get_contract_address();
+            if (!addresses[network.name]) addresses[network.name] = {};
+            addresses[network.name][args.symbol] = erc20.address;
+            save_contract_address(addresses);
+        }
+
+        console.log(`\n📦 mock usdt contract deployed to ${erc20.address} on ${network.name}`);
 
         const verify = args.verify;
         if (verify) {
@@ -43,13 +52,4 @@ task("deploy-erc20", "Deploys the mock usdt contract")
                 }
             }
         }
-
-        if (args.save) {
-            let addresses = get_contract_address();
-            if (!addresses[network.name]) addresses[network.name] = {};
-            addresses[network.name][args.symbol] = erc20.address;
-            save_contract_address(addresses);
-        }
-
-        console.log(`\n📦 mock usdt contract deployed to ${erc20.address} on ${network.name}`);
     })
