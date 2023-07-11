@@ -4,8 +4,8 @@ import { FacetCutAction, getSelectors } from "../scripts/libraries/diamond";
 export const deployFixture = async () => {
     const [owner, user, business] = await ethers.getSigners();
 
-    const usdtFactory = await ethers.getContractFactory("MockUSDT");
-    const usdt = await usdtFactory.deploy();
+    const usdtFactory = await ethers.getContractFactory("ERC20");
+    const usdt = await usdtFactory.deploy("Tether USDT", "USDT");
     await usdt.deployed();
 
     const diamondCutFacet = await ethers.getContractFactory('DiamondCutFacet');
