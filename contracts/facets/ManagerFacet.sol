@@ -25,7 +25,7 @@ contract ManagerFacet is Calculator {
     event TemplateAddressChanged(address addr);
     event WithdrawServiceIncome(address indexed caller, address token, address to, uint amount);
     event AccountTypeChanged(address indexed user, uint indexed accountType);
-    event TerminateService(bytes32 indexed id, address indexed caller, address buyer, address seller, uint amount, uint fee);
+    event TerminateService(bytes32 indexed id, address indexed caller, address buyer, address seller, uint amount, uint remaining, uint fee);
 
     function isRegisteredToken(address _token) external view returns (bool) {
         return PaymentStorage.layout().registeredToken[_token];
@@ -139,6 +139,7 @@ contract ManagerFacet is Calculator {
         if (deposit < _amount) revert InsufficientBalance();
 
         uint fee;
+        uint remaining;
         address token = service.token;
         // Overflow not possible: the sum of all balances is capped by usdt totalSupply, and the sum is preserved by
         unchecked {
@@ -146,7 +147,7 @@ contract ManagerFacet is Calculator {
                 layout.userAccounts[service.buyer].balances[token] += deposit;
                 service.security = 0;
             } else {
-                uint remaining = deposit - _amount;
+                remaining = deposit - _amount;
                 fee = _getServiceFee(service.seller, _amount);
                 layout.userAccounts[service.buyer].balances[token] += remaining;
                 layout.userAccounts[service.seller].balances[token] += (_amount - fee);
@@ -156,7 +157,7 @@ contract ManagerFacet is Calculator {
         }
         service.terminated = true;
         
-        emit TerminateService(_id, msg.sender, service.buyer, service.seller, _amount, fee);
+        emit TerminateService(_id, msg.sender, service.buyer, service.seller, _amount, remaining, fee);
     }
 
 }
