@@ -23,9 +23,9 @@ contract ManagerFacet is Calculator {
     event FeeDiscountChanged(address user, uint discountRatio);
     event TokenRegisterChanged(address addr, bool enable);
     event TemplateAddressChanged(address addr);
-    event WithdrawServiceIncome(address indexed caller, address token, address to, uint amount);
+    event WithdrawProtocolIncome(address indexed caller, address token, address to, uint amount);
     event AccountTypeChanged(address indexed user, uint indexed accountType);
-    event TerminateService(bytes32 indexed id, address indexed caller, address buyer, address seller, uint amount, uint remaining, uint fee);
+    event TerminateService(bytes32 indexed id, address indexed caller, address buyer, address seller, address token, uint amount, uint remaining, uint fee);
 
     function isRegisteredToken(address _token) external view returns (bool) {
         return PaymentStorage.layout().registeredToken[_token];
@@ -97,7 +97,7 @@ contract ManagerFacet is Calculator {
         }
         IERC20(_token).transfer(_to, _amount);
 
-        emit WithdrawServiceIncome(msg.sender, _token, _to, _amount);
+        emit WithdrawProtocolIncome(msg.sender, _token, _to, _amount);
     }
 
     function setAccountType(address _user, AccountType _type) external {
@@ -157,7 +157,7 @@ contract ManagerFacet is Calculator {
         }
         service.terminated = true;
         
-        emit TerminateService(_id, msg.sender, service.buyer, service.seller, _amount, remaining, fee);
+        emit TerminateService(_id, msg.sender, service.buyer, service.seller, token, _amount, remaining, fee);
     }
 
 }

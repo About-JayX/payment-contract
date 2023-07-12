@@ -135,6 +135,7 @@ contract OrderFacet is Calculator {
         if (layout.userAccounts[_seller].accountType != AccountType.Business) revert AccountTypeLimit();
 
         Service storage service = layout.subscription[_id];
+        service.token = _token;
         service.buyer = _buyer;
         service.seller = _seller;
         unchecked {

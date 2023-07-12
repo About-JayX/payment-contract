@@ -25,6 +25,14 @@ contract AccountFacet {
         return PaymentStorage.layout().userAccounts[_user].accountType;
     }
 
+    function getTokenBalance(address _user, address _token) external view returns (uint) {
+        return PaymentStorage.layout().userAccounts[_user].balances[_token];
+    }
+
+    function getUserFeeDiscount(address _user) external view returns (uint) {
+        return PaymentStorage.layout().userAccounts[_user].feeDiscount;
+    }
+
     function getUserAccount(address _user, address[] calldata _tokens) external view returns (uint8, uint, uint[] memory) {
         Account storage account = PaymentStorage.layout().userAccounts[_user];
         uint len = _tokens.length;
