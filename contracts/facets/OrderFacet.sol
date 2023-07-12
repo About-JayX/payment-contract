@@ -18,7 +18,7 @@ contract OrderFacet is Calculator {
     error ArrayMismatch();
 
     event SubscribeService(bytes32 indexed id, address buyer, address seller, address token, uint security);
-    event OneTimePayment(bytes32 indexed id, address from, address receiver, address token, uint amount, uint fee);
+    event OneTimePayment(bytes32 indexed id, address payer, address receiver, address token, uint amount, uint fee);
     event SubscriptionBilling(bytes32[] ids, uint[] amounts, uint[] fees);
 
     function getPredictAddress(bytes32 _id) external view returns (address) {
@@ -43,10 +43,10 @@ contract OrderFacet is Calculator {
         _subscribe(_id, _token, _buyer, _seller, amount);
     }
 
-    function settle(bytes32 _id, address _token, address _from, address _receiver) external {
+    function settle(bytes32 _id, address _token, address _payer, address _receiver) external {
         if (_id == bytes32(0)) revert InvalidServiceID();
         if (_token == address(0)) revert AddressIsZero();
-        if (_from == address(0)) revert AddressIsZero();
+        if (_payer == address(0)) revert AddressIsZero();
         if (_receiver == address(0)) revert AddressIsZero();
         AccessControlStorage.enforceIsOwner();
         PaymentStorage.Layout storage layout = PaymentStorage.layout();
@@ -60,7 +60,7 @@ contract OrderFacet is Calculator {
             layout.protocolIncome[_token] += fee;
         }
 
-        emit OneTimePayment(_id, _from, _receiver, _token, amount, fee);
+        emit OneTimePayment(_id, _payer, _receiver, _token, amount, fee);
     }
 
     function billing(

@@ -189,6 +189,12 @@ export const paymentABI = [
             {
                 "indexed": false,
                 "internalType": "address",
+                "name": "payer",
+                "type": "address"
+            },
+            {
+                "indexed": false,
+                "internalType": "address",
                 "name": "receiver",
                 "type": "address"
             },
@@ -1065,6 +1071,11 @@ export const paymentABI = [
             {
                 "internalType": "address",
                 "name": "_token",
+                "type": "address"
+            },
+            {
+                "internalType": "address",
+                "name": "_from",
                 "type": "address"
             },
             {
