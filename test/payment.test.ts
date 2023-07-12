@@ -407,7 +407,7 @@ describe("Payment test", () => {
             const balance = await payment.getTokenBalance(business.address, usdt.address);
             
             await expect(
-                payment.settle(key, usdt.address, business.address)
+                payment.settle(key, usdt.address, owner.address, business.address)
             )
                 .to.emit(
                     payment,
@@ -415,6 +415,7 @@ describe("Payment test", () => {
                 )
                 .withArgs(
                     key,
+                    owner.address,
                     business.address,
                     usdt.address,
                     amount,

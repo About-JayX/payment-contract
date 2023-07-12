@@ -99,7 +99,7 @@ describe("Service fee test", () => {
             );
     });
 
-    it("withdrawServiceIncome function test", async () => {
+    it("withdrawProtocolIncome function test", async () => {
         const { payment, usdt, owner, user, business, feeRatio } = await loadFixture(feeFixture);
 
         const id = ethers.utils.formatBytes32String("one-time-payment-1");
@@ -110,12 +110,26 @@ describe("Service fee test", () => {
         const transfer = await usdt.transfer(predictAddress, amount);
         await transfer.wait();
 
-        const settle = await payment.settle(
-            id,
-            usdt.address,
-            business.address
-        );
-        await settle.wait();
+        await expect(
+            payment.settle(
+                id,
+                usdt.address,
+                owner.address,
+                business.address
+            )
+        )
+            .to.emit(
+                payment,
+                "OneTimePayment"
+            )
+            .withArgs(
+                id,
+                owner.address,
+                business.address,
+                usdt.address,
+                amount,
+                fee
+            );
 
         expect(await payment.getProtocolIncome(usdt.address)).to.eql(fee);
 
@@ -154,6 +168,7 @@ describe("Service fee test", () => {
                 payment.settle(
                     id,
                     usdt.address,
+                    business.address,
                     business.address
                 )
             )
@@ -163,6 +178,7 @@ describe("Service fee test", () => {
                 )
                 .withArgs(
                     id,
+                    business.address,
                     business.address,
                     usdt.address,
                     amount,
@@ -201,6 +217,7 @@ describe("Service fee test", () => {
                 payment.settle(
                     id,
                     usdt.address,
+                    business.address,
                     business.address
                 )
             )
@@ -210,6 +227,7 @@ describe("Service fee test", () => {
                 )
                 .withArgs(
                     id,
+                    business.address,
                     business.address,
                     usdt.address,
                     amount,

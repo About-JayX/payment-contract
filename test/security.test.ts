@@ -683,7 +683,7 @@ describe("Security test", () => {
                     );
             });
 
-            it ("Token check", async () => {
+            it("Token check", async () => {
                 const { payment, usdt, user, business } = await loadFixture(deployFixture);
 
                 const id = ethers.utils.formatBytes32String("test");
@@ -719,7 +719,7 @@ describe("Security test", () => {
                 const id = ethers.utils.formatBytes32String("test");
 
                 await expect(
-                    payment.connect(business).settle(id, usdt.address, business.address)
+                    payment.connect(business).settle(id, usdt.address, business.address, business.address)
                 )
                     .to.revertedWithCustomError(
                         payment,
@@ -737,7 +737,7 @@ describe("Security test", () => {
                 const id = ethers.utils.formatBytes32String("test");
 
                 await expect(
-                    payment.settle(ethers.constants.HashZero, usdt.address, user.address)
+                    payment.settle(ethers.constants.HashZero, usdt.address, user.address, user.address)
                 )
                     .to.revertedWithCustomError(
                         payment,
@@ -745,7 +745,7 @@ describe("Security test", () => {
                     );
 
                 await expect(
-                    payment.settle(id, ethers.constants.AddressZero, user.address)
+                    payment.settle(id, ethers.constants.AddressZero, user.address, user.address)
                 )
                     .to.revertedWithCustomError(
                         payment,
@@ -753,7 +753,15 @@ describe("Security test", () => {
                     );
 
                 await expect(
-                    payment.settle(id, usdt.address, ethers.constants.AddressZero)
+                    payment.settle(id, usdt.address, ethers.constants.AddressZero, user.address)
+                )
+                    .to.revertedWithCustomError(
+                        payment,
+                        "AddressIsZero"
+                    );
+
+                await expect(
+                    payment.settle(id, usdt.address, user.address, ethers.constants.AddressZero)
                 )
                     .to.revertedWithCustomError(
                         payment,
