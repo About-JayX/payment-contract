@@ -1,6 +1,6 @@
 import { loadFixture } from "@nomicfoundation/hardhat-network-helpers"
 import { deployFixture } from "./common"
-import { MockUSDT } from "../typechain-types"
+import { MockERC20 } from "../typechain-types"
 import { SignerWithAddress } from "@nomiclabs/hardhat-ethers/signers"
 import { ethers } from "hardhat"
 import { expect } from "chai"
@@ -8,7 +8,7 @@ import { feeRatioConvert, discountConvert } from "../scripts/common"
 
 describe("Service fee test", () => {
 
-    const faucet = async (usdt: MockUSDT, account: SignerWithAddress) => {
+    const faucet = async (usdt: MockERC20, account: SignerWithAddress) => {
         const tx = await usdt.connect(account).faucet(ethers.utils.parseUnits("100", 6));
         await tx.wait();
     }
@@ -46,7 +46,7 @@ describe("Service fee test", () => {
         const amount = ethers.utils.parseUnits("80", 6);
         const approve = await usdt.connect(user).approve(payment.address, amount);
         await approve.wait();
-        const depositBalance = await payment.connect(user).depositBalance(amount);
+        const depositBalance = await payment.connect(user).depositBalance(usdt.address, amount);
         await depositBalance.wait();
 
         return { payment, usdt, owner, user, business, id, deposit, feeRatio };
@@ -92,15 +92,15 @@ describe("Service fee test", () => {
             );
 
         expect(
-            await payment.getUserAccount(user.address)
+            await payment.getUserFeeDiscount(user.address)
         )
             .to.eql(
-                [0, ethers.constants.Zero, discount]
+                discount
             );
     });
 
     it("withdrawServiceIncome function test", async () => {
-        const { payment, usdt, user, business, feeRatio } = await loadFixture(feeFixture);
+        const { payment, usdt, owner, user, business, feeRatio } = await loadFixture(feeFixture);
 
         const id = ethers.utils.formatBytes32String("one-time-payment-1");
         const predictAddress = await payment.getPredictAddress(id);
@@ -117,11 +117,22 @@ describe("Service fee test", () => {
         );
         await settle.wait();
 
-        expect(await payment.getServiceIncome()).to.eql(fee);
+        expect(await payment.getProtocolIncome(usdt.address)).to.eql(fee);
 
         const balance = await usdt.balanceOf(user.address);
-        const tx = await payment.withdrawServiceIncome(user.address, fee);
-        await tx.wait();
+        await expect(
+            payment.withdrawProtocolIncome(usdt.address, user.address, fee)
+        )
+            .to.emit(
+                payment,
+                "WithdrawProtocolIncome"
+            )
+            .withArgs(
+                owner.address,
+                usdt.address,
+                user.address,
+                fee
+            );
 
         expect(await usdt.balanceOf(user.address)).to.eql(balance.add(fee));
     })
@@ -159,14 +170,14 @@ describe("Service fee test", () => {
                 );
 
             expect(
-                await payment.getUserAccount(business.address)
+                await payment.getTokenBalance(business.address, usdt.address)
             )
                 .to.eql(
-                    [0, amount.sub(fee), ethers.constants.Zero]
+                    amount.sub(fee)
                 );
 
             expect(
-                await payment.getServiceIncome()
+                await payment.getProtocolIncome(usdt.address)
             )
                 .to.eql(fee);
         });
@@ -206,14 +217,14 @@ describe("Service fee test", () => {
                 );
 
             expect(
-                await payment.getUserAccount(business.address)
+                await payment.getTokenBalance(business.address, usdt.address)
             )
                 .to.eql(
-                    [0, amount.sub(fee), discount]
+                    amount.sub(fee)
                 );
 
             expect(
-                await payment.getServiceIncome()
+                await payment.getProtocolIncome(usdt.address)
             )
                 .to.eql(fee);
         });
@@ -223,7 +234,7 @@ describe("Service fee test", () => {
     describe("Subscribe fee test", () => {
 
         it("billing function test", async () => {
-            const { payment, id, business, feeRatio } = await loadFixture(subscribeFixture);
+            const { payment, usdt, id, business, feeRatio } = await loadFixture(subscribeFixture);
 
             const amount = ethers.utils.parseUnits("20", 6);
             const fee = amount.mul(feeRatio).div(100_000);
@@ -245,20 +256,20 @@ describe("Service fee test", () => {
                 );
 
             expect(
-                await payment.getUserAccount(business.address)
+                await payment.getTokenBalance(business.address, usdt.address)
             )
                 .to.eql(
-                    [1, amount.sub(fee), ethers.constants.Zero]
+                    amount.sub(fee)
                 );
 
             expect(
-                await payment.getServiceIncome()
+                await payment.getProtocolIncome(usdt.address)
             )
                 .to.eql(fee);
         });
 
         it("billing function test [fee discount]", async () => {
-            const { payment, id, business, feeRatio } = await loadFixture(subscribeFixture);
+            const { payment, usdt, id, business, feeRatio } = await loadFixture(subscribeFixture);
 
             const amount = ethers.utils.parseUnits("20", 6);
             const discount = ethers.BigNumber.from(discountConvert(9.5));
@@ -284,14 +295,14 @@ describe("Service fee test", () => {
                 );
 
             expect(
-                await payment.getUserAccount(business.address)
+                await payment.getTokenBalance(business.address, usdt.address)
             )
                 .to.eql(
-                    [1, amount.sub(fee), discount]
+                    amount.sub(fee)
                 );
 
             expect(
-                await payment.getServiceIncome()
+                await payment.getProtocolIncome(usdt.address)
             )
                 .to.eql(fee);
         });
@@ -300,10 +311,12 @@ describe("Service fee test", () => {
     describe("Terminate fee test", () => {
 
         it("terminateByBusiness function test", async () => {
-            const { payment, id, user, business, feeRatio, deposit } = await loadFixture(subscribeFixture);
+            const { payment, usdt, id, user, business, feeRatio, deposit } = await loadFixture(subscribeFixture);
 
             const amount = deposit.div(2);
             const fee = amount.mul(feeRatio).div(100_000);
+
+            const balance = await payment.getTokenBalance(user.address, usdt.address);
 
             await expect(
                 payment.connect(business).terminateByBusiness(id, amount)
@@ -317,25 +330,33 @@ describe("Service fee test", () => {
                     business.address,
                     user.address,
                     business.address,
+                    usdt.address,
+                    amount,
                     amount,
                     fee
                 );
 
             expect(
-                await payment.getUserAccount(business.address)
+                await payment.getTokenBalance(business.address, usdt.address)
             )
                 .to.eql(
-                    [1, amount.sub(fee), ethers.constants.Zero]
+                    amount.sub(fee)
+                );
+            expect(
+                await payment.getTokenBalance(user.address, usdt.address)
+            )
+                .to.eql(
+                    balance.add(amount)
                 );
 
             expect(
-                await payment.getServiceIncome()
+                await payment.getProtocolIncome(usdt.address)
             )
                 .to.eql(fee);
         });
 
         it("terminateByBusiness function test [fee discount]", async () => {
-            const { payment, id, user, business, feeRatio, deposit } = await loadFixture(subscribeFixture);
+            const { payment, usdt, id, user, business, feeRatio, deposit } = await loadFixture(subscribeFixture);
 
             const amount = deposit.div(2);
             const discount = ethers.BigNumber.from(discountConvert(7.5));
@@ -344,6 +365,8 @@ describe("Service fee test", () => {
             const setUserFeeDiscount = await payment.setUserFeeDiscount(business.address, discount);
             await setUserFeeDiscount.wait();
 
+            const balance = await payment.getTokenBalance(user.address, usdt.address);
+
             await expect(
                 payment.connect(business).terminateByBusiness(id, amount)
             )
@@ -356,28 +379,38 @@ describe("Service fee test", () => {
                     business.address,
                     user.address,
                     business.address,
+                    usdt.address,
+                    amount,
                     amount,
                     fee
                 );
 
             expect(
-                await payment.getUserAccount(business.address)
+                await payment.getTokenBalance(business.address, usdt.address)
             )
                 .to.eql(
-                    [1, amount.sub(fee), discount]
+                    amount.sub(fee)
+                );
+            expect(
+                await payment.getTokenBalance(user.address, usdt.address)
+            )
+                .to.eql(
+                    balance.add(amount)
                 );
 
             expect(
-                await payment.getServiceIncome()
+                await payment.getProtocolIncome(usdt.address)
             )
                 .to.eql(fee);
         });
 
         it("terminateByOwner function test", async () => {
-            const { payment, id, owner, user, business, feeRatio, deposit } = await loadFixture(subscribeFixture);
+            const { payment, usdt, id, owner, user, business, feeRatio, deposit } = await loadFixture(subscribeFixture);
 
             const amount = deposit.div(2);
             const fee = amount.mul(feeRatio).div(100_000);
+
+            const balance = await payment.getTokenBalance(user.address, usdt.address);
 
             await expect(
                 payment.terminateByOwner(id, amount)
@@ -391,25 +424,33 @@ describe("Service fee test", () => {
                     owner.address,
                     user.address,
                     business.address,
+                    usdt.address,
+                    amount,
                     amount,
                     fee
                 );
 
             expect(
-                await payment.getUserAccount(business.address)
+                await payment.getTokenBalance(business.address, usdt.address)
             )
                 .to.eql(
-                    [1, amount.sub(fee), ethers.constants.Zero]
+                    amount.sub(fee)
+                );
+            expect(
+                await payment.getTokenBalance(user.address, usdt.address)
+            )
+                .to.eql(
+                    balance.add(amount)
                 );
 
             expect(
-                await payment.getServiceIncome()
+                await payment.getProtocolIncome(usdt.address)
             )
                 .to.eql(fee);
         });
 
         it("terminateByOwner function test [fee discount]", async () => {
-            const { payment, id, owner, user, business, feeRatio, deposit } = await loadFixture(subscribeFixture);
+            const { payment, usdt, id, owner, user, business, feeRatio, deposit } = await loadFixture(subscribeFixture);
 
             const amount = deposit.div(2);
             const discount = ethers.BigNumber.from(discountConvert(9.9));
@@ -418,6 +459,8 @@ describe("Service fee test", () => {
             const setUserFeeDiscount = await payment.setUserFeeDiscount(business.address, discount);
             await setUserFeeDiscount.wait();
 
+            const balance = await payment.getTokenBalance(user.address, usdt.address);
+
             await expect(
                 payment.terminateByOwner(id, amount)
             )
@@ -430,19 +473,27 @@ describe("Service fee test", () => {
                     owner.address,
                     user.address,
                     business.address,
+                    usdt.address,
+                    amount,
                     amount,
                     fee
                 );
 
             expect(
-                await payment.getUserAccount(business.address)
+                await payment.getTokenBalance(business.address, usdt.address)
             )
                 .to.eql(
-                    [1, amount.sub(fee), discount]
+                    amount.sub(fee)
+                );
+            expect(
+                await payment.getTokenBalance(user.address, usdt.address)
+            )
+                .to.eql(
+                    balance.add(amount)
                 );
 
             expect(
-                await payment.getServiceIncome()
+                await payment.getProtocolIncome(usdt.address)
             )
                 .to.eql(fee);
         });
