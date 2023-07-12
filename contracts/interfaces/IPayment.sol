@@ -31,7 +31,7 @@ interface IPayment is IAccessControl {
     event WithdrawProtocolIncome(address indexed caller, address token, address to, uint amount);
     event AccountTypeChanged(address indexed user, uint indexed accountType);
     event SubscribeService(bytes32 indexed id, address buyer, address seller, address token, uint security);
-    event OneTimePayment(bytes32 indexed id, address receiver, address token, uint amount, uint fee);
+    event OneTimePayment(bytes32 indexed id, address from, address receiver, address token, uint amount, uint fee);
     event SubscriptionBilling(bytes32[] ids, uint[] amounts, uint[] fees);
     event TerminateService(bytes32 indexed id, address indexed caller, address buyer, address seller, address token, uint amount, uint remaining, uint fee);
     
@@ -92,7 +92,7 @@ interface IPayment is IAccessControl {
 
     function subscribe(bytes32 _id, address _token, address _buyer, address _seller) external;
 
-    function settle(bytes32 _id, address _token, address _receiver) external;
+    function settle(bytes32 _id, address _token, address _from, address _receiver) external;
 
     function billing(
         bytes32[] calldata _ids,
