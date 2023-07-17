@@ -201,7 +201,7 @@ describe("Payment test", () => {
         const balance = await usdt.balanceOf(user.address);
 
         await expect(
-            payment.connect(user).depositSecurity(id, usdt.address, amount)
+            payment.connect(user).depositSecurity(id, amount)
         )
             .to.emit(
                 payment,

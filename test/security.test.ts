@@ -437,7 +437,7 @@ describe("Security test", () => {
                 const { payment, usdt, id } = await loadFixture(subscribeFixture);
 
                 await expect(
-                    payment.depositSecurity(ethers.constants.HashZero, usdt.address, 0)
+                    payment.depositSecurity(ethers.constants.HashZero, 0)
                 )
                     .to.revertedWithCustomError(
                         payment,
@@ -445,31 +445,23 @@ describe("Security test", () => {
                     );
 
                 await expect(
-                    payment.depositSecurity(id, usdt.address, 0)
+                    payment.depositSecurity(id, 0)
                 )
                     .to.revertedWithCustomError(
                         payment,
                         "InvalidAmount"
                     );
 
-                await expect(
-                    payment.depositSecurity(id, payment.address, ethers.BigNumber.from(100))
-                )
-                    .to.revertedWithCustomError(
-                        payment,
-                        "InvalidToken"
-                    );
-
             });
 
             it("Terminated check", async () => {
-                const { payment, usdt, id, deposit } = await loadFixture(subscribeFixture);
+                const { payment, id, deposit } = await loadFixture(subscribeFixture);
 
                 const tx = await payment.terminateByOwner(id, deposit);
                 await tx.wait();
 
                 await expect(
-                    payment.depositSecurity(id, usdt.address, ethers.BigNumber.from(100))
+                    payment.depositSecurity(id, ethers.BigNumber.from(100))
                 )
                     .to.revertedWithCustomError(
                         payment,

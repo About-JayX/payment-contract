@@ -75,19 +75,18 @@ contract AccountFacet {
         emit DepositBalance(msg.sender, _token, _amount);
     }
 
-    function depositSecurity(bytes32 _id, address _token, uint _amount) external {
+    function depositSecurity(bytes32 _id, uint _amount) external {
         if (_id == bytes32(0)) revert InvalidServiceID();
         if (_amount == 0) revert InvalidAmount();
 
         PaymentStorage.Layout storage layout = PaymentStorage.layout();
         Service storage service = layout.subscription[_id];
         if (service.terminated) revert ServiceTerminated();
-        if (service.token != _token) revert InvalidToken();
 
-        IERC20(_token).transferFrom(msg.sender, address(this), _amount);
+        IERC20(service.token).transferFrom(msg.sender, address(this), _amount);
         service.security += _amount;
 
-        emit DepositSecurity(msg.sender, _token, _amount, _id);
+        emit DepositSecurity(msg.sender, service.token, _amount, _id);
     }
 
     function withdrawBalance(address _token, address _to, uint _amount) external {

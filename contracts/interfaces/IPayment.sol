@@ -52,7 +52,7 @@ interface IPayment is IAccessControl {
 
     function depositBalance(address _token, uint _amount) external;
 
-    function depositSecurity(bytes32 _id, address _token, uint _amount) external;
+    function depositSecurity(bytes32 _id, uint _amount) external;
 
     function withdrawBalance(address _token, address _to, uint _amount) external;
 
