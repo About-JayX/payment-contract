@@ -18,7 +18,7 @@ contract OrderFacet is Calculator {
     error ArrayMismatch();
 
     event SubscribeService(bytes32 indexed id, address buyer, address seller, address token, uint security);
-    event OneTimePayment(bytes32 indexed id, address payer, address receiver, address token, uint amount, uint fee);
+    event SettlementAssets(bytes32 indexed id, address payer, address receiver, address token, uint amount, uint fee);
     event SubscriptionBilling(bytes32[] ids, uint[] amounts, uint[] fees);
 
     function getPredictAddress(bytes32 _id) external view returns (address) {
@@ -60,7 +60,7 @@ contract OrderFacet is Calculator {
             layout.protocolIncome[_token] += fee;
         }
 
-        emit OneTimePayment(_id, _payer, _receiver, _token, amount, fee);
+        emit SettlementAssets(_id, _payer, _receiver, _token, amount, fee);
     }
 
     function billing(

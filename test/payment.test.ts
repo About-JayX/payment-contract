@@ -411,7 +411,7 @@ describe("Payment test", () => {
             )
                 .to.emit(
                     payment,
-                    "OneTimePayment"
+                    "SettlementAssets"
                 )
                 .withArgs(
                     key,

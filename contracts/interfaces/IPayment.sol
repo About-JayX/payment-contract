@@ -32,7 +32,7 @@ interface IPayment is IAccessControl, IDiamondCut {
     event WithdrawProtocolIncome(address indexed caller, address token, address to, uint amount);
     event AccountTypeChanged(address indexed user, uint indexed accountType);
     event SubscribeService(bytes32 indexed id, address buyer, address seller, address token, uint security);
-    event OneTimePayment(bytes32 indexed id, address payer, address receiver, address token, uint amount, uint fee);
+    event SettlementAssets(bytes32 indexed id, address payer, address receiver, address token, uint amount, uint fee);
     event SubscriptionBilling(bytes32[] ids, uint[] amounts, uint[] fees);
     event TerminateService(bytes32 indexed id, address indexed caller, address buyer, address seller, address token, uint amount, uint remaining, uint fee);
     

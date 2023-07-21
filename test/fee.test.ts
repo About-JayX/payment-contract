@@ -120,7 +120,7 @@ describe("Service fee test", () => {
         )
             .to.emit(
                 payment,
-                "OneTimePayment"
+                "SettlementAssets"
             )
             .withArgs(
                 id,
@@ -174,7 +174,7 @@ describe("Service fee test", () => {
             )
                 .to.emit(
                     payment,
-                    "OneTimePayment"
+                    "SettlementAssets"
                 )
                 .withArgs(
                     id,
@@ -223,7 +223,7 @@ describe("Service fee test", () => {
             )
                 .to.emit(
                     payment,
-                    "OneTimePayment"
+                    "SettlementAssets"
                 )
                 .withArgs(
                     id,
