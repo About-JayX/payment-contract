@@ -3,9 +3,10 @@
 pragma solidity ^0.8.18;
 
 import "@openzeppelin/contracts/access/IAccessControl.sol";
+import "./IDiamondCut.sol";
 import "../libraries/Structs.sol";
 
-interface IPayment is IAccessControl {
+interface IPayment is IAccessControl, IDiamondCut {
 
     error AddressIsZero();
     error InvalidAmount();
