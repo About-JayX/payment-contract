@@ -1,11 +1,6 @@
 export const paymentABI = [
     {
         "inputs": [],
-        "name": "AccountTypeLimit",
-        "type": "error"
-    },
-    {
-        "inputs": [],
         "name": "AddressIsZero",
         "type": "error"
     },
@@ -69,25 +64,6 @@ export const paymentABI = [
         "inputs": [],
         "name": "UnauthService",
         "type": "error"
-    },
-    {
-        "anonymous": false,
-        "inputs": [
-            {
-                "indexed": true,
-                "internalType": "address",
-                "name": "user",
-                "type": "address"
-            },
-            {
-                "indexed": true,
-                "internalType": "uint256",
-                "name": "accountType",
-                "type": "uint256"
-            }
-        ],
-        "name": "AccountTypeChanged",
-        "type": "event"
     },
     {
         "anonymous": false,
@@ -699,25 +675,6 @@ export const paymentABI = [
         "type": "function"
     },
     {
-        "inputs": [
-            {
-                "internalType": "address",
-                "name": "_user",
-                "type": "address"
-            }
-        ],
-        "name": "getAccountType",
-        "outputs": [
-            {
-                "internalType": "enum AccountType",
-                "name": "",
-                "type": "uint8"
-            }
-        ],
-        "stateMutability": "view",
-        "type": "function"
-    },
-    {
         "inputs": [],
         "name": "getBaseFee",
         "outputs": [
@@ -888,18 +845,8 @@ export const paymentABI = [
                 "type": "address[]"
             }
         ],
-        "name": "getUserAccount",
+        "name": "getTokensBalance",
         "outputs": [
-            {
-                "internalType": "uint8",
-                "name": "",
-                "type": "uint8"
-            },
-            {
-                "internalType": "uint256",
-                "name": "",
-                "type": "uint256"
-            },
             {
                 "internalType": "uint256[]",
                 "name": "",
@@ -1072,24 +1019,6 @@ export const paymentABI = [
             }
         ],
         "name": "revokeRole",
-        "outputs": [],
-        "stateMutability": "nonpayable",
-        "type": "function"
-    },
-    {
-        "inputs": [
-            {
-                "internalType": "address",
-                "name": "_user",
-                "type": "address"
-            },
-            {
-                "internalType": "enum AccountType",
-                "name": "_type",
-                "type": "uint8"
-            }
-        ],
-        "name": "setAccountType",
         "outputs": [],
         "stateMutability": "nonpayable",
         "type": "function"
