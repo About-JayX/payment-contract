@@ -35,25 +35,6 @@ describe("Payment test", () => {
         await userApprove.wait();
     });
 
-    it ("owner interact setAccountType function", async () => {
-        await expect(
-            payment.setAccountType(business.address, 1)
-        )
-            .to.emit(
-                payment,
-                "AccountTypeChanged"
-            )
-            .withArgs(
-                business.address,
-                1
-            );
-        
-        expect(
-            await payment.getAccountType(business.address)
-        )
-            .to.eql(1);
-    });
-
     it ("user & business subscribe service", async () => {
         const security = ethers.utils.parseUnits("100", 6);
         const predictAddress = await payment.getPredictAddress(id);
@@ -102,11 +83,9 @@ describe("Payment test", () => {
             );
 
         expect(
-            await payment.getUserAccount(user.address, [usdt.address])
+            await payment.getTokenBalance(user.address, usdt.address)
         )
-            .to.eql(
-                [0, ethers.constants.Zero, [amount]]
-            );
+            .to.eql(amount);
         
         expect(
             await usdt.balanceOf(user.address)
@@ -141,18 +120,14 @@ describe("Payment test", () => {
             );
 
         expect(
-            await payment.getUserAccount(user.address, [usdt.address])
+            await payment.getTokenBalance(user.address, usdt.address)
         )
-            .to.eql(
-                [0, ethers.constants.Zero, [ethers.utils.parseUnits("30", 6)]]
-            );
+            .to.eql(ethers.utils.parseUnits("30", 6));
 
         expect(
-            await payment.getUserAccount(business.address, [usdt.address])
+            await payment.getTokenBalance(business.address, usdt.address)
         )
-            .to.eql(
-                [1, ethers.constants.Zero, [amount]]
-            );
+            .to.eql(amount);
     });
 
     it ("owner interact billing function (B)", async () => {
@@ -182,18 +157,14 @@ describe("Payment test", () => {
             );
         
         expect(
-            await payment.getUserAccount(user.address, [usdt.address])
+            await payment.getTokenBalance(user.address, usdt.address)
         )
-            .to.eql(
-                [0, ethers.constants.Zero, [ethers.constants.Zero]]
-            );
+            .to.eql(ethers.constants.Zero);
 
         expect(
-            await payment.getUserAccount(business.address, [usdt.address])
+            await payment.getTokenBalance(business.address, usdt.address)
         )
-            .to.eql(
-                [1, ethers.constants.Zero, [ethers.utils.parseUnits("60", 6)]]
-            );
+            .to.eql(ethers.utils.parseUnits("60", 6));
     });
 
     it ("user interact depositSecurity function", async () => {
@@ -281,18 +252,14 @@ describe("Payment test", () => {
             );
 
         expect(
-            await payment.getUserAccount(user.address, [usdt.address])
+            await payment.getTokenBalance(user.address, usdt.address)
         )
-            .to.eql(
-                [0, ethers.constants.Zero, [amount]]
-            );
+            .to.eql(amount);
 
         expect(
-            await payment.getUserAccount(business.address, [usdt.address])
+            await payment.getTokenBalance(business.address, usdt.address)
         )
-            .to.eql(
-                [1, ethers.constants.Zero, [ethers.utils.parseUnits("100", 6)]]
-            );
+            .to.eql(ethers.utils.parseUnits("100", 6));
         
         expect(
             await payment.getService(id)
@@ -391,7 +358,7 @@ describe("Payment test", () => {
 
     });
 
-    describe("one-time-payment test", () => {
+    describe("SettlementAssets test", () => {
 
         const key = ethers.utils.formatBytes32String("888");
         const amount = ethers.utils.parseUnits("1", 6);

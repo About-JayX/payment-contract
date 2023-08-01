@@ -14,7 +14,6 @@ contract OrderFacet is Calculator {
     error InvalidToken();
     error InvalidServiceID();
     error AddressIsZero();
-    error AccountTypeLimit();
     error ArrayMismatch();
 
     event SubscribeService(bytes32 indexed id, address buyer, address seller, address token, uint security);
@@ -34,8 +33,7 @@ contract OrderFacet is Calculator {
         if (_id == bytes32(0)) revert InvalidServiceID();
         if (_token == address(0)) revert AddressIsZero();
         if (_buyer == address(0)) revert AddressIsZero();
-        // seller must be busniess, busniess address will not be zero
-        // if (_seller == address(0)) revert AddressIsZero();
+        if (_seller == address(0)) revert AddressIsZero();
         AccessControlStorage.enforceIsOwner();
 
         ITemplate template = ITemplate(Clones.cloneDeterministic(PaymentStorage.layout().template, _id));
@@ -133,7 +131,6 @@ contract OrderFacet is Calculator {
         if (_amount == 0) revert InvalidAmount();
         PaymentStorage.Layout storage layout = PaymentStorage.layout();
         if (!layout.registeredToken[_token]) revert InvalidToken();
-        if (layout.userAccounts[_seller].accountType != AccountType.Business) revert AccountTypeLimit();
 
         Service storage service = layout.subscription[_id];
         service.token = _token;

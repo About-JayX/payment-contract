@@ -9,7 +9,7 @@ const paymentEvents = [
     "WithdrawSecurity",
     "SubscribeService",
     "SubscriptionBilling",
-    "OneTimePayment",
+    "SettlementAssets",
     "TerminateService"
 ]
 

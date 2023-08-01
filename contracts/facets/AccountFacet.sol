@@ -21,19 +21,26 @@ contract AccountFacet {
     event WithdrawBalance(address indexed caller, address indexed token, address indexed to, uint amount);
     event WithdrawSecurity(address indexed caller, address token, address indexed to, uint amount, bytes32 id);
 
-    function getAccountType(address _user) external view returns (AccountType) {
-        return PaymentStorage.layout().userAccounts[_user].accountType;
-    }
-
     function getTokenBalance(address _user, address _token) external view returns (uint) {
         return PaymentStorage.layout().userAccounts[_user].balances[_token];
+    }
+
+    function getTokensBalance(address _user, address[] calldata _tokens) external view returns (uint[] memory) {
+        Account storage account = PaymentStorage.layout().userAccounts[_user];
+        uint len = _tokens.length;
+        uint[] memory tokenBalance = new uint[](len);
+        for (uint i; i < len; i++) {
+            tokenBalance[i] = account.balances[_tokens[i]];
+        }
+        
+        return tokenBalance;
     }
 
     function getUserFeeDiscount(address _user) external view returns (uint) {
         return PaymentStorage.layout().userAccounts[_user].feeDiscount;
     }
 
-    function getUserAccount(address _user, address[] calldata _tokens) external view returns (uint8, uint, uint[] memory) {
+    function getUserAccount(address _user, address[] calldata _tokens) external view returns (uint, uint[] memory) {
         Account storage account = PaymentStorage.layout().userAccounts[_user];
         uint len = _tokens.length;
         uint[] memory tokenBalance = new uint[](len);
@@ -42,7 +49,6 @@ contract AccountFacet {
         }
         
         return (
-            uint8(account.accountType),
             account.feeDiscount,
             tokenBalance
         );

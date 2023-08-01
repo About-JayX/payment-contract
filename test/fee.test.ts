@@ -34,9 +34,6 @@ describe("Service fee test", () => {
         const deposit = ethers.utils.parseUnits("10", 6);
         const predictAddress = await payment.getPredictAddress(id);
 
-        const setAccountType = await payment.setAccountType(business.address, 1);
-        await setAccountType.wait();
-
         const transfer = await usdt.connect(user).transfer(predictAddress, deposit);
         await transfer.wait();
 

@@ -12,9 +12,6 @@ describe("Security test", () => {
         const deposit = ethers.utils.parseUnits('1', 6);
         const predictAddress = await payment.getPredictAddress(id);
 
-        const setAccountType = await payment.setAccountType(business.address, 1);
-        await setAccountType.wait();
-
         const faucet = await usdt.connect(user).faucet(deposit);
         await faucet.wait();
 
@@ -248,38 +245,6 @@ describe("Security test", () => {
                     .to.revertedWithCustomError(
                         payment,
                         "InsufficientBalance"
-                    );
-            });
-
-        });
-
-        describe("setAccountType", () => {
-
-            it("Permission check", async () => {
-                const { payment, user } = await loadFixture(deployFixture);
-
-                await expect(
-                    payment.connect(user).setAccountType(user.address, 1)
-                )
-                    .to.revertedWithCustomError(
-                        payment,
-                        "NotRoleAuthorizedError"
-                    )
-                    .withArgs(
-                        ethers.constants.HashZero,
-                        user.address
-                    );
-            });
-
-            it("Args check", async () => {
-                const { payment } = await loadFixture(deployFixture);
-
-                await expect(
-                    payment.setAccountType(ethers.constants.AddressZero, 1)
-                )
-                    .to.revertedWithCustomError(
-                        payment,
-                        "AddressIsZero"
                     );
             });
 
@@ -599,9 +564,6 @@ describe("Security test", () => {
                 const deposit = ethers.utils.parseUnits('1', 6);
                 const predictAddress = await payment.getPredictAddress(id);
 
-                const setAccountType = await payment.setAccountType(business.address, 1);
-                await setAccountType.wait();
-
                 const faucet = await usdt.connect(user).faucet(deposit);
                 await faucet.wait();
 
@@ -653,25 +615,19 @@ describe("Security test", () => {
                     );
 
                 await expect(
-                    payment.subscribe(id, usdt.address, user.address, business.address)
+                    payment.subscribe(id, usdt.address, business.address, ethers.constants.AddressZero)
                 )
                     .to.revertedWithCustomError(
                         payment,
-                        "InvalidAmount"
+                        "AddressIsZero"
                     );
-
-                const faucet = await usdt.connect(user).faucet(deposit);
-                await faucet.wait();
-
-                const transfer = await usdt.connect(user).transfer(predictAddress, deposit);
-                await transfer.wait();
 
                 await expect(
                     payment.subscribe(id, usdt.address, user.address, business.address)
                 )
                     .to.revertedWithCustomError(
                         payment,
-                        "AccountTypeLimit"
+                        "InvalidAmount"
                     );
             });
 

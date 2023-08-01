@@ -16,7 +16,6 @@ interface IPayment is IAccessControl, IDiamondCut {
     error InvalidServiceID();
     error UnauthService();
     error ArrayMismatch();
-    error AccountTypeLimit();
     error ServiceTerminated();
     error InsufficientBalance();
     error NotRoleAuthorizedError(bytes32, address user);
@@ -30,20 +29,17 @@ interface IPayment is IAccessControl, IDiamondCut {
     event WithdrawBalance(address indexed caller, address indexed token, address indexed to, uint amount);
     event WithdrawSecurity(address indexed caller, address token, address indexed to, uint amount, bytes32 id);
     event WithdrawProtocolIncome(address indexed caller, address token, address to, uint amount);
-    event AccountTypeChanged(address indexed user, uint indexed accountType);
     event SubscribeService(bytes32 indexed id, address buyer, address seller, address token, uint security);
     event SettlementAssets(bytes32 indexed id, address payer, address receiver, address token, uint amount, uint fee);
     event SubscriptionBilling(bytes32[] ids, uint[] amounts, uint[] fees);
     event TerminateService(bytes32 indexed id, address indexed caller, address buyer, address seller, address token, uint amount, uint remaining, uint fee);
     
     // AccountFacet
-    function getAccountType(address _user) external view returns (AccountType);
-
     function getTokenBalance(address _user, address _token) external view returns (uint);
 
-    function getUserFeeDiscount(address _user) external view returns (uint);
+    function getTokensBalance(address _user, address[] calldata _tokens) external view returns (uint[] memory);
 
-    function getUserAccount(address _user, address[] calldata _tokens) external view returns (uint8, uint, uint[] memory);
+    function getUserFeeDiscount(address _user) external view returns (uint);
 
     function getService(bytes32 _id) external view returns (Service memory);
 
@@ -79,8 +75,6 @@ interface IPayment is IAccessControl, IDiamondCut {
     function setUserFeeDiscount(address _user, uint _discount) external;
 
     function withdrawProtocolIncome(address _token, address _to, uint _amount) external;
-
-    function setAccountType(address _user, AccountType _type) external;
 
     function terminateByBusiness(bytes32 _id, uint _amount) external;
 
