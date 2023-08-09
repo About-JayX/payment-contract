@@ -23,7 +23,7 @@ task("deploy-erc20", "Deploys the mock usdt contract")
         if (args.save) {
             let addresses = get_contract_address();
             if (!addresses[network.name]) addresses[network.name] = {};
-            addresses[network.name][args.symbol] = erc20.address;
+            addresses[network.name][args.symbol] = erc20.address.toLowerCase();
             save_contract_address(addresses);
         }
 

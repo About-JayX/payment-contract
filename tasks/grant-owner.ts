@@ -3,14 +3,21 @@ import { task, types } from "hardhat/config";
 import { get_contract_address } from "../scripts/common";
 
 task("grant-owner", "")
+    .addOptionalParam("name", "", "", types.string)
     .addOptionalParam("address", "", "", types.string)
     .setAction(async (args) => {
+        if (args.name === "") {
+            console.log(`❌ No '--name' args`);
+            return;
+        }
+        const name = args.name;
+
         console.log(`\n🌐 Network: ${network.name}`);
         
         let addresses = get_contract_address();
-        if (!addresses[network.name] || !addresses[network.name]["Payment"]) return;
+        if (!addresses[name] || !addresses[name]["Payment"]) return;
 
-        await grantOwner(addresses[network.name]["Payment"], args.address);
+        await grantOwner(addresses[name]["Payment"], args.address);
     })
 
 const grantOwner = async (addr: string, user: string) => {

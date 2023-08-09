@@ -4,6 +4,13 @@ import { FacetCutAction, getSelectors } from "../scripts/libraries/diamond";
 import { get_contract_address, save_contract_address } from "../scripts/common";
 
 const main = async (args: any) => {
+    if (args.name === "") {
+        console.log(`❌ No '--name' args`);
+        return;
+    }
+
+    const name = args.name;
+
     console.log(`\n🌐 Deploying payment contract to ${network.name}`);
 
     console.log(`\n💻 Compiling contract...\n`);
@@ -53,7 +60,7 @@ const main = async (args: any) => {
         const facet = await factory.deploy();
         await facet.deployed();
         console.log(`📦 ${f} deployed: ${facet.address}`);
-        faucetAddresses[f] = facet.address;
+        faucetAddresses[f] = facet.address.toLowerCase();
         cut.push({
             facetAddress: facet.address,
             action: FacetCutAction.Add,
@@ -75,10 +82,10 @@ const main = async (args: any) => {
     }
 
     if (args.save) {
-        if (!contractAddresses[network.name]) contractAddresses[network.name] = {}
-        contractAddresses[network.name]["Payment"] = diamond.address;
-        contractAddresses[network.name]["Template"] = template.address;
-        contractAddresses[network.name]["Facets"] = faucetAddresses;
+        if (!contractAddresses[name]) contractAddresses[name] = {}
+        contractAddresses[name]["Payment"] = diamond.address.toLowerCase();
+        contractAddresses[name]["Template"] = template.address.toLowerCase();
+        contractAddresses[name]["Facets"] = faucetAddresses;
         save_contract_address(contractAddresses);
     }
 
@@ -112,9 +119,9 @@ const main = async (args: any) => {
                 address: diamondInit.address
             });
 
-            await run("verify:verify", {
-                address: template.address
-            });
+            // await run("verify:verify", {
+            //     address: template.address
+            // });
 
             for (const f of cut) {
                 await run("verify:verify", {
@@ -139,5 +146,6 @@ const main = async (args: any) => {
 task("deploy-payment", "")
     .addOptionalParam("verify", "Set to true to verify contract", false, types.boolean)
     .addOptionalParam("save", "", true, types.boolean)
+    .addOptionalParam("name", "", "", types.string)
     .setAction(main);
 
