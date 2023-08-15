@@ -5,10 +5,9 @@ import "@openzeppelin/contracts/proxy/Clones.sol";
 import { PaymentStorage } from "../storage/PaymentStorage.sol";
 import { AccessControlStorage } from "../storage/AccessControlStorage.sol";
 import { ITemplate } from "../interfaces/ITemplate.sol";
-import { Calculator } from  "../internals/Calculator.sol";
 import "../libraries/Structs.sol";
 
-contract OrderFacet is Calculator {
+contract OrderFacet {
 
     error InvalidAmount();
     error InvalidToken();
@@ -26,7 +25,7 @@ contract OrderFacet is Calculator {
 
     function estimateServiceFee(uint _amount) external view returns (uint) {
         if (_amount == 0) return 0;
-        return _getServiceFee(msg.sender, _amount);
+        return PaymentStorage.calculateServiceFee(msg.sender, _amount);
     }
 
     function subscribe(bytes32 _id, address _token, address _buyer, address _seller) external {
@@ -34,7 +33,7 @@ contract OrderFacet is Calculator {
         if (_token == address(0)) revert AddressIsZero();
         if (_buyer == address(0)) revert AddressIsZero();
         if (_seller == address(0)) revert AddressIsZero();
-        AccessControlStorage.enforceIsOwner();
+        AccessControlStorage.enforceIsRole(AccessControlStorage.MANAGER_ROLE);
 
         ITemplate template = ITemplate(Clones.cloneDeterministic(PaymentStorage.layout().template, _id));
         uint amount = template.withdrawToken(_token, address(this));
@@ -46,12 +45,13 @@ contract OrderFacet is Calculator {
         if (_token == address(0)) revert AddressIsZero();
         if (_payer == address(0)) revert AddressIsZero();
         if (_receiver == address(0)) revert AddressIsZero();
-        AccessControlStorage.enforceIsOwner();
+        AccessControlStorage.enforceIsRole(AccessControlStorage.MANAGER_ROLE);
+        
         PaymentStorage.Layout storage layout = PaymentStorage.layout();
 
         ITemplate template = ITemplate(Clones.cloneDeterministic(layout.template, _id));
         uint amount = template.withdrawToken(_token, address(this));
-        uint fee = _getServiceFee(_receiver, amount);
+        uint fee = PaymentStorage.calculateServiceFee(_receiver, amount);
 
         unchecked {
             layout.userAccounts[_receiver].balances[_token] += (amount - fee);
@@ -65,7 +65,7 @@ contract OrderFacet is Calculator {
         bytes32[] calldata _ids,
         uint[] calldata _amounts
     ) external {
-        AccessControlStorage.enforceIsOwner();
+        AccessControlStorage.enforceIsRole(AccessControlStorage.MANAGER_ROLE);
 
         uint len = _ids.length;
         if (len != _amounts.length) revert ArrayMismatch();
@@ -90,7 +90,7 @@ contract OrderFacet is Calculator {
                 address seller = service.seller;
                 uint amount = _amounts[i];
                 if (amount == 0) revert InvalidAmount();
-                uint fee = _getServiceFee(seller, amount);
+                uint fee = PaymentStorage.calculateServiceFee(seller, amount);
 
                 Account storage buyerAccount = layout.userAccounts[service.buyer];
                 userBalance = buyerAccount.balances[token];

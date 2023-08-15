@@ -5,10 +5,9 @@ pragma solidity ^0.8.18;
 import { IERC20 } from "@openzeppelin/contracts/token/ERC20/IERC20.sol";
 import { PaymentStorage } from "../storage/PaymentStorage.sol";
 import { AccessControlStorage } from "../storage/AccessControlStorage.sol";
-import { Calculator } from  "../internals/Calculator.sol";
 import "../libraries/Structs.sol";
 
-contract ManagerFacet is Calculator {
+contract ManagerFacet {
 
     error AddressIsZero();
     error InvalidAmount();
@@ -68,7 +67,7 @@ contract ManagerFacet is Calculator {
 
     function setBaseFee(uint _feeRatio) external {
         if (_feeRatio > 100000) revert InvalidBaseFee();
-        AccessControlStorage.enforceIsOwner();
+        AccessControlStorage.enforceIsRole(AccessControlStorage.MANAGER_ROLE);
 
         PaymentStorage.layout().baseFee = _feeRatio;
         emit BaseFeeChanged(_feeRatio);
@@ -77,7 +76,7 @@ contract ManagerFacet is Calculator {
     function setUserFeeDiscount(address _user, uint _discount) external {
         if (_user == address(0)) revert AddressIsZero();
         if (_discount > 100) revert InvalidFeeDiscount();
-        AccessControlStorage.enforceIsOwner();
+        AccessControlStorage.enforceIsRole(AccessControlStorage.MANAGER_ROLE);
 
         PaymentStorage.layout().userAccounts[_user].feeDiscount = _discount;
         emit FeeDiscountChanged(_user, _discount);
@@ -103,7 +102,7 @@ contract ManagerFacet is Calculator {
         _terminate(_id, _amount, false);
     }
 
-    function terminateByOwner(bytes32 _id, uint _amount) external {
+    function terminateByManager(bytes32 _id, uint _amount) external {
         _terminate(_id, _amount, true);
     }
 
@@ -120,7 +119,7 @@ contract ManagerFacet is Calculator {
         if (service.terminated) revert ServiceTerminated();
 
         if (_force) {
-            AccessControlStorage.enforceIsOwner();
+            AccessControlStorage.enforceIsRole(AccessControlStorage.MANAGER_ROLE);
         } else {
             if (service.seller != msg.sender) revert UnauthService();
         }
@@ -139,7 +138,7 @@ contract ManagerFacet is Calculator {
                 service.security = 0;
             } else {
                 remaining = deposit - _amount;
-                fee = _getServiceFee(service.seller, _amount);
+                fee = PaymentStorage.calculateServiceFee(service.seller, _amount);
                 layout.userAccounts[service.buyer].balances[token] += remaining;
                 layout.userAccounts[service.seller].balances[token] += (_amount - fee);
                 layout.protocolIncome[token] += fee;

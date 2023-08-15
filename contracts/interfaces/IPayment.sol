@@ -78,7 +78,7 @@ interface IPayment is IAccessControl, IDiamondCut {
 
     function terminateByBusiness(bytes32 _id, uint _amount) external;
 
-    function terminateByOwner(bytes32 _id, uint _amount) external;
+    function terminateByManager(bytes32 _id, uint _amount) external;
 
     // OrderFacet
     function getPredictAddress(bytes32 _id) external view returns (address);

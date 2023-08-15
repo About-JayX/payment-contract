@@ -25,4 +25,19 @@ library PaymentStorage {
             l.slot := slot
         }
     }
+
+    function calculateServiceFee(address _user, uint _amount) internal view returns (uint) {
+        Layout storage data = layout();
+        uint baseFee = data.baseFee;
+        if (baseFee == 0) return 0;
+        unchecked {
+            uint discount = data.userAccounts[_user].feeDiscount;
+
+            if (discount == 0) {
+                return _amount * baseFee / 100_000;
+            }
+
+            return _amount * baseFee * discount / 10_000_000;
+        }
+    }
 }

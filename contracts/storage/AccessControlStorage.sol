@@ -20,6 +20,7 @@ library AccessControlStorage {
     }
 
     bytes32 internal constant DEFAULT_ADMIN_ROLE = 0x00;
+    bytes32 internal constant MANAGER_ROLE = keccak256('contracts.role.0xManager');
 
     bytes32 internal constant STORAGE_SLOT = keccak256('contracts.storage.AccessControl');
 
