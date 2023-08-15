@@ -1154,7 +1154,7 @@ export const paymentABI = [
                 "type": "uint256"
             }
         ],
-        "name": "terminateByOwner",
+        "name": "terminateByManager",
         "outputs": [],
         "stateMutability": "nonpayable",
         "type": "function"
