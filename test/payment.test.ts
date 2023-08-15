@@ -8,6 +8,7 @@ let usdt: MockERC20;
 let payment: IPayment;
 
 let owner: SignerWithAddress;
+let manager: SignerWithAddress;
 let user: SignerWithAddress;
 let business: SignerWithAddress;
 
@@ -21,6 +22,7 @@ describe("Payment test", () => {
         usdt = result["usdt"];
         payment = result["payment"];
         owner = result["owner"];
+        manager = result["manager"];
         user = result["user"];
         business = result["business"];
 
@@ -43,7 +45,7 @@ describe("Payment test", () => {
         await transfer.wait();
 
         await expect(
-            payment.subscribe(id, usdt.address, user.address, business.address)
+            payment.connect(manager).subscribe(id, usdt.address, user.address, business.address)
         )
             .to.emit(
                 payment,
@@ -97,7 +99,7 @@ describe("Payment test", () => {
         const amount = ethers.utils.parseUnits("20", 6);
 
         await expect(
-            payment.billing(
+            payment.connect(manager).billing(
                 [id],
                 [amount]
             )
@@ -134,7 +136,7 @@ describe("Payment test", () => {
         const amount = ethers.utils.parseUnits("40", 6);
 
         await expect(
-            payment.billing(
+            payment.connect(manager).billing(
                 [id],
                 [amount]
             )
@@ -300,7 +302,7 @@ describe("Payment test", () => {
             .to.eql(balance.add(amount));
     });
 
-    describe("Owner terminate test", () => {
+    describe("Manager terminate test", () => {
 
         const key = ethers.utils.formatBytes32String("abc");
         const deposit = ethers.utils.parseUnits("100", 6);
@@ -311,13 +313,13 @@ describe("Payment test", () => {
             const transfer = await usdt.transfer(predictAddress, deposit);
             await transfer.wait();
     
-            const execute = await payment.subscribe(key, usdt.address, owner.address, business.address);
+            const execute = await payment.connect(manager).subscribe(key, usdt.address, owner.address, business.address);
             await execute.wait();
         });
 
-        it ("owner interact terminateByOwner function", async () => {
+        it ("manager interact terminateByManager function", async () => {
             await expect(
-                payment.terminateByOwner(key, deposit)
+                payment.connect(manager).terminateByManager(key, deposit)
             )
                 .to.emit(
                     payment,
@@ -325,7 +327,7 @@ describe("Payment test", () => {
                 )
                 .withArgs(
                     key,
-                    owner.address,
+                    manager.address,
                     owner.address,
                     business.address,
                     usdt.address,
@@ -374,7 +376,7 @@ describe("Payment test", () => {
             const balance = await payment.getTokenBalance(business.address, usdt.address);
             
             await expect(
-                payment.settle(key, usdt.address, owner.address, business.address)
+                payment.connect(manager).settle(key, usdt.address, owner.address, business.address)
             )
                 .to.emit(
                     payment,

@@ -14,21 +14,21 @@ describe("Service fee test", () => {
     }
 
     const feeFixture = async () => {
-        const { payment, usdt, owner, user, business } = await loadFixture(deployFixture);
+        const { payment, usdt, owner, manager,user, business } = await loadFixture(deployFixture);
 
         await faucet(usdt, owner);
         await faucet(usdt, user);
         await faucet(usdt, business);
 
         const feeRatio = ethers.BigNumber.from(feeRatioConvert(1));
-        const setBaseFee = await payment.setBaseFee(feeRatio);
+        const setBaseFee = await payment.connect(manager).setBaseFee(feeRatio);
         await setBaseFee.wait();
 
-        return { payment, usdt, owner, user, business, feeRatio };
+        return { payment, usdt, owner, manager, user, business, feeRatio };
     }
 
     const subscribeFixture = async () => {
-        const { payment, usdt, owner, user, business, feeRatio } = await loadFixture(feeFixture);
+        const { payment, usdt, owner, manager, user, business, feeRatio } = await loadFixture(feeFixture);
 
         const id = ethers.utils.formatBytes32String("subscribe-1");
         const deposit = ethers.utils.parseUnits("10", 6);
@@ -37,7 +37,7 @@ describe("Service fee test", () => {
         const transfer = await usdt.connect(user).transfer(predictAddress, deposit);
         await transfer.wait();
 
-        const subscribe = await payment.subscribe(id, usdt.address, user.address, business.address);
+        const subscribe = await payment.connect(manager).subscribe(id, usdt.address, user.address, business.address);
         await subscribe.wait();
 
         const amount = ethers.utils.parseUnits("80", 6);
@@ -46,15 +46,15 @@ describe("Service fee test", () => {
         const depositBalance = await payment.connect(user).depositBalance(usdt.address, amount);
         await depositBalance.wait();
 
-        return { payment, usdt, owner, user, business, id, deposit, feeRatio };
+        return { payment, usdt, owner, manager, user, business, id, deposit, feeRatio };
     }
 
     it("setBaseFee function test", async () => {
-        const { payment } = await loadFixture(deployFixture);
+        const { payment, manager } = await loadFixture(deployFixture);
 
         const fee = ethers.BigNumber.from(feeRatioConvert(0.1));
         await expect(
-            payment.setBaseFee(fee)
+            payment.connect(manager).setBaseFee(fee)
         )
             .to.emit(
                 payment,
@@ -73,11 +73,11 @@ describe("Service fee test", () => {
     });
 
     it("setUserFeeDiscount function test", async () => {
-        const { payment, user } = await loadFixture(deployFixture);
+        const { payment, manager, user } = await loadFixture(deployFixture);
 
         const discount = ethers.BigNumber.from(discountConvert(8));
         await expect(
-            payment.setUserFeeDiscount(user.address, discount)
+            payment.connect(manager).setUserFeeDiscount(user.address, discount)
         )
             .to.emit(
                 payment,
@@ -97,7 +97,7 @@ describe("Service fee test", () => {
     });
 
     it("withdrawProtocolIncome function test", async () => {
-        const { payment, usdt, owner, user, business, feeRatio } = await loadFixture(feeFixture);
+        const { payment, usdt, owner, manager, user, business, feeRatio } = await loadFixture(feeFixture);
 
         const id = ethers.utils.formatBytes32String("one-time-payment-1");
         const predictAddress = await payment.getPredictAddress(id);
@@ -108,7 +108,7 @@ describe("Service fee test", () => {
         await transfer.wait();
 
         await expect(
-            payment.settle(
+            payment.connect(manager).settle(
                 id,
                 usdt.address,
                 owner.address,
@@ -151,7 +151,7 @@ describe("Service fee test", () => {
     describe("One-Time-Payment fee test", () => {
 
         it("settle function test", async () => {
-            const { payment, usdt, business, feeRatio } = await loadFixture(feeFixture);
+            const { payment, usdt, manager, business, feeRatio } = await loadFixture(feeFixture);
 
             const id = ethers.utils.formatBytes32String("one-time-payment-1");
             const predictAddress = await payment.getPredictAddress(id);
@@ -162,7 +162,7 @@ describe("Service fee test", () => {
             await transfer.wait();
 
             await expect(
-                payment.settle(
+                payment.connect(manager).settle(
                     id,
                     usdt.address,
                     business.address,
@@ -196,7 +196,7 @@ describe("Service fee test", () => {
         });
 
         it("settle function test [fee discount]", async () => {
-            const { payment, usdt, business, feeRatio } = await loadFixture(feeFixture);
+            const { payment, usdt, manager, business, feeRatio } = await loadFixture(feeFixture);
 
             const id = ethers.utils.formatBytes32String("one-time-payment-1");
             const predictAddress = await payment.getPredictAddress(id);
@@ -204,14 +204,14 @@ describe("Service fee test", () => {
             const discount = ethers.BigNumber.from(discountConvert(8.8));
             const fee = amount.mul(feeRatio).mul(discount).div(10_000_000);
 
-            const setUserFeeDiscount = await payment.setUserFeeDiscount(business.address, discount);
+            const setUserFeeDiscount = await payment.connect(manager).setUserFeeDiscount(business.address, discount);
             await setUserFeeDiscount.wait();
 
             const transfer = await usdt.transfer(predictAddress, amount);
             await transfer.wait();
 
             await expect(
-                payment.settle(
+                payment.connect(manager).settle(
                     id,
                     usdt.address,
                     business.address,
@@ -249,13 +249,13 @@ describe("Service fee test", () => {
     describe("Subscribe fee test", () => {
 
         it("billing function test", async () => {
-            const { payment, usdt, id, business, feeRatio } = await loadFixture(subscribeFixture);
+            const { payment, usdt, id, manager, business, feeRatio } = await loadFixture(subscribeFixture);
 
             const amount = ethers.utils.parseUnits("20", 6);
             const fee = amount.mul(feeRatio).div(100_000);
 
             await expect(
-                payment.billing(
+                payment.connect(manager).billing(
                     [id],
                     [amount]
                 )
@@ -284,17 +284,17 @@ describe("Service fee test", () => {
         });
 
         it("billing function test [fee discount]", async () => {
-            const { payment, usdt, id, business, feeRatio } = await loadFixture(subscribeFixture);
+            const { payment, usdt, id, manager, business, feeRatio } = await loadFixture(subscribeFixture);
 
             const amount = ethers.utils.parseUnits("20", 6);
             const discount = ethers.BigNumber.from(discountConvert(9.5));
             const fee = amount.mul(feeRatio).mul(discount).div(10_000_000);
 
-            const setUserFeeDiscount = await payment.setUserFeeDiscount(business.address, discount);
+            const setUserFeeDiscount = await payment.connect(manager).setUserFeeDiscount(business.address, discount);
             await setUserFeeDiscount.wait();
 
             await expect(
-                payment.billing(
+                payment.connect(manager).billing(
                     [id],
                     [amount]
                 )
@@ -326,7 +326,7 @@ describe("Service fee test", () => {
     describe("Terminate fee test", () => {
 
         it("terminateByBusiness function test", async () => {
-            const { payment, usdt, id, user, business, feeRatio, deposit } = await loadFixture(subscribeFixture);
+            const { payment, usdt, id, business, user, feeRatio, deposit } = await loadFixture(subscribeFixture);
 
             const amount = deposit.div(2);
             const fee = amount.mul(feeRatio).div(100_000);
@@ -371,13 +371,13 @@ describe("Service fee test", () => {
         });
 
         it("terminateByBusiness function test [fee discount]", async () => {
-            const { payment, usdt, id, user, business, feeRatio, deposit } = await loadFixture(subscribeFixture);
+            const { payment, usdt, id, manager, user, business, feeRatio, deposit } = await loadFixture(subscribeFixture);
 
             const amount = deposit.div(2);
             const discount = ethers.BigNumber.from(discountConvert(7.5));
             const fee = amount.mul(feeRatio).mul(discount).div(10_000_000);
 
-            const setUserFeeDiscount = await payment.setUserFeeDiscount(business.address, discount);
+            const setUserFeeDiscount = await payment.connect(manager).setUserFeeDiscount(business.address, discount);
             await setUserFeeDiscount.wait();
 
             const balance = await payment.getTokenBalance(user.address, usdt.address);
@@ -419,8 +419,8 @@ describe("Service fee test", () => {
                 .to.eql(fee);
         });
 
-        it("terminateByOwner function test", async () => {
-            const { payment, usdt, id, owner, user, business, feeRatio, deposit } = await loadFixture(subscribeFixture);
+        it("terminateByManager function test", async () => {
+            const { payment, usdt, id, manager, user, business, feeRatio, deposit } = await loadFixture(subscribeFixture);
 
             const amount = deposit.div(2);
             const fee = amount.mul(feeRatio).div(100_000);
@@ -428,7 +428,7 @@ describe("Service fee test", () => {
             const balance = await payment.getTokenBalance(user.address, usdt.address);
 
             await expect(
-                payment.terminateByOwner(id, amount)
+                payment.connect(manager).terminateByManager(id, amount)
             )
                 .to.emit(
                     payment,
@@ -436,7 +436,7 @@ describe("Service fee test", () => {
                 )
                 .withArgs(
                     id,
-                    owner.address,
+                    manager.address,
                     user.address,
                     business.address,
                     usdt.address,
@@ -464,20 +464,20 @@ describe("Service fee test", () => {
                 .to.eql(fee);
         });
 
-        it("terminateByOwner function test [fee discount]", async () => {
-            const { payment, usdt, id, owner, user, business, feeRatio, deposit } = await loadFixture(subscribeFixture);
+        it("terminateByManager function test [fee discount]", async () => {
+            const { payment, usdt, id, manager, user, business, feeRatio, deposit } = await loadFixture(subscribeFixture);
 
             const amount = deposit.div(2);
             const discount = ethers.BigNumber.from(discountConvert(9.9));
             const fee = amount.mul(feeRatio).mul(discount).div(10_000_000);
 
-            const setUserFeeDiscount = await payment.setUserFeeDiscount(business.address, discount);
+            const setUserFeeDiscount = await payment.connect(manager).setUserFeeDiscount(business.address, discount);
             await setUserFeeDiscount.wait();
 
             const balance = await payment.getTokenBalance(user.address, usdt.address);
 
             await expect(
-                payment.terminateByOwner(id, amount)
+                payment.connect(manager).terminateByManager(id, amount)
             )
                 .to.emit(
                     payment,
@@ -485,7 +485,7 @@ describe("Service fee test", () => {
                 )
                 .withArgs(
                     id,
-                    owner.address,
+                    manager.address,
                     user.address,
                     business.address,
                     usdt.address,

@@ -2,7 +2,7 @@ import { ethers } from "hardhat";
 import { FacetCutAction, getSelectors } from "../scripts/libraries/diamond";
 
 export const deployFixture = async () => {
-    const [owner, user, business] = await ethers.getSigners();
+    const [owner, manager, user, business] = await ethers.getSigners();
 
     const usdtFactory = await ethers.getContractFactory("MockERC20");
     const usdt = await usdtFactory.deploy("Tether USDT", "USDT");
@@ -49,11 +49,15 @@ export const deployFixture = async () => {
     const tx = await dc.diamondCut(cut, diamondInit.address, funcCall);
     await tx.wait();
 
+    const role = await ethers.getContractAt("RolesFacet", diamond.address);
+    const grant = await role.grantRole(ethers.utils.id("contracts.role.0xManager"), manager.address);
+    await grant.wait();
+
     const payment = await ethers.getContractAt("IPayment", diamond.address);
     const registerToken = await payment.registerToken(usdt.address);
     await registerToken.wait();
     const setTemplate = await payment.setTemplateAddress(template.address);
     await setTemplate.wait();
 
-    return { usdt, payment, owner, user, business }
+    return { usdt, payment, owner, manager, user, business }
 }

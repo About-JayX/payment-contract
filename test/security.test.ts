@@ -6,7 +6,7 @@ import { deployFixture } from "./common";
 describe("Security test", () => {
 
     const subscribeFixture = async () => {
-        const { payment, usdt, owner, user, business } = await loadFixture(deployFixture);
+        const { payment, usdt, owner, manager, user, business } = await loadFixture(deployFixture);
 
         const id = ethers.utils.formatBytes32String("123");
         const deposit = ethers.utils.parseUnits('1', 6);
@@ -18,10 +18,10 @@ describe("Security test", () => {
         const transfer = await usdt.connect(user).transfer(predictAddress, deposit);
         await transfer.wait();
 
-        const subscribe = await payment.subscribe(id, usdt.address, user.address, business.address);
+        const subscribe = await payment.connect(manager).subscribe(id, usdt.address, user.address, business.address);
         await subscribe.wait();
 
-        return { payment, usdt, owner, user, business, id, deposit }
+        return { payment, usdt, owner, manager, user, business, id, deposit }
     }
 
     describe("ManagerFacet functions", () => {
@@ -135,7 +135,7 @@ describe("Security test", () => {
                         "NotRoleAuthorizedError"
                     )
                     .withArgs(
-                        ethers.constants.HashZero,
+                        ethers.utils.id("contracts.role.0xManager"),
                         user.address
                     );
             });
@@ -167,7 +167,7 @@ describe("Security test", () => {
                         "NotRoleAuthorizedError"
                     )
                     .withArgs(
-                        ethers.constants.HashZero,
+                        ethers.utils.id("contracts.role.0xManager"),
                         user.address
                     );
             });
@@ -279,9 +279,9 @@ describe("Security test", () => {
             });
 
             it("Terminated check", async () => {
-                const { payment, id, deposit } = await loadFixture(subscribeFixture);
+                const { payment, manager, id, deposit } = await loadFixture(subscribeFixture);
 
-                const tx = await payment.terminateByOwner(id, deposit);
+                const tx = await payment.connect(manager).terminateByManager(id, deposit);
                 await tx.wait();
 
                 await expect(
@@ -307,13 +307,13 @@ describe("Security test", () => {
 
         });
 
-        describe("terminateByOwner", () => {
+        describe("terminateByManager", () => {
 
             it("Permission check", async () => {
                 const { payment, user, id, deposit } = await loadFixture(subscribeFixture);
 
                 await expect(
-                    payment.connect(user).terminateByOwner(
+                    payment.connect(user).terminateByManager(
                         id, deposit
                     )
                 )
@@ -322,7 +322,7 @@ describe("Security test", () => {
                         "NotRoleAuthorizedError"
                     )
                     .withArgs(
-                        ethers.constants.HashZero,
+                        ethers.utils.id("contracts.role.0xManager"),
                         user.address
                     );
             });
@@ -331,7 +331,7 @@ describe("Security test", () => {
                 const { payment, deposit } = await loadFixture(subscribeFixture);
 
                 await expect(
-                    payment.terminateByOwner(ethers.constants.HashZero, deposit)
+                    payment.terminateByManager(ethers.constants.HashZero, deposit)
                 )
                     .to.revertedWithCustomError(
                         payment,
@@ -340,9 +340,9 @@ describe("Security test", () => {
             });
 
             it("Terminated check", async () => {
-                const { payment, id, deposit } = await loadFixture(subscribeFixture);
+                const { payment, manager, id, deposit } = await loadFixture(subscribeFixture);
 
-                const tx = await payment.terminateByOwner(id, deposit);
+                const tx = await payment.connect(manager).terminateByManager(id, deposit);
                 await tx.wait();
 
                 await expect(
@@ -355,10 +355,10 @@ describe("Security test", () => {
             });
 
             it("Overflow check", async () => {
-                const { payment, id, deposit } = await loadFixture(subscribeFixture);
+                const { payment, manager, id, deposit } = await loadFixture(subscribeFixture);
 
                 await expect(
-                    payment.terminateByOwner(id, deposit.mul(2))
+                    payment.connect(manager).terminateByManager(id, deposit.mul(2))
                 )
                     .to.revertedWithCustomError(
                         payment,
@@ -420,9 +420,9 @@ describe("Security test", () => {
             });
 
             it("Terminated check", async () => {
-                const { payment, id, deposit } = await loadFixture(subscribeFixture);
+                const { payment, manager, id, deposit } = await loadFixture(subscribeFixture);
 
-                const tx = await payment.terminateByOwner(id, deposit);
+                const tx = await payment.connect(manager).terminateByManager(id, deposit);
                 await tx.wait();
 
                 await expect(
@@ -523,9 +523,9 @@ describe("Security test", () => {
             });
 
             it("Terminated check", async () => {
-                const { payment, user, id, deposit } = await loadFixture(subscribeFixture);
+                const { payment, manager, user, id, deposit } = await loadFixture(subscribeFixture);
 
-                const tx = await payment.terminateByOwner(id, deposit);
+                const tx = await payment.connect(manager).terminateByManager(id, deposit);
                 await tx.wait();
 
                 await expect(
@@ -578,20 +578,18 @@ describe("Security test", () => {
                         "NotRoleAuthorizedError"
                     )
                     .withArgs(
-                        ethers.constants.HashZero,
+                        ethers.utils.id("contracts.role.0xManager"),
                         user.address
                     );
             });
 
             it("Args check", async () => {
-                const { payment, usdt, user, business } = await loadFixture(deployFixture);
+                const { payment, usdt, manager, user, business } = await loadFixture(deployFixture);
 
                 const id = ethers.utils.formatBytes32String("test");
-                const deposit = ethers.utils.parseUnits('1', 6);
-                const predictAddress = await payment.getPredictAddress(id);
 
                 await expect(
-                    payment.subscribe(ethers.constants.HashZero, usdt.address, user.address, business.address)
+                    payment.connect(manager).subscribe(ethers.constants.HashZero, usdt.address, user.address, business.address)
                 )
                     .to.revertedWithCustomError(
                         payment,
@@ -599,7 +597,7 @@ describe("Security test", () => {
                     );
 
                 await expect(
-                    payment.subscribe(id, ethers.constants.AddressZero, user.address, business.address)
+                    payment.connect(manager).subscribe(id, ethers.constants.AddressZero, user.address, business.address)
                 )
                     .to.revertedWithCustomError(
                         payment,
@@ -607,7 +605,7 @@ describe("Security test", () => {
                     );
 
                 await expect(
-                    payment.subscribe(id, usdt.address, ethers.constants.AddressZero, business.address)
+                    payment.connect(manager).subscribe(id, usdt.address, ethers.constants.AddressZero, business.address)
                 )
                     .to.revertedWithCustomError(
                         payment,
@@ -615,7 +613,7 @@ describe("Security test", () => {
                     );
 
                 await expect(
-                    payment.subscribe(id, usdt.address, business.address, ethers.constants.AddressZero)
+                    payment.connect(manager).subscribe(id, usdt.address, business.address, ethers.constants.AddressZero)
                 )
                     .to.revertedWithCustomError(
                         payment,
@@ -623,7 +621,7 @@ describe("Security test", () => {
                     );
 
                 await expect(
-                    payment.subscribe(id, usdt.address, user.address, business.address)
+                    payment.connect(manager).subscribe(id, usdt.address, user.address, business.address)
                 )
                     .to.revertedWithCustomError(
                         payment,
@@ -632,7 +630,7 @@ describe("Security test", () => {
             });
 
             it("Token check", async () => {
-                const { payment, usdt, user, business } = await loadFixture(deployFixture);
+                const { payment, manager, user, business } = await loadFixture(deployFixture);
 
                 const id = ethers.utils.formatBytes32String("test");
                 const deposit = ethers.utils.parseUnits('1', 6);
@@ -649,7 +647,7 @@ describe("Security test", () => {
                 await transfer.wait();
 
                 await expect(
-                    payment.subscribe(id, usdc.address, user.address, business.address)
+                    payment.connect(manager).subscribe(id, usdc.address, user.address, business.address)
                 )
                     .to.revertedWithCustomError(
                         payment,
@@ -674,18 +672,18 @@ describe("Security test", () => {
                         "NotRoleAuthorizedError"
                     )
                     .withArgs(
-                        ethers.constants.HashZero,
+                        ethers.utils.id("contracts.role.0xManager"),
                         business.address
                     );
             });
 
             it("Args check", async () => {
-                const { payment, usdt, user } = await loadFixture(deployFixture);
+                const { payment, usdt, manager, user } = await loadFixture(deployFixture);
 
                 const id = ethers.utils.formatBytes32String("test");
 
                 await expect(
-                    payment.settle(ethers.constants.HashZero, usdt.address, user.address, user.address)
+                    payment.connect(manager).settle(ethers.constants.HashZero, usdt.address, user.address, user.address)
                 )
                     .to.revertedWithCustomError(
                         payment,
@@ -693,7 +691,7 @@ describe("Security test", () => {
                     );
 
                 await expect(
-                    payment.settle(id, ethers.constants.AddressZero, user.address, user.address)
+                    payment.connect(manager).settle(id, ethers.constants.AddressZero, user.address, user.address)
                 )
                     .to.revertedWithCustomError(
                         payment,
@@ -701,7 +699,7 @@ describe("Security test", () => {
                     );
 
                 await expect(
-                    payment.settle(id, usdt.address, ethers.constants.AddressZero, user.address)
+                    payment.connect(manager).settle(id, usdt.address, ethers.constants.AddressZero, user.address)
                 )
                     .to.revertedWithCustomError(
                         payment,
@@ -709,7 +707,7 @@ describe("Security test", () => {
                     );
 
                 await expect(
-                    payment.settle(id, usdt.address, user.address, ethers.constants.AddressZero)
+                    payment.connect(manager).settle(id, usdt.address, user.address, ethers.constants.AddressZero)
                 )
                     .to.revertedWithCustomError(
                         payment,
@@ -735,16 +733,16 @@ describe("Security test", () => {
                         "NotRoleAuthorizedError"
                     )
                     .withArgs(
-                        ethers.constants.HashZero,
+                        ethers.utils.id("contracts.role.0xManager"),
                         user.address
                     );
             });
 
             it("Args check", async () => {
-                const { payment, id, deposit } = await loadFixture(subscribeFixture);
+                const { payment, manager, id, deposit } = await loadFixture(subscribeFixture);
 
                 await expect(
-                    payment.billing(
+                    payment.connect(manager).billing(
                         [id, id],
                         [deposit]
                     )
@@ -755,7 +753,7 @@ describe("Security test", () => {
                     );
 
                 await expect(
-                    payment.billing(
+                    payment.connect(manager).billing(
                         [ethers.constants.HashZero],
                         [deposit]
                     )
@@ -766,7 +764,7 @@ describe("Security test", () => {
                     );
 
                 await expect(
-                    payment.billing(
+                    payment.connect(manager).billing(
                         [id],
                         [ethers.constants.Zero]
                     )
