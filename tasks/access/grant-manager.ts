@@ -1,6 +1,6 @@
 // @ts-nocheck
 import { task, types } from "hardhat/config";
-import { get_contract_address } from "../scripts/common";
+import { get_contract_address } from "../../scripts/common";
 
 task("grant-manager", "")
     .addOptionalParam("name", "", "", types.string)
