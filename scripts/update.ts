@@ -1,16 +1,31 @@
 import { ethers, network } from "hardhat";
 import { FacetCutAction, getSelectors } from "./libraries/diamond";
-import { get_contract_address } from "./common";
+import { get_contract_address, save_contract_address } from "./common";
 
 const main = async () => {
     console.log(`Network: ${network.name}`);
     console.log(' ');
 
+    const name = "polygon_test";
+
     const facetNames = [
-        'AccountFacet',
         'ManagerFacet',
         'OrderFacet'
     ];
+
+    const addresses = get_contract_address();
+    const diamond = addresses[name]["Payment"];
+
+    const delCut = [];
+    const loupe = await ethers.getContractAt("IDiamondLoupe", diamond);
+    for (const elm of facetNames) {
+        const selectors = await loupe.facetFunctionSelectors(addresses[name]["Facets"][elm]);
+        delCut.push({
+            facetAddress: ethers.constants.AddressZero,
+            action: FacetCutAction.Remove,
+            functionSelectors: selectors
+        });
+    }
 
     const addCut = [];
     for (const FacetName of facetNames) {
@@ -23,20 +38,7 @@ const main = async () => {
             action: FacetCutAction.Add,
             functionSelectors: getSelectors(facet)
         });
-    }
-
-
-    const addresses = get_contract_address();
-    const diamond = addresses[network.name]["Payment"];
-
-    const delCut = [];
-    const loupe = await ethers.getContractAt("IDiamondLoupe", diamond);
-    for (const elm of facetNames) {
-        delCut.push({
-            facetAddress: ethers.constants.AddressZero,
-            action: FacetCutAction.Remove,
-            functionSelectors: await loupe.facetFunctionSelectors(addresses[network.name]["Facets"][elm])
-        });
+        addresses[name]["Facets"][FacetName] = facet.address.toLowerCase();
     }
 
     console.log('');
@@ -49,7 +51,9 @@ const main = async () => {
     console.log(`Diamond add cut tx: ${add.hash}`);
     await add.wait();
 
-    console.log('Completed diamond cut');;
+    save_contract_address(addresses);
+
+    console.log('Completed diamond cut');
 }
 
 main();
