@@ -10,9 +10,12 @@ dotenvConfig({ path: resolve(__dirname, dotenvConfigPath) });
 const {
   DEFAULT_NETWORK,
   MNEMONIC,
-  MOONBEAM_SCAN_KEY,
+  ETH_SCAN_KEY,
+  BSC_SCAN_KEY,
   ARBITRUM_SCAN_KEY,
   POLYGON_SCAN_KEY,
+  ETH_TESTNET_RPC_KEY,
+  BSC_TESTNET_RPC_KEY,
   ARBITRUM_TESTNET_RPC_KEY,
   POLYGON_TESTNET_RPC_KEY,
   GAS_REPORTER_ENABLE
@@ -41,10 +44,15 @@ const config: HardhatUserConfig = {
   },
   defaultNetwork: DEFAULT_NETWORK,
   networks: {
-    moonbaseAlpha: {
-      url: 'https://rpc.testnet.moonbeam.network',
-      chainId: 1287,
-      accounts: accounts
+    ethTestnet: {
+        url: `https://eth-sepolia.g.alchemy.com/v2/${ETH_TESTNET_RPC_KEY}`,
+        chainId: 11155111,
+        accounts: accounts
+    },
+    bscTestnet: {
+        url: `https://cold-sleek-aura.bsc-testnet.discover.quiknode.pro/${BSC_TESTNET_RPC_KEY}/`,
+        chainId: 97,
+        accounts: accounts
     },
     arbitrumTestnet: {
       url: `https://arb-goerli.g.alchemy.com/v2/${ARBITRUM_TESTNET_RPC_KEY}`,
@@ -54,11 +62,6 @@ const config: HardhatUserConfig = {
     polygonMumbai: {
       url: `https://polygon-mumbai.g.alchemy.com/v2/${POLYGON_TESTNET_RPC_KEY}`,
       chainId: 80001,
-      accounts: accounts
-    },
-    polygon: {
-      url: 'https://rpc.ankr.com/polygon',
-      chainId: 137,
       accounts: accounts
     },
     local: {
@@ -75,7 +78,8 @@ const config: HardhatUserConfig = {
   },
   etherscan: {
     apiKey: {
-      moonbaseAlpha: MOONBEAM_SCAN_KEY!,
+      sepolia: ETH_SCAN_KEY!,
+      bscTestnet: BSC_SCAN_KEY!,
       arbitrumGoerli: ARBITRUM_SCAN_KEY!,
       polygonMumbai: POLYGON_SCAN_KEY!
     }

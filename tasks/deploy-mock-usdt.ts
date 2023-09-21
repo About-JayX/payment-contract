@@ -5,6 +5,7 @@ import { get_contract_address, save_contract_address } from "../scripts/common";
 task("deploy-erc20", "Deploys the mock usdt contract")
     .addOptionalParam("name", "", "Tether USDT", types.string)
     .addOptionalParam("symbol", "", "USDT", types.stirng)
+    .addOptionalParam("decimals", "", 6, types.int)
     .addOptionalParam("verify", "Set to true to verify contract", false, types.boolean)
     .addOptionalParam("save", "", true, types.boolean)
     .setAction(async (args) => {
@@ -15,15 +16,15 @@ task("deploy-erc20", "Deploys the mock usdt contract")
         await run("compile");
 
         const erc20Factory = await ethers.getContractFactory("MockERC20");
-        const erc20 = await erc20Factory.deploy(args.name, args.symbol);
+        const erc20 = await erc20Factory.deploy(args.name, args.symbol, args.decimals);
 
         console.log(`\n🚧 Waiting transaction ${erc20.deployTransaction.hash} to be confirmed...`);
         await erc20.deployTransaction.wait();
 
         if (args.save) {
             let addresses = get_contract_address();
-            if (!addresses[network.name]) addresses[network.name] = {};
-            addresses[network.name][args.symbol] = erc20.address.toLowerCase();
+            if (!addresses["usdt"]) addresses["usdt"] = {};
+            addresses["usdt"][network.name] = erc20.address.toLowerCase();
             save_contract_address(addresses);
         }
 
@@ -38,7 +39,8 @@ task("deploy-erc20", "Deploys the mock usdt contract")
                     address: erc20.address,
                     constructorArguments: [
                         args.name,
-                        args.symbol
+                        args.symbol,
+                        args.decimals
                     ]
                 });
 

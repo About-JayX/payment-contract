@@ -17,6 +17,8 @@ const main = async (args: any) => {
     // @ts-ignore
     await run("compile");
 
+    const start = new Date().getTime();
+
     const [owner] = await ethers.getSigners();
     const contractAddresses = get_contract_address();
     const faucetAddresses: {[key: string]: string} = {};
@@ -92,12 +94,14 @@ const main = async (args: any) => {
     const payment = await ethers.getContractAt("IPayment", diamond.address);
 
     console.log(`🔔 registerToken`);
-    const registerToken = await payment.registerToken(contractAddresses[network.name]["USDT"]);
+    const registerToken = await payment.registerToken(contractAddresses["usdt"][network.name]);
     await registerToken.wait();
 
     console.log(`🔔 setTemplateAddress`);
     const setTemplate = await payment.setTemplateAddress(template.address);
     await setTemplate.wait();
+
+    const end = new Date().getTime();
 
     if (args.verify) {
         try {
@@ -140,7 +144,7 @@ const main = async (args: any) => {
         }
     }
 
-    console.log(`\nDone!`);
+    console.log(`\nDone! - ${(end - start) / 1000} s`);
 }
 
 task("deploy-payment", "")
