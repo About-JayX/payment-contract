@@ -5,7 +5,7 @@ export const deployFixture = async () => {
     const [owner, manager, user, business] = await ethers.getSigners();
 
     const usdtFactory = await ethers.getContractFactory("MockERC20");
-    const usdt = await usdtFactory.deploy("Tether USDT", "USDT");
+    const usdt = await usdtFactory.deploy("Tether USDT", "USDT", 6);
     await usdt.deployed();
 
     const diamondCutFacet = await ethers.getContractFactory('DiamondCutFacet');

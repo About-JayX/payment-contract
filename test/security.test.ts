@@ -637,7 +637,7 @@ describe("Security test", () => {
                 const predictAddress = await payment.getPredictAddress(id);
 
                 const usdcFactory = await ethers.getContractFactory("MockERC20");
-                const usdc = await usdcFactory.deploy("Circle USDC", "USDC");
+                const usdc = await usdcFactory.deploy("Circle USDC", "USDC", 6);
                 await usdc.deployed();
 
                 const faucet = await usdc.connect(user).faucet(deposit);
