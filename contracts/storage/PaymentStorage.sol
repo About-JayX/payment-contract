@@ -14,7 +14,7 @@ library PaymentStorage {
         mapping(address => bool) registeredToken;
         mapping(address => uint) protocolIncome;
         mapping(address => Account) userAccounts;
-        mapping(bytes32 => Service) subscription;
+        mapping(bytes32 => Subscription) subscriptions;
 
         uint[60] _gaps;
     }

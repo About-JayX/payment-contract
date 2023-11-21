@@ -10,18 +10,19 @@ describe("Security test", () => {
 
         const id = ethers.utils.formatBytes32String("123");
         const deposit = ethers.utils.parseUnits('1', 6);
+        const balance = ethers.utils.parseUnits('1', 6);
         const predictAddress = await payment.getPredictAddress(id);
 
-        const faucet = await usdt.connect(user).faucet(deposit);
+        const faucet = await usdt.connect(user).faucet(deposit.add(balance));
         await faucet.wait();
 
-        const transfer = await usdt.connect(user).transfer(predictAddress, deposit);
+        const transfer = await usdt.connect(user).transfer(predictAddress, deposit.add(balance));
         await transfer.wait();
 
-        const subscribe = await payment.connect(manager).subscribe(id, usdt.address, user.address, business.address);
+        const subscribe = await payment.connect(manager).subscribe(id, usdt.address, user.address, business.address, deposit, balance);
         await subscribe.wait();
 
-        return { payment, usdt, owner, manager, user, business, id, deposit }
+        return { payment, usdt, owner, manager, user, business, id, deposit, balance }
     }
 
     describe("ManagerFacet functions", () => {
@@ -244,77 +245,20 @@ describe("Security test", () => {
                 )
                     .to.revertedWithCustomError(
                         payment,
-                        "InsufficientBalance"
+                        "InsufProtocolIncome"
                     );
             });
 
         });
 
-        describe("terminateByBusiness", () => {
+        describe("terminate", () => {
 
             it("Permission check", async () => {
-                const { payment, user, id, deposit } = await loadFixture(subscribeFixture);
+                const { payment, user, id, deposit, balance } = await loadFixture(subscribeFixture);
 
                 await expect(
-                    payment.connect(user).terminateByBusiness(
-                        id, deposit
-                    )
-                )
-                    .to.revertedWithCustomError(
-                        payment,
-                        "UnauthService"
-                    )
-            });
-
-            it("Args check", async () => {
-                const { payment, deposit } = await loadFixture(subscribeFixture);
-
-                await expect(
-                    payment.terminateByBusiness(ethers.constants.HashZero, deposit)
-                )
-                    .to.revertedWithCustomError(
-                        payment,
-                        "InvalidServiceID"
-                    );
-            });
-
-            it("Terminated check", async () => {
-                const { payment, manager, id, deposit } = await loadFixture(subscribeFixture);
-
-                const tx = await payment.connect(manager).terminateByManager(id, deposit);
-                await tx.wait();
-
-                await expect(
-                    payment.terminateByBusiness(id, deposit)
-                )
-                    .to.revertedWithCustomError(
-                        payment,
-                        "ServiceTerminated"
-                    );
-            });
-
-            it("Overflow check", async () => {
-                const { payment, business, id, deposit } = await loadFixture(subscribeFixture);
-
-                await expect(
-                    payment.connect(business).terminateByBusiness(id, deposit.mul(2))
-                )
-                    .to.revertedWithCustomError(
-                        payment,
-                        "InsufficientBalance"
-                    );
-            });
-
-        });
-
-        describe("terminateByManager", () => {
-
-            it("Permission check", async () => {
-                const { payment, user, id, deposit } = await loadFixture(subscribeFixture);
-
-                await expect(
-                    payment.connect(user).terminateByManager(
-                        id, deposit
+                    payment.connect(user).terminate(
+                        id, deposit, balance
                     )
                 )
                     .to.revertedWithCustomError(
@@ -328,41 +272,59 @@ describe("Security test", () => {
             });
 
             it("Args check", async () => {
-                const { payment, deposit } = await loadFixture(subscribeFixture);
+                const { payment, manager, deposit, balance } = await loadFixture(subscribeFixture);
 
                 await expect(
-                    payment.terminateByManager(ethers.constants.HashZero, deposit)
+                    payment.connect(manager).terminate(ethers.constants.HashZero, deposit, balance)
                 )
                     .to.revertedWithCustomError(
                         payment,
-                        "InvalidServiceID"
+                        "InvalidID"
                     );
             });
 
             it("Terminated check", async () => {
-                const { payment, manager, id, deposit } = await loadFixture(subscribeFixture);
+                const { payment, manager, id, deposit, balance } = await loadFixture(subscribeFixture);
 
-                const tx = await payment.connect(manager).terminateByManager(id, deposit);
+                const tx = await payment.connect(manager).terminate(id, deposit, balance);
                 await tx.wait();
 
                 await expect(
-                    payment.terminateByBusiness(id, deposit)
+                    payment.connect(manager).terminate(id, deposit, balance)
                 )
                     .to.revertedWithCustomError(
                         payment,
-                        "ServiceTerminated"
+                        "SubIsTerminate"
                     );
             });
 
-            it("Overflow check", async () => {
-                const { payment, manager, id, deposit } = await loadFixture(subscribeFixture);
+            it("Deposit overflow check", async () => {
+                const { payment, manager, id, deposit, balance } = await loadFixture(subscribeFixture);
 
                 await expect(
-                    payment.connect(manager).terminateByManager(id, deposit.mul(2))
+                    payment.connect(manager).terminate(id, deposit.mul(2), balance)
                 )
                     .to.revertedWithCustomError(
                         payment,
-                        "InsufficientBalance"
+                        "InsufSubDeposit"
+                    )
+                    .withArgs(
+                        id
+                    );
+            });
+
+            it("Balance overflow check", async () => {
+                const { payment, manager, id, deposit, balance } = await loadFixture(subscribeFixture);
+
+                await expect(
+                    payment.connect(manager).terminate(id, deposit, balance.mul(2))
+                )
+                    .to.revertedWithCustomError(
+                        payment,
+                        "InsufSubBalance"
+                    )
+                    .withArgs(
+                        id
                     );
             });
 
@@ -393,46 +355,6 @@ describe("Security test", () => {
                         "InvalidAmount"
                     );
             });
-
-        });
-
-        describe("depositSecurity", () => {
-
-            it("Args check", async () => {
-                const { payment, usdt, id } = await loadFixture(subscribeFixture);
-
-                await expect(
-                    payment.depositSecurity(ethers.constants.HashZero, 0)
-                )
-                    .to.revertedWithCustomError(
-                        payment,
-                        "InvalidServiceID"
-                    );
-
-                await expect(
-                    payment.depositSecurity(id, 0)
-                )
-                    .to.revertedWithCustomError(
-                        payment,
-                        "InvalidAmount"
-                    );
-
-            });
-
-            it("Terminated check", async () => {
-                const { payment, manager, id, deposit } = await loadFixture(subscribeFixture);
-
-                const tx = await payment.connect(manager).terminateByManager(id, deposit);
-                await tx.wait();
-
-                await expect(
-                    payment.depositSecurity(id, ethers.BigNumber.from(100))
-                )
-                    .to.revertedWithCustomError(
-                        payment,
-                        "ServiceTerminated"
-                    );
-            })
 
         });
 
@@ -474,47 +396,67 @@ describe("Security test", () => {
                 )
                     .to.revertedWithCustomError(
                         payment,
-                        "InsufficientBalance"
+                        "InsufBalance"
                     );
             });
 
         });
 
-        describe("withdrawSecurity", () => {
+        describe("increaseSubDeposit", () => {
 
-            it("Permission check", async () => {
-                const { payment, user, id } = await loadFixture(subscribeFixture);
+            it("Args check", async () => {
+                const { payment, id } = await loadFixture(subscribeFixture);
 
                 await expect(
-                    payment.withdrawSecurity(id, user.address, 1)
+                    payment.increaseSubDeposit(ethers.constants.HashZero, 0)
                 )
                     .to.revertedWithCustomError(
                         payment,
-                        "UnauthService"
+                        "InvalidID"
                     );
+
+                await expect(
+                    payment.increaseSubDeposit(id, 0)
+                )
+                    .to.revertedWithCustomError(
+                        payment,
+                        "InvalidAmount"
+                    );
+
             });
+
+            it("Terminated check", async () => {
+                const { payment, manager, id, deposit, balance } = await loadFixture(subscribeFixture);
+
+                const tx = await payment.connect(manager).terminate(id, deposit, balance);
+                await tx.wait();
+
+                await expect(
+                    payment.increaseSubDeposit(id, ethers.BigNumber.from(100))
+                )
+                    .to.revertedWithCustomError(
+                        payment,
+                        "SubIsTerminate"
+                    );
+            })
+
+        });
+
+        describe("increaseSubBalance", () => {
 
             it("Args check", async () => {
                 const { payment, user, id } = await loadFixture(subscribeFixture);
 
                 await expect(
-                    payment.withdrawSecurity(ethers.constants.HashZero, user.address, 0)
+                    payment.increaseSubBalance(ethers.constants.HashZero, 0)
                 )
                     .to.revertedWithCustomError(
                         payment,
-                        "InvalidServiceID"
+                        "InvalidID"
                     );
 
                 await expect(
-                    payment.withdrawSecurity(id, ethers.constants.AddressZero, 0)
-                )
-                    .to.revertedWithCustomError(
-                        payment,
-                        "AddressIsZero"
-                    );
-
-                await expect(
-                    payment.withdrawSecurity(id, user.address, 0)
+                    payment.increaseSubBalance(id, 0)
                 )
                     .to.revertedWithCustomError(
                         payment,
@@ -523,30 +465,18 @@ describe("Security test", () => {
             });
 
             it("Terminated check", async () => {
-                const { payment, manager, user, id, deposit } = await loadFixture(subscribeFixture);
+                const { payment, manager, user, id, deposit, balance } = await loadFixture(subscribeFixture);
 
-                const tx = await payment.connect(manager).terminateByManager(id, deposit);
+                const tx = await payment.connect(manager).terminate(id, deposit, balance);
                 await tx.wait();
 
                 await expect(
-                    payment.connect(user).withdrawSecurity(id, user.address, 1)
+                    payment.connect(user).increaseSubBalance(id, 1)
                 )
                     .to.revertedWithCustomError(
                         payment,
-                        "ServiceTerminated"
+                        "SubIsTerminate"
                     );
-            });
-
-            it("Overflow check", async () => {
-                const { payment, user, id } = await loadFixture(subscribeFixture);
-
-                await expect(
-                    payment.connect(user).withdrawSecurity(id, user.address, 1)
-                )
-                    .to.revertedWithCustomError(
-                        payment,
-                        "InsufficientBalance"
-                    )
             });
 
         });
@@ -562,6 +492,7 @@ describe("Security test", () => {
 
                 const id = ethers.utils.formatBytes32String("test");
                 const deposit = ethers.utils.parseUnits('1', 6);
+                const balance = ethers.utils.parseUnits('1', 6);
                 const predictAddress = await payment.getPredictAddress(id);
 
                 const faucet = await usdt.connect(user).faucet(deposit);
@@ -571,7 +502,7 @@ describe("Security test", () => {
                 await transfer.wait();
 
                 await expect(
-                    payment.connect(user).subscribe(id, usdt.address, user.address, business.address)
+                    payment.connect(user).subscribe(id, usdt.address, user.address, business.address, deposit, balance)
                 )
                     .to.revertedWithCustomError(
                         payment,
@@ -587,25 +518,19 @@ describe("Security test", () => {
                 const { payment, usdt, manager, user, business } = await loadFixture(deployFixture);
 
                 const id = ethers.utils.formatBytes32String("test");
+                const deposit = ethers.utils.parseUnits('1', 6);
+                const balance = ethers.utils.parseUnits('1', 6);
 
                 await expect(
-                    payment.connect(manager).subscribe(ethers.constants.HashZero, usdt.address, user.address, business.address)
+                    payment.connect(manager).subscribe(ethers.constants.HashZero, usdt.address, user.address, business.address, deposit, balance)
                 )
                     .to.revertedWithCustomError(
                         payment,
-                        "InvalidServiceID"
+                        "InvalidID"
                     );
 
                 await expect(
-                    payment.connect(manager).subscribe(id, ethers.constants.AddressZero, user.address, business.address)
-                )
-                    .to.revertedWithCustomError(
-                        payment,
-                        "AddressIsZero"
-                    );
-
-                await expect(
-                    payment.connect(manager).subscribe(id, usdt.address, ethers.constants.AddressZero, business.address)
+                    payment.connect(manager).subscribe(id, ethers.constants.AddressZero, user.address, business.address, deposit, balance)
                 )
                     .to.revertedWithCustomError(
                         payment,
@@ -613,7 +538,7 @@ describe("Security test", () => {
                     );
 
                 await expect(
-                    payment.connect(manager).subscribe(id, usdt.address, business.address, ethers.constants.AddressZero)
+                    payment.connect(manager).subscribe(id, usdt.address, ethers.constants.AddressZero, business.address, deposit, balance)
                 )
                     .to.revertedWithCustomError(
                         payment,
@@ -621,7 +546,15 @@ describe("Security test", () => {
                     );
 
                 await expect(
-                    payment.connect(manager).subscribe(id, usdt.address, user.address, business.address)
+                    payment.connect(manager).subscribe(id, usdt.address, business.address, ethers.constants.AddressZero, deposit, balance)
+                )
+                    .to.revertedWithCustomError(
+                        payment,
+                        "AddressIsZero"
+                    );
+
+                await expect(
+                    payment.connect(manager).subscribe(id, usdt.address, user.address, business.address, deposit, balance)
                 )
                     .to.revertedWithCustomError(
                         payment,
@@ -634,20 +567,21 @@ describe("Security test", () => {
 
                 const id = ethers.utils.formatBytes32String("test");
                 const deposit = ethers.utils.parseUnits('1', 6);
+                const balance = ethers.utils.parseUnits('1', 6);
                 const predictAddress = await payment.getPredictAddress(id);
 
                 const usdcFactory = await ethers.getContractFactory("MockERC20");
                 const usdc = await usdcFactory.deploy("Circle USDC", "USDC", 6);
                 await usdc.deployed();
 
-                const faucet = await usdc.connect(user).faucet(deposit);
+                const faucet = await usdc.connect(user).faucet(deposit.add(balance));
                 await faucet.wait();
 
-                const transfer = await usdc.connect(user).transfer(predictAddress, deposit);
+                const transfer = await usdc.connect(user).transfer(predictAddress, deposit.add(balance));
                 await transfer.wait();
 
                 await expect(
-                    payment.connect(manager).subscribe(id, usdc.address, user.address, business.address)
+                    payment.connect(manager).subscribe(id, usdc.address, user.address, business.address, deposit, balance)
                 )
                     .to.revertedWithCustomError(
                         payment,
@@ -687,7 +621,7 @@ describe("Security test", () => {
                 )
                     .to.revertedWithCustomError(
                         payment,
-                        "InvalidServiceID"
+                        "InvalidID"
                     );
 
                 await expect(
@@ -760,7 +694,7 @@ describe("Security test", () => {
                 )
                     .to.revertedWithCustomError(
                         payment,
-                        "InvalidServiceID"
+                        "InvalidID"
                     );
 
                 await expect(

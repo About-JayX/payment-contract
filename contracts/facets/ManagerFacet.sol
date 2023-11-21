@@ -2,28 +2,36 @@
 
 pragma solidity ^0.8.18;
 
-import { IERC20 } from "@openzeppelin/contracts/token/ERC20/IERC20.sol";
-import { PaymentStorage } from "../storage/PaymentStorage.sol";
-import { AccessControlStorage } from "../storage/AccessControlStorage.sol";
+import {IERC20} from "@openzeppelin/contracts/token/ERC20/IERC20.sol";
+import {PaymentStorage} from "../storage/PaymentStorage.sol";
+import {AccessControlStorage} from "../storage/AccessControlStorage.sol";
 import "../libraries/Structs.sol";
 
 contract ManagerFacet {
-
     error AddressIsZero();
     error InvalidAmount();
     error InvalidBaseFee();
     error InvalidFeeDiscount();
-    error InvalidServiceID();
-    error UnauthService();
-    error ServiceTerminated();
-    error InsufficientBalance();
+    error InvalidID();
+    error SubIsTerminate();
+    error InsufSubDeposit(bytes32 id);
+    error InsufSubBalance(bytes32 id);
+    error InsufProtocolIncome();
 
     event BaseFeeChanged(uint feeRatio);
     event FeeDiscountChanged(address user, uint discountRatio);
     event TokenRegisterChanged(address addr, bool enable);
     event TemplateAddressChanged(address addr);
-    event WithdrawProtocolIncome(address indexed caller, address token, address to, uint amount);
-    event TerminateService(bytes32 indexed id, address indexed caller, address buyer, address seller, address token, uint amount, uint remaining, uint fee);
+    event WithdrawProtocolIncome(address token, address to, uint amount);
+    event SubTerminated(
+        bytes32 indexed id,
+        address buyer,
+        address seller,
+        address token,
+        uint deposit,
+        uint balance,
+        uint fee
+    );
 
     function isRegisteredToken(address _token) external view returns (bool) {
         return PaymentStorage.layout().registeredToken[_token];
@@ -44,7 +52,7 @@ contract ManagerFacet {
     function registerToken(address _token) external {
         if (_token == address(0)) revert AddressIsZero();
         AccessControlStorage.enforceIsOwner();
-        
+
         PaymentStorage.layout().registeredToken[_token] = true;
         emit TokenRegisterChanged(_token, true);
     }
@@ -52,7 +60,7 @@ contract ManagerFacet {
     function unregisterToken(address _token) external {
         if (_token == address(0)) revert AddressIsZero();
         AccessControlStorage.enforceIsOwner();
-        
+
         PaymentStorage.layout().registeredToken[_token] = false;
         emit TokenRegisterChanged(_token, false);
     }
@@ -82,72 +90,74 @@ contract ManagerFacet {
         emit FeeDiscountChanged(_user, _discount);
     }
 
-    function withdrawProtocolIncome(address _token, address _to, uint _amount) external {
+    function withdrawProtocolIncome(
+        address _token,
+        address _to,
+        uint _amount
+    ) external {
         if (_token == address(0)) revert AddressIsZero();
         if (_to == address(0)) revert AddressIsZero();
         if (_amount == 0) revert InvalidAmount();
         AccessControlStorage.enforceIsOwner();
         PaymentStorage.Layout storage layout = PaymentStorage.layout();
-        if (_amount > layout.protocolIncome[_token]) revert InsufficientBalance();
+        if (_amount > layout.protocolIncome[_token])
+            revert InsufProtocolIncome();
 
         unchecked {
             layout.protocolIncome[_token] -= _amount;
         }
         IERC20(_token).transfer(_to, _amount);
 
-        emit WithdrawProtocolIncome(msg.sender, _token, _to, _amount);
+        emit WithdrawProtocolIncome(_token, _to, _amount);
     }
 
-    function terminateByBusiness(bytes32 _id, uint _amount) external {
-        _terminate(_id, _amount, false);
+    function terminate(bytes32 _id, uint _deposit, uint _amount) external {
+        AccessControlStorage.enforceIsRole(AccessControlStorage.MANAGER_ROLE);
+
+        _terminate(_id, _deposit, _amount);
     }
 
-    function terminateByManager(bytes32 _id, uint _amount) external {
-        _terminate(_id, _amount, true);
-    }
-
-    function _terminate(
-        bytes32 _id,
-        uint _amount,
-        bool _force
-    ) internal {
-        if (_id == bytes32(0)) revert InvalidServiceID();
+    function _terminate(bytes32 _id, uint _deposit, uint _amount) internal {
+        if (_id == bytes32(0)) revert InvalidID();
 
         PaymentStorage.Layout storage layout = PaymentStorage.layout();
-        Service storage service = layout.subscription[_id];
+        Subscription storage sub = layout.subscriptions[_id];
 
-        if (service.terminated) revert ServiceTerminated();
-
-        if (_force) {
-            AccessControlStorage.enforceIsRole(AccessControlStorage.MANAGER_ROLE);
-        } else {
-            if (service.seller != msg.sender) revert UnauthService();
-        }
+        if (sub.terminated) revert SubIsTerminate();
 
         // avoid mutating original value
-        uint deposit = service.security;
-        if (deposit < _amount) revert InsufficientBalance();
+        uint deposit = sub.deposit;
+        uint balance = sub.balance;
+        if (deposit < _deposit) revert InsufSubDeposit(_id);
+        if (balance < _amount) revert InsufSubBalance(_id);
 
         uint fee;
-        uint remaining;
-        address token = service.token;
+        address token = sub.token;
         // Overflow not possible: the sum of all balances is capped by usdt totalSupply, and the sum is preserved by
         unchecked {
-            if (_amount == 0) {
-                layout.userAccounts[service.buyer].balances[token] += deposit;
-                service.security = 0;
-            } else {
-                remaining = deposit - _amount;
-                fee = PaymentStorage.calculateServiceFee(service.seller, _amount);
-                layout.userAccounts[service.buyer].balances[token] += remaining;
-                layout.userAccounts[service.seller].balances[token] += (_amount - fee);
-                layout.protocolIncome[token] += fee;
-                service.security = 0;
-            }
-        }
-        service.terminated = true;
-        
-        emit TerminateService(_id, msg.sender, service.buyer, service.seller, token, _amount, remaining, fee);
-    }
+            uint v1 = deposit - _deposit;
+            uint v2 = balance - _amount;
+            uint total = _deposit + _amount;
 
+            fee = PaymentStorage.calculateServiceFee(sub.seller, total);
+            layout.userAccounts[sub.buyer].balances[token] += (v1 + v2);
+
+            layout.userAccounts[sub.seller].balances[token] += (total - fee);
+            layout.protocolIncome[token] += fee;
+
+            sub.deposit = 0;
+            sub.balance = 0;
+            sub.terminated = true;
+        }
+
+        emit SubTerminated(
+            _id,
+            sub.buyer,
+            sub.seller,
+            token,
+            _deposit,
+            _amount,
+            fee
+        );
+    }
 }

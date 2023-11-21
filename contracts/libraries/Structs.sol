@@ -7,11 +7,11 @@ struct Account {
     mapping(address => uint) balances;
 }
 
-struct Service {
+struct Subscription {
     bool terminated;
     address token;
     address buyer;
     address seller;
-    uint security;
-    uint lastConsume;
+    uint deposit;
+    uint balance;
 }

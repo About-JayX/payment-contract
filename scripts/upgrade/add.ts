@@ -1,20 +1,17 @@
 import { ethers, network } from "hardhat"
-import { get_contract_address, save_contract_address } from "../common";
 import { FacetCutAction, getSelectors } from "../libraries/diamond";
 
 const main = async () => {
     console.log(`Network: ${network.name}`)
     console.log(``);
-
-    const name = "ganache";
+    
     const facetNames = [
         "AccountFacet",
         "ManagerFacet",
         "OrderFacet"
     ];
 
-    const addresses = get_contract_address();
-    const diamond = addresses[name]["Payment"];
+    const diamond = "0x9fe46736679d2d9a65f0992f2272de9f3c7fa6e0";
 
     const addCut = [];
     for (const f of facetNames) {
@@ -27,15 +24,12 @@ const main = async () => {
             action: FacetCutAction.Add,
             functionSelectors: getSelectors(facet)
         });
-        addresses[name]["Facets"][f] = facet.address.toLowerCase();
     }
 
     const diamondCut = await ethers.getContractAt("IDiamondCut", diamond);
     const add = await diamondCut.diamondCut(addCut, ethers.constants.AddressZero, ethers.constants.HashZero);
     console.log(`add tx: ${add.hash}`);
     await add.wait();
-
-    save_contract_address(addresses);
 
     console.log(``);
 }
