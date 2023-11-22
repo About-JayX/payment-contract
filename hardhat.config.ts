@@ -50,15 +50,11 @@ const config: HardhatUserConfig = {
             url: `https://eth-mainnet.g.alchemy.com/v2/${ETH_RPC_KEY}`,
             chainId: 1,
             accounts: accounts,
-            gas: 3000000,
-            gasPrice: 8000000000,
         },
         bsc: {
             url: `https://bscrpc.com`,
             chainId: 56,
             accounts: accounts,
-            gas: 30000000,
-            gasPrice: 4000000000,
         },
         ethTestnet: {
             url: `https://eth-sepolia.g.alchemy.com/v2/${ETH_TESTNET_RPC_KEY}`,
