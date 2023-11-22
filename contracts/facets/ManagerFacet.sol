@@ -28,8 +28,8 @@ contract ManagerFacet {
         address buyer,
         address seller,
         address token,
-        uint deposit,
-        uint balance,
+        uint buyerRefund,
+        uint sellerIncome,
         uint fee
     );
 
@@ -131,6 +131,8 @@ contract ManagerFacet {
         if (deposit < _deposit) revert InsufSubDeposit(_id);
         if (balance < _amount) revert InsufSubBalance(_id);
 
+        uint buyerRefund;
+        uint sellerIncome;
         uint fee;
         address token = sub.token;
         // Overflow not possible: the sum of all balances is capped by usdt totalSupply, and the sum is preserved by
@@ -138,11 +140,13 @@ contract ManagerFacet {
             uint v1 = deposit - _deposit;
             uint v2 = balance - _amount;
             uint total = _deposit + _amount;
+            buyerRefund = v1 + v2;
+            sellerIncome = total - fee;
 
             fee = PaymentStorage.calculateServiceFee(sub.seller, total);
-            layout.userAccounts[sub.buyer].balances[token] += (v1 + v2);
+            layout.userAccounts[sub.buyer].balances[token] += buyerRefund;
 
-            layout.userAccounts[sub.seller].balances[token] += (total - fee);
+            layout.userAccounts[sub.seller].balances[token] += sellerIncome;
             layout.protocolIncome[token] += fee;
 
             sub.deposit = 0;
@@ -155,8 +159,8 @@ contract ManagerFacet {
             sub.buyer,
             sub.seller,
             token,
-            _deposit,
-            _amount,
+            buyerRefund,
+            sellerIncome,
             fee
         );
     }

@@ -12,7 +12,7 @@ contract AccountFacet {
     error InvalidAmount();
     error InvalidToken();
     error InvalidID();
-    error UnauthService();
+    error InvalidSubscription();
     error SubIsTerminate();
     error InsufBalance();
 
@@ -131,6 +131,9 @@ contract AccountFacet {
         PaymentStorage.Layout storage layout = PaymentStorage.layout();
         Subscription storage sub = layout.subscriptions[_id];
         if (sub.terminated) revert SubIsTerminate();
+        if (sub.seller == address(0)) revert InvalidSubscription();
+        if (sub.buyer == address(0)) revert InvalidSubscription();
+        if (sub.token == address(0)) revert InvalidSubscription();
 
         IERC20(sub.token).transferFrom(msg.sender, address(this), _amount);
         sub.deposit += _amount;
@@ -145,6 +148,9 @@ contract AccountFacet {
         PaymentStorage.Layout storage layout = PaymentStorage.layout();
         Subscription storage sub = layout.subscriptions[_id];
         if (sub.terminated) revert SubIsTerminate();
+        if (sub.seller == address(0)) revert InvalidSubscription();
+        if (sub.buyer == address(0)) revert InvalidSubscription();
+        if (sub.token == address(0)) revert InvalidSubscription();
 
         IERC20(sub.token).transferFrom(msg.sender, address(this), _amount);
         sub.balance += _amount;

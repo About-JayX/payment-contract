@@ -242,8 +242,8 @@ describe("Payment test", () => {
                 user.address,
                 business.address,
                 usdt.address,
-                v1,
-                v2,
+                deposit.add(balance).sub(v1.add(v2)),
+                v1.add(v2),
                 ethers.constants.Zero
             );
 

@@ -423,6 +423,14 @@ describe("Security test", () => {
                         "InvalidAmount"
                     );
 
+                await expect(
+                    payment.increaseSubDeposit(id, ethers.utils.parseUnits("100", 6))
+                )
+                    .to.revertedWithCustomError(
+                        payment,
+                        "InvalidSubscription"
+                    );
+
             });
 
             it("Terminated check", async () => {
@@ -461,7 +469,15 @@ describe("Security test", () => {
                     .to.revertedWithCustomError(
                         payment,
                         "InvalidAmount"
-                    )
+                    );
+
+                await expect(
+                    payment.increaseSubBalance(id, ethers.utils.parseUnits("100", 6))
+                )
+                    .to.revertedWithCustomError(
+                        payment,
+                        "InvalidSubscription"
+                    );
             });
 
             it("Terminated check", async () => {
