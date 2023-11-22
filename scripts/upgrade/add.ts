@@ -11,7 +11,7 @@ const main = async () => {
         "OrderFacet"
     ];
 
-    const diamond = "0x9fe46736679d2d9a65f0992f2272de9f3c7fa6e0";
+    const diamond = "0x2173a446a1940462b1d2f218d95af4942e7303e6";
 
     const addCut = [];
     for (const f of facetNames) {
