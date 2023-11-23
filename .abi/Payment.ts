@@ -11,7 +11,34 @@ export const paymentABI = [
     },
     {
         "inputs": [],
-        "name": "InsufficientBalance",
+        "name": "InsufBalance",
+        "type": "error"
+    },
+    {
+        "inputs": [],
+        "name": "InsufProtocolIncome",
+        "type": "error"
+    },
+    {
+        "inputs": [
+            {
+                "internalType": "bytes32",
+                "name": "id",
+                "type": "bytes32"
+            }
+        ],
+        "name": "InsufSubBalance",
+        "type": "error"
+    },
+    {
+        "inputs": [
+            {
+                "internalType": "bytes32",
+                "name": "id",
+                "type": "bytes32"
+            }
+        ],
+        "name": "InsufSubDeposit",
         "type": "error"
     },
     {
@@ -31,7 +58,12 @@ export const paymentABI = [
     },
     {
         "inputs": [],
-        "name": "InvalidServiceID",
+        "name": "InvalidID",
+        "type": "error"
+    },
+    {
+        "inputs": [],
+        "name": "InvalidSubscription",
         "type": "error"
     },
     {
@@ -57,12 +89,7 @@ export const paymentABI = [
     },
     {
         "inputs": [],
-        "name": "ServiceTerminated",
-        "type": "error"
-    },
-    {
-        "inputs": [],
-        "name": "UnauthService",
+        "name": "SubIsTerminate",
         "type": "error"
     },
     {
@@ -101,37 +128,6 @@ export const paymentABI = [
             }
         ],
         "name": "DepositBalance",
-        "type": "event"
-    },
-    {
-        "anonymous": false,
-        "inputs": [
-            {
-                "indexed": true,
-                "internalType": "address",
-                "name": "caller",
-                "type": "address"
-            },
-            {
-                "indexed": false,
-                "internalType": "address",
-                "name": "token",
-                "type": "address"
-            },
-            {
-                "indexed": false,
-                "internalType": "uint256",
-                "name": "amount",
-                "type": "uint256"
-            },
-            {
-                "indexed": false,
-                "internalType": "bytes32",
-                "name": "id",
-                "type": "bytes32"
-            }
-        ],
-        "name": "DepositSecurity",
         "type": "event"
     },
     {
@@ -193,6 +189,68 @@ export const paymentABI = [
             }
         ],
         "name": "FeeDiscountChanged",
+        "type": "event"
+    },
+    {
+        "anonymous": false,
+        "inputs": [
+            {
+                "indexed": true,
+                "internalType": "address",
+                "name": "caller",
+                "type": "address"
+            },
+            {
+                "indexed": false,
+                "internalType": "address",
+                "name": "token",
+                "type": "address"
+            },
+            {
+                "indexed": false,
+                "internalType": "uint256",
+                "name": "amount",
+                "type": "uint256"
+            },
+            {
+                "indexed": false,
+                "internalType": "bytes32",
+                "name": "id",
+                "type": "bytes32"
+            }
+        ],
+        "name": "IncreaseSubBalance",
+        "type": "event"
+    },
+    {
+        "anonymous": false,
+        "inputs": [
+            {
+                "indexed": true,
+                "internalType": "address",
+                "name": "caller",
+                "type": "address"
+            },
+            {
+                "indexed": false,
+                "internalType": "address",
+                "name": "token",
+                "type": "address"
+            },
+            {
+                "indexed": false,
+                "internalType": "uint256",
+                "name": "amount",
+                "type": "uint256"
+            },
+            {
+                "indexed": false,
+                "internalType": "bytes32",
+                "name": "id",
+                "type": "bytes32"
+            }
+        ],
+        "name": "IncreaseSubDeposit",
         "type": "event"
     },
     {
@@ -343,11 +401,66 @@ export const paymentABI = [
             {
                 "indexed": false,
                 "internalType": "uint256",
-                "name": "security",
+                "name": "deposit",
+                "type": "uint256"
+            },
+            {
+                "indexed": false,
+                "internalType": "uint256",
+                "name": "balance",
                 "type": "uint256"
             }
         ],
-        "name": "SubscribeService",
+        "name": "SubEstablished",
+        "type": "event"
+    },
+    {
+        "anonymous": false,
+        "inputs": [
+            {
+                "indexed": true,
+                "internalType": "bytes32",
+                "name": "id",
+                "type": "bytes32"
+            },
+            {
+                "indexed": false,
+                "internalType": "address",
+                "name": "buyer",
+                "type": "address"
+            },
+            {
+                "indexed": false,
+                "internalType": "address",
+                "name": "seller",
+                "type": "address"
+            },
+            {
+                "indexed": false,
+                "internalType": "address",
+                "name": "token",
+                "type": "address"
+            },
+            {
+                "indexed": false,
+                "internalType": "uint256",
+                "name": "deposit",
+                "type": "uint256"
+            },
+            {
+                "indexed": false,
+                "internalType": "uint256",
+                "name": "balance",
+                "type": "uint256"
+            },
+            {
+                "indexed": false,
+                "internalType": "uint256",
+                "name": "fee",
+                "type": "uint256"
+            }
+        ],
+        "name": "SubTerminated",
         "type": "event"
     },
     {
@@ -386,61 +499,6 @@ export const paymentABI = [
             }
         ],
         "name": "TemplateAddressChanged",
-        "type": "event"
-    },
-    {
-        "anonymous": false,
-        "inputs": [
-            {
-                "indexed": true,
-                "internalType": "bytes32",
-                "name": "id",
-                "type": "bytes32"
-            },
-            {
-                "indexed": true,
-                "internalType": "address",
-                "name": "caller",
-                "type": "address"
-            },
-            {
-                "indexed": false,
-                "internalType": "address",
-                "name": "buyer",
-                "type": "address"
-            },
-            {
-                "indexed": false,
-                "internalType": "address",
-                "name": "seller",
-                "type": "address"
-            },
-            {
-                "indexed": false,
-                "internalType": "address",
-                "name": "token",
-                "type": "address"
-            },
-            {
-                "indexed": false,
-                "internalType": "uint256",
-                "name": "amount",
-                "type": "uint256"
-            },
-            {
-                "indexed": false,
-                "internalType": "uint256",
-                "name": "remaining",
-                "type": "uint256"
-            },
-            {
-                "indexed": false,
-                "internalType": "uint256",
-                "name": "fee",
-                "type": "uint256"
-            }
-        ],
-        "name": "TerminateService",
         "type": "event"
     },
     {
@@ -497,12 +555,6 @@ export const paymentABI = [
         "anonymous": false,
         "inputs": [
             {
-                "indexed": true,
-                "internalType": "address",
-                "name": "caller",
-                "type": "address"
-            },
-            {
                 "indexed": false,
                 "internalType": "address",
                 "name": "token",
@@ -522,43 +574,6 @@ export const paymentABI = [
             }
         ],
         "name": "WithdrawProtocolIncome",
-        "type": "event"
-    },
-    {
-        "anonymous": false,
-        "inputs": [
-            {
-                "indexed": true,
-                "internalType": "address",
-                "name": "caller",
-                "type": "address"
-            },
-            {
-                "indexed": false,
-                "internalType": "address",
-                "name": "token",
-                "type": "address"
-            },
-            {
-                "indexed": true,
-                "internalType": "address",
-                "name": "to",
-                "type": "address"
-            },
-            {
-                "indexed": false,
-                "internalType": "uint256",
-                "name": "amount",
-                "type": "uint256"
-            },
-            {
-                "indexed": false,
-                "internalType": "bytes32",
-                "name": "id",
-                "type": "bytes32"
-            }
-        ],
-        "name": "WithdrawSecurity",
         "type": "event"
     },
     {
@@ -593,24 +608,6 @@ export const paymentABI = [
             }
         ],
         "name": "depositBalance",
-        "outputs": [],
-        "stateMutability": "nonpayable",
-        "type": "function"
-    },
-    {
-        "inputs": [
-            {
-                "internalType": "bytes32",
-                "name": "_id",
-                "type": "bytes32"
-            },
-            {
-                "internalType": "uint256",
-                "name": "_amount",
-                "type": "uint256"
-            }
-        ],
-        "name": "depositSecurity",
         "outputs": [],
         "stateMutability": "nonpayable",
         "type": "function"
@@ -752,7 +749,7 @@ export const paymentABI = [
                 "type": "bytes32"
             }
         ],
-        "name": "getService",
+        "name": "getSubscription",
         "outputs": [
             {
                 "components": [
@@ -778,16 +775,16 @@ export const paymentABI = [
                     },
                     {
                         "internalType": "uint256",
-                        "name": "security",
+                        "name": "deposit",
                         "type": "uint256"
                     },
                     {
                         "internalType": "uint256",
-                        "name": "lastConsume",
+                        "name": "balance",
                         "type": "uint256"
                     }
                 ],
-                "internalType": "struct Service",
+                "internalType": "struct Subscription",
                 "name": "",
                 "type": "tuple"
             }
@@ -879,25 +876,6 @@ export const paymentABI = [
         "inputs": [
             {
                 "internalType": "bytes32",
-                "name": "_id",
-                "type": "bytes32"
-            }
-        ],
-        "name": "getWithdrawSecurityQuota",
-        "outputs": [
-            {
-                "internalType": "uint256",
-                "name": "",
-                "type": "uint256"
-            }
-        ],
-        "stateMutability": "view",
-        "type": "function"
-    },
-    {
-        "inputs": [
-            {
-                "internalType": "bytes32",
                 "name": "role",
                 "type": "bytes32"
             },
@@ -934,6 +912,42 @@ export const paymentABI = [
             }
         ],
         "stateMutability": "view",
+        "type": "function"
+    },
+    {
+        "inputs": [
+            {
+                "internalType": "bytes32",
+                "name": "_id",
+                "type": "bytes32"
+            },
+            {
+                "internalType": "uint256",
+                "name": "_amount",
+                "type": "uint256"
+            }
+        ],
+        "name": "increaseSubBalance",
+        "outputs": [],
+        "stateMutability": "nonpayable",
+        "type": "function"
+    },
+    {
+        "inputs": [
+            {
+                "internalType": "bytes32",
+                "name": "_id",
+                "type": "bytes32"
+            },
+            {
+                "internalType": "uint256",
+                "name": "_amount",
+                "type": "uint256"
+            }
+        ],
+        "name": "increaseSubDeposit",
+        "outputs": [],
+        "stateMutability": "nonpayable",
         "type": "function"
     },
     {
@@ -1116,6 +1130,16 @@ export const paymentABI = [
                 "internalType": "address",
                 "name": "_seller",
                 "type": "address"
+            },
+            {
+                "internalType": "uint256",
+                "name": "_deposit",
+                "type": "uint256"
+            },
+            {
+                "internalType": "uint256",
+                "name": "_balance",
+                "type": "uint256"
             }
         ],
         "name": "subscribe",
@@ -1132,21 +1156,8 @@ export const paymentABI = [
             },
             {
                 "internalType": "uint256",
-                "name": "_amount",
+                "name": "_deposit",
                 "type": "uint256"
-            }
-        ],
-        "name": "terminateByBusiness",
-        "outputs": [],
-        "stateMutability": "nonpayable",
-        "type": "function"
-    },
-    {
-        "inputs": [
-            {
-                "internalType": "bytes32",
-                "name": "_id",
-                "type": "bytes32"
             },
             {
                 "internalType": "uint256",
@@ -1154,7 +1165,7 @@ export const paymentABI = [
                 "type": "uint256"
             }
         ],
-        "name": "terminateByManager",
+        "name": "terminate",
         "outputs": [],
         "stateMutability": "nonpayable",
         "type": "function"
@@ -1214,29 +1225,6 @@ export const paymentABI = [
             }
         ],
         "name": "withdrawProtocolIncome",
-        "outputs": [],
-        "stateMutability": "nonpayable",
-        "type": "function"
-    },
-    {
-        "inputs": [
-            {
-                "internalType": "bytes32",
-                "name": "_id",
-                "type": "bytes32"
-            },
-            {
-                "internalType": "address",
-                "name": "_to",
-                "type": "address"
-            },
-            {
-                "internalType": "uint256",
-                "name": "_amount",
-                "type": "uint256"
-            }
-        ],
-        "name": "withdrawSecurity",
         "outputs": [],
         "stateMutability": "nonpayable",
         "type": "function"
