@@ -35,13 +35,30 @@ contract OrderFacet {
         if (_token == address(0)) revert AddressIsZero();
         if (_buyer == address(0)) revert AddressIsZero();
         if (_seller == address(0)) revert AddressIsZero();
+        if (_deposit == 0) revert InvalidValue();
+        if (_balance == 0) revert InvalidValue();
+
         AccessControlStorage.enforceIsRole(AccessControlStorage.MANAGER_ROLE);
 
         ITemplate template = ITemplate(Clones.cloneDeterministic(PaymentStorage.layout().template, _id));
         uint amount = template.withdrawToken(_token, address(this));
-        if (_deposit + _balance != amount) revert InvalidAmount();
+        uint total = _deposit + _balance;
+        if (total > amount) revert InvalidAmount();
 
-        _subscribe(_id, _token, _buyer, _seller, _deposit, _balance);
+        PaymentStorage.Layout storage layout = PaymentStorage.layout();
+        if (!layout.registeredToken[_token]) revert InvalidToken();
+
+        Subscription storage sub = layout.subscriptions[_id];
+        sub.token = _token;
+        sub.buyer = _buyer;
+        sub.seller = _seller;
+        unchecked {
+            sub.deposit = _deposit;
+            sub.balance = _balance;
+            layout.protocolIncome[_token] += (amount - total);
+        }
+        
+        emit SubEstablished(_id, _buyer, _seller, _token, _deposit, _balance);
     }
 
     function settle(bytes32 _id, address _token, address _payer, address _receiver) external {
@@ -109,31 +126,6 @@ contract OrderFacet {
         }
 
         emit SubscriptionBilling(subIds, bills, fees);
-    }
-
-    function _subscribe(
-        bytes32 _id,
-        address _token,
-        address _buyer,
-        address _seller,
-        uint _deposit,
-        uint _balance
-    ) internal {
-        if (_deposit == 0) revert InvalidValue();
-        if (_balance == 0) revert InvalidValue();
-        PaymentStorage.Layout storage layout = PaymentStorage.layout();
-        if (!layout.registeredToken[_token]) revert InvalidToken();
-
-        Subscription storage sub = layout.subscriptions[_id];
-        sub.token = _token;
-        sub.buyer = _buyer;
-        sub.seller = _seller;
-        unchecked {
-            sub.deposit = _deposit;
-            sub.balance = _balance;
-        }
-        
-        emit SubEstablished(_id, _buyer, _seller, _token, _deposit, _balance);
     }
 
 }
