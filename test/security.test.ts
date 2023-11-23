@@ -424,7 +424,7 @@ describe("Security test", () => {
                     );
 
                 await expect(
-                    payment.increaseSubDeposit(id, ethers.utils.parseUnits("100", 6))
+                    payment.increaseSubDeposit(ethers.utils.formatBytes32String("TS"), ethers.utils.parseUnits("100", 6))
                 )
                     .to.revertedWithCustomError(
                         payment,
@@ -472,7 +472,7 @@ describe("Security test", () => {
                     );
 
                 await expect(
-                    payment.increaseSubBalance(id, ethers.utils.parseUnits("100", 6))
+                    payment.increaseSubBalance(ethers.utils.formatBytes32String("TS"), ethers.utils.parseUnits("100", 6))
                 )
                     .to.revertedWithCustomError(
                         payment,

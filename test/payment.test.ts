@@ -30,6 +30,8 @@ describe("Payment test", () => {
         await ownerFaucet.wait();
         const userFaucet = await usdt.connect(user).faucet(value);
         await userFaucet.wait();
+        const managerFaucet = await usdt.connect(manager).faucet(value);
+        await managerFaucet.wait();
 
         const ownerApprove = await usdt.approve(payment.address, value);
         await ownerApprove.wait();
@@ -126,6 +128,44 @@ describe("Payment test", () => {
             .to.eql(
                 [false, usdt.address, user.address, business.address, half, half]
             );
+    });
+
+    it("user & reseller enstablish subscription (overflow)", async () => {
+        const overflowId = ethers.utils.formatBytes32String("TS");
+        const amount = ethers.utils.parseUnits("100", 6);
+        const half = amount.div(2);
+        const predictAddress = await payment.getPredictAddress(overflowId);
+
+        const transfer = await usdt.connect(manager).transfer(predictAddress, amount.mul(2));
+        await transfer.wait();
+
+        await expect(
+            payment.connect(manager).subscribe(overflowId, usdt.address, user.address, business.address, half, half)
+        )
+            .to.emit(
+                payment,
+                "SubEstablished"
+            )
+            .withArgs(
+                overflowId,
+                user.address,
+                business.address,
+                usdt.address,
+                half,
+                half
+            );
+
+        expect(
+            await payment.getSubscription(id)
+        )
+            .to.eql(
+                [false, usdt.address, user.address, business.address, half, half]
+            );
+        
+        expect(
+            await payment.getProtocolIncome(usdt.address)
+        )
+            .to.eql(amount);
     });
 
 
