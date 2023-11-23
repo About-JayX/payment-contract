@@ -13,6 +13,7 @@ interface IPayment is IAccessControl, IDiamondCut {
     error InvalidBaseFee();
     error InvalidFeeDiscount();
     error InvalidID();
+    error InvalidSubscription();
     error ArrayMismatch();
     error AddressIsZero();
     error SubIsTerminate();
