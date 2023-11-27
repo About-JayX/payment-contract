@@ -94,7 +94,7 @@ interface IPayment is IAccessControl, IDiamondCut {
 
     function estimateServiceFee(uint _amount) external view returns (uint);
 
-    function subscribe(bytes32 _id, address _token, address _buyer, address _seller, uint _deposit, uint _balance) external;
+    function subscribe(bytes32 _id, address _token, address _buyer, address _seller, uint _deposit) external;
 
     function settle(bytes32 _id, address _token, address _from, address _receiver) external;
 
