@@ -43,7 +43,7 @@ interface IPayment is IAccessControl, IDiamondCut {
         uint fee
     );
 
-    event SubEstablished(bytes32 indexed id, address buyer, address seller, address token, uint deposit, uint balance);
+    event SubEstablished(bytes32 indexed id, address buyer, address seller, address token, uint deposit);
     event SettlementAssets(bytes32 indexed id, address payer, address receiver, address token, uint amount, uint fee);
     event SubscriptionBilling(bytes32[] ids, uint[] amounts, uint[] fees);
   

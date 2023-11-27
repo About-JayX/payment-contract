@@ -17,7 +17,7 @@ contract OrderFacet {
     error AddressIsZero();
     error ArrayMismatch();
 
-    event SubEstablished(bytes32 indexed id, address buyer, address seller, address token, uint deposit, uint balance);
+    event SubEstablished(bytes32 indexed id, address buyer, address seller, address token, uint deposit);
     event SettlementAssets(bytes32 indexed id, address payer, address receiver, address token, uint amount, uint fee);
     event SubscriptionBilling(bytes32[] ids, uint[] amounts, uint[] fees);
 
@@ -30,20 +30,18 @@ contract OrderFacet {
         return PaymentStorage.calculateServiceFee(msg.sender, _amount);
     }
 
-    function subscribe(bytes32 _id, address _token, address _buyer, address _seller, uint _deposit, uint _balance) external {
+    function subscribe(bytes32 _id, address _token, address _buyer, address _seller, uint _deposit) external {
         if (_id == bytes32(0)) revert InvalidID();
         if (_token == address(0)) revert AddressIsZero();
         if (_buyer == address(0)) revert AddressIsZero();
         if (_seller == address(0)) revert AddressIsZero();
         if (_deposit == 0) revert InvalidValue();
-        if (_balance == 0) revert InvalidValue();
 
         AccessControlStorage.enforceIsRole(AccessControlStorage.MANAGER_ROLE);
 
         ITemplate template = ITemplate(Clones.cloneDeterministic(PaymentStorage.layout().template, _id));
         uint amount = template.withdrawToken(_token, address(this));
-        uint total = _deposit + _balance;
-        if (total > amount) revert InvalidAmount();
+        if (_deposit > amount) revert InvalidAmount();
 
         PaymentStorage.Layout storage layout = PaymentStorage.layout();
         if (!layout.registeredToken[_token]) revert InvalidToken();
@@ -54,11 +52,10 @@ contract OrderFacet {
         sub.seller = _seller;
         unchecked {
             sub.deposit = _deposit;
-            sub.balance = _balance;
-            layout.protocolIncome[_token] += (amount - total);
+            layout.protocolIncome[_token] += (amount - _deposit);
         }
         
-        emit SubEstablished(_id, _buyer, _seller, _token, _deposit, _balance);
+        emit SubEstablished(_id, _buyer, _seller, _token, _deposit);
     }
 
     function settle(bytes32 _id, address _token, address _payer, address _receiver) external {
