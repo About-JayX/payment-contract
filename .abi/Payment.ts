@@ -444,13 +444,13 @@ export const paymentABI = [
             {
                 "indexed": false,
                 "internalType": "uint256",
-                "name": "deposit",
+                "name": "buyerRefund",
                 "type": "uint256"
             },
             {
                 "indexed": false,
                 "internalType": "uint256",
-                "name": "balance",
+                "name": "sellerIncome",
                 "type": "uint256"
             },
             {

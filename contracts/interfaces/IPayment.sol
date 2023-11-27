@@ -38,8 +38,8 @@ interface IPayment is IAccessControl, IDiamondCut {
         address buyer,
         address seller,
         address token,
-        uint deposit,
-        uint balance,
+        uint buyerRefund,
+        uint sellerIncome,
         uint fee
     );
 
