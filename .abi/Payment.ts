@@ -403,12 +403,6 @@ export const paymentABI = [
                 "internalType": "uint256",
                 "name": "deposit",
                 "type": "uint256"
-            },
-            {
-                "indexed": false,
-                "internalType": "uint256",
-                "name": "balance",
-                "type": "uint256"
             }
         ],
         "name": "SubEstablished",
