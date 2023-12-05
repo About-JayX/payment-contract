@@ -16,11 +16,17 @@ describe("Security test", () => {
         const faucet = await usdt.connect(user).faucet(deposit.add(balance));
         await faucet.wait();
 
-        const transfer = await usdt.connect(user).transfer(predictAddress, deposit.add(balance));
+        const transfer = await usdt.connect(user).transfer(predictAddress, deposit);
         await transfer.wait();
 
-        const subscribe = await payment.connect(manager).subscribe(id, usdt.address, user.address, business.address, deposit, balance);
+        const subscribe = await payment.connect(manager).subscribe(id, usdt.address, user.address, business.address, deposit);
         await subscribe.wait();
+
+        const approve = await usdt.connect(user).approve(payment.address, balance);
+        await approve.wait();
+
+        const increaseBalance = await payment.connect(user).increaseSubBalance(id, balance);
+        await increaseBalance.wait();
 
         return { payment, usdt, owner, manager, user, business, id, deposit, balance }
     }
@@ -508,7 +514,6 @@ describe("Security test", () => {
 
                 const id = ethers.utils.formatBytes32String("test");
                 const deposit = ethers.utils.parseUnits('1', 6);
-                const balance = ethers.utils.parseUnits('1', 6);
                 const predictAddress = await payment.getPredictAddress(id);
 
                 const faucet = await usdt.connect(user).faucet(deposit);
@@ -518,7 +523,7 @@ describe("Security test", () => {
                 await transfer.wait();
 
                 await expect(
-                    payment.connect(user).subscribe(id, usdt.address, user.address, business.address, deposit, balance)
+                    payment.connect(user).subscribe(id, usdt.address, user.address, business.address, deposit)
                 )
                     .to.revertedWithCustomError(
                         payment,
@@ -538,7 +543,7 @@ describe("Security test", () => {
                 const balance = ethers.utils.parseUnits('1', 6);
 
                 await expect(
-                    payment.connect(manager).subscribe(ethers.constants.HashZero, usdt.address, user.address, business.address, deposit, balance)
+                    payment.connect(manager).subscribe(ethers.constants.HashZero, usdt.address, user.address, business.address, deposit)
                 )
                     .to.revertedWithCustomError(
                         payment,
@@ -546,7 +551,7 @@ describe("Security test", () => {
                     );
 
                 await expect(
-                    payment.connect(manager).subscribe(id, ethers.constants.AddressZero, user.address, business.address, deposit, balance)
+                    payment.connect(manager).subscribe(id, ethers.constants.AddressZero, user.address, business.address, deposit)
                 )
                     .to.revertedWithCustomError(
                         payment,
@@ -554,7 +559,7 @@ describe("Security test", () => {
                     );
 
                 await expect(
-                    payment.connect(manager).subscribe(id, usdt.address, ethers.constants.AddressZero, business.address, deposit, balance)
+                    payment.connect(manager).subscribe(id, usdt.address, ethers.constants.AddressZero, business.address, deposit)
                 )
                     .to.revertedWithCustomError(
                         payment,
@@ -562,7 +567,7 @@ describe("Security test", () => {
                     );
 
                 await expect(
-                    payment.connect(manager).subscribe(id, usdt.address, business.address, ethers.constants.AddressZero, deposit, balance)
+                    payment.connect(manager).subscribe(id, usdt.address, business.address, ethers.constants.AddressZero, deposit)
                 )
                     .to.revertedWithCustomError(
                         payment,
@@ -570,7 +575,7 @@ describe("Security test", () => {
                     );
 
                 await expect(
-                    payment.connect(manager).subscribe(id, usdt.address, user.address, business.address, deposit, balance)
+                    payment.connect(manager).subscribe(id, usdt.address, user.address, business.address, deposit)
                 )
                     .to.revertedWithCustomError(
                         payment,
@@ -583,21 +588,20 @@ describe("Security test", () => {
 
                 const id = ethers.utils.formatBytes32String("test");
                 const deposit = ethers.utils.parseUnits('1', 6);
-                const balance = ethers.utils.parseUnits('1', 6);
                 const predictAddress = await payment.getPredictAddress(id);
 
                 const usdcFactory = await ethers.getContractFactory("MockERC20");
                 const usdc = await usdcFactory.deploy("Circle USDC", "USDC", 6);
                 await usdc.deployed();
 
-                const faucet = await usdc.connect(user).faucet(deposit.add(balance));
+                const faucet = await usdc.connect(user).faucet(deposit);
                 await faucet.wait();
 
-                const transfer = await usdc.connect(user).transfer(predictAddress, deposit.add(balance));
+                const transfer = await usdc.connect(user).transfer(predictAddress, deposit);
                 await transfer.wait();
 
                 await expect(
-                    payment.connect(manager).subscribe(id, usdc.address, user.address, business.address, deposit, balance)
+                    payment.connect(manager).subscribe(id, usdc.address, user.address, business.address, deposit)
                 )
                     .to.revertedWithCustomError(
                         payment,

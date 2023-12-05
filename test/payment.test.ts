@@ -107,7 +107,7 @@ describe("Payment test", () => {
         await transfer.wait();
 
         await expect(
-            payment.connect(manager).subscribe(id, usdt.address, user.address, business.address, half, half)
+            payment.connect(manager).subscribe(id, usdt.address, user.address, business.address, half)
         )
             .to.emit(
                 payment,
@@ -118,7 +118,6 @@ describe("Payment test", () => {
                 user.address,
                 business.address,
                 usdt.address,
-                half,
                 half
             );
 
@@ -126,7 +125,7 @@ describe("Payment test", () => {
             await payment.getSubscription(id)
         )
             .to.eql(
-                [false, usdt.address, user.address, business.address, half, half]
+                [false, usdt.address, user.address, business.address, half, ethers.BigNumber.from("0")]
             );
     });
 
@@ -136,11 +135,11 @@ describe("Payment test", () => {
         const half = amount.div(2);
         const predictAddress = await payment.getPredictAddress(overflowId);
 
-        const transfer = await usdt.connect(manager).transfer(predictAddress, amount.mul(2));
+        const transfer = await usdt.connect(manager).transfer(predictAddress, amount);
         await transfer.wait();
 
         await expect(
-            payment.connect(manager).subscribe(overflowId, usdt.address, user.address, business.address, half, half)
+            payment.connect(manager).subscribe(overflowId, usdt.address, user.address, business.address, half)
         )
             .to.emit(
                 payment,
@@ -151,52 +150,18 @@ describe("Payment test", () => {
                 user.address,
                 business.address,
                 usdt.address,
-                half,
                 half
             );
-
+            
         expect(
             await payment.getSubscription(id)
         )
             .to.eql(
-                [false, usdt.address, user.address, business.address, half, half]
+                [false, usdt.address, user.address, business.address, half, ethers.BigNumber.from("0")]
             );
         
         expect(
             await payment.getProtocolIncome(usdt.address)
-        )
-            .to.eql(amount);
-    });
-
-
-    it("owner interact billing function", async () => {
-        const amount = ethers.utils.parseUnits("20", 6);
-
-        await expect(
-            payment.connect(manager).billing(
-                [id],
-                [amount]
-            )
-        )
-            .to.emit(
-                payment,
-                "SubscriptionBilling"
-            )
-            .withArgs(
-                [id],
-                [amount],
-                [ethers.constants.Zero]
-            );
-
-        expect(
-            await payment.getSubscription(id)
-        )
-            .to.eql(
-                [false, usdt.address, user.address, business.address, ethers.utils.parseUnits("50", 6), ethers.utils.parseUnits("30", 6)]
-            );
-
-        expect(
-            await payment.getTokenBalance(business.address, usdt.address)
         )
             .to.eql(amount);
     });
@@ -223,7 +188,7 @@ describe("Payment test", () => {
             await payment.getSubscription(id)
         )
             .to.eql(
-                [false, usdt.address, user.address, business.address, ethers.utils.parseUnits("60", 6), ethers.utils.parseUnits("30", 6)]
+                [false, usdt.address, user.address, business.address, ethers.utils.parseUnits("60", 6), ethers.BigNumber.from("0")]
             );
 
         expect(
@@ -254,7 +219,7 @@ describe("Payment test", () => {
             await payment.getSubscription(id)
         )
             .to.eql(
-                [false, usdt.address, user.address, business.address, ethers.utils.parseUnits("60", 6), ethers.utils.parseUnits("40", 6)]
+                [false, usdt.address, user.address, business.address, ethers.utils.parseUnits("60", 6), ethers.utils.parseUnits("10", 6)]
             );
 
         expect(
@@ -263,9 +228,41 @@ describe("Payment test", () => {
             .to.eql(balance.sub(amount));
     });
 
+    it("owner interact billing function", async () => {
+        const amount = ethers.utils.parseUnits("5", 6);
+
+        await expect(
+            payment.connect(manager).billing(
+                [id],
+                [amount]
+            )
+        )
+            .to.emit(
+                payment,
+                "SubscriptionBilling"
+            )
+            .withArgs(
+                [id],
+                [amount],
+                [ethers.constants.Zero]
+            );
+
+        expect(
+            await payment.getSubscription(id)
+        )
+            .to.eql(
+                [false, usdt.address, user.address, business.address, ethers.utils.parseUnits("60", 6), ethers.utils.parseUnits("5", 6)]
+            );
+
+        expect(
+            await payment.getTokenBalance(business.address, usdt.address)
+        )
+            .to.eql(amount);
+    });
+
     it("manager interact terminate function", async () => {
         const v1 = ethers.utils.parseUnits("40", 6);
-        const v2 = ethers.utils.parseUnits("30", 6);
+        const v2 = ethers.utils.parseUnits("2", 6);
         const { deposit, balance } = await payment.getSubscription(id);
         const ub = await payment.getTokenBalance(user.address, usdt.address);
         const bb = await payment.getTokenBalance(business.address, usdt.address);

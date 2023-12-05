@@ -36,16 +36,20 @@ describe("Service fee test", () => {
         const amount = ethers.utils.parseUnits("80", 6);
         const predictAddress = await payment.getPredictAddress(id);
 
-        const transfer = await usdt.connect(user).transfer(predictAddress, deposit.add(balance));
+        const transfer = await usdt.connect(user).transfer(predictAddress, deposit);
         await transfer.wait();
 
-        const subscribe = await payment.connect(manager).subscribe(id, usdt.address, user.address, business.address, deposit, balance);
+        const subscribe = await payment.connect(manager).subscribe(id, usdt.address, user.address, business.address, deposit);
         await subscribe.wait();
 
-        const approve = await usdt.connect(user).approve(payment.address, amount);
+        const approve = await usdt.connect(user).approve(payment.address, balance.add(amount));
         await approve.wait();
+
         const depositBalance = await payment.connect(user).depositBalance(usdt.address, amount);
         await depositBalance.wait();
+
+        const increaseBalance = await payment.connect(user).increaseSubBalance(id, balance);
+        await increaseBalance.wait();
 
         return { payment, usdt, owner, manager, user, business, id, deposit, balance, feeRatio };
     }
