@@ -6,12 +6,10 @@ const main = async () => {
     console.log(``);
     
     const facetNames = [
-        "AccountFacet",
-        "ManagerFacet",
         "OrderFacet"
     ];
 
-    const diamond = "0x2173a446a1940462b1d2f218d95af4942e7303e6";
+    const diamond = "0x8e8bd912f95ae46623b64d4e3ffc1992afd14454";
 
     const addCut = [];
     for (const f of facetNames) {
