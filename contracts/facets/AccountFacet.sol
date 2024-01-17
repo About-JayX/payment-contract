@@ -4,9 +4,12 @@ pragma solidity ^0.8.18;
 
 import { IERC20 } from "@openzeppelin/contracts/token/ERC20/IERC20.sol";
 import { PaymentStorage } from "../storage/PaymentStorage.sol";
+import "@openzeppelin/contracts/token/ERC20/utils/SafeERC20.sol";
 import "../libraries/Structs.sol";
 
 contract AccountFacet {
+
+    using SafeERC20 for IERC20;
 
     error AddressIsZero();
     error InvalidAmount();
@@ -72,7 +75,7 @@ contract AccountFacet {
 
         PaymentStorage.Layout storage layout = PaymentStorage.layout();
         if (!layout.registeredToken[_token]) revert InvalidToken();
-        IERC20(_token).transferFrom(msg.sender, address(this), _amount);
+        IERC20(_token).safeTransferFrom(msg.sender, address(this), _amount);
         // Overflow not possible: the sum of all balances is capped by usdt totalSupply, and the sum is preserved by
         unchecked {
             layout.userAccounts[msg.sender].balances[_token] += _amount;
@@ -89,7 +92,7 @@ contract AccountFacet {
         Service storage service = layout.subscription[_id];
         if (service.terminated) revert ServiceTerminated();
 
-        IERC20(service.token).transferFrom(msg.sender, address(this), _amount);
+        IERC20(service.token).safeTransferFrom(msg.sender, address(this), _amount);
         service.security += _amount;
 
         emit DepositSecurity(msg.sender, service.token, _amount, _id);
@@ -103,7 +106,7 @@ contract AccountFacet {
         Account storage account = layout.userAccounts[msg.sender];
         if (account.balances[_token] < _amount) revert InsufficientBalance();
 
-        IERC20(_token).transfer(_to, _amount);
+        IERC20(_token).safeTransfer(_to, _amount);
         unchecked {
             account.balances[_token] -= _amount;
         }
@@ -122,7 +125,7 @@ contract AccountFacet {
         
         uint quota = _withdrawSecurityQuota(_id);
         if (quota < _amount) revert InsufficientBalance();
-        IERC20(service.token).transfer(_to, _amount);
+        IERC20(service.token).safeTransfer(_to, _amount);
 
         unchecked {
             service.security -= _amount;
