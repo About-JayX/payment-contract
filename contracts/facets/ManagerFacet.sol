@@ -5,9 +5,13 @@ pragma solidity ^0.8.18;
 import {IERC20} from "@openzeppelin/contracts/token/ERC20/IERC20.sol";
 import {PaymentStorage} from "../storage/PaymentStorage.sol";
 import {AccessControlStorage} from "../storage/AccessControlStorage.sol";
+import "@openzeppelin/contracts/token/ERC20/utils/SafeERC20.sol";
 import "../libraries/Structs.sol";
 
 contract ManagerFacet {
+    
+    using SafeERC20 for IERC20;
+
     error AddressIsZero();
     error InvalidAmount();
     error InvalidBaseFee();
@@ -106,7 +110,7 @@ contract ManagerFacet {
         unchecked {
             layout.protocolIncome[_token] -= _amount;
         }
-        IERC20(_token).transfer(_to, _amount);
+        IERC20(_token).safeTransfer(_to, _amount);
 
         emit WithdrawProtocolIncome(_token, _to, _amount);
     }

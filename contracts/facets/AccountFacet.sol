@@ -4,9 +4,12 @@ pragma solidity ^0.8.18;
 
 import {IERC20} from "@openzeppelin/contracts/token/ERC20/IERC20.sol";
 import {PaymentStorage} from "../storage/PaymentStorage.sol";
+import "@openzeppelin/contracts/token/ERC20/utils/SafeERC20.sol";
 import "../libraries/Structs.sol";
 
 contract AccountFacet {
+
+    using SafeERC20 for IERC20;
     
     error AddressIsZero();
     error InvalidAmount();
@@ -95,7 +98,7 @@ contract AccountFacet {
 
         PaymentStorage.Layout storage layout = PaymentStorage.layout();
         if (!layout.registeredToken[_token]) revert InvalidToken();
-        IERC20(_token).transferFrom(msg.sender, address(this), _amount);
+        IERC20(_token).safeTransferFrom(msg.sender, address(this), _amount);
         // Overflow not possible: the sum of all balances is capped by usdt totalSupply, and the sum is preserved by
         unchecked {
             layout.userAccounts[msg.sender].balances[_token] += _amount;
@@ -116,7 +119,7 @@ contract AccountFacet {
         Account storage account = layout.userAccounts[msg.sender];
         if (account.balances[_token] < _amount) revert InsufBalance();
 
-        IERC20(_token).transfer(_to, _amount);
+        IERC20(_token).safeTransfer(_to, _amount);
         unchecked {
             account.balances[_token] -= _amount;
         }
@@ -135,7 +138,7 @@ contract AccountFacet {
         if (sub.buyer == address(0)) revert InvalidSubscription();
         if (sub.token == address(0)) revert InvalidSubscription();
 
-        IERC20(sub.token).transferFrom(msg.sender, address(this), _amount);
+        IERC20(sub.token).safeTransferFrom(msg.sender, address(this), _amount);
         sub.deposit += _amount;
 
         emit IncreaseSubDeposit(msg.sender, sub.token, _amount, _id);
@@ -152,7 +155,7 @@ contract AccountFacet {
         if (sub.buyer == address(0)) revert InvalidSubscription();
         if (sub.token == address(0)) revert InvalidSubscription();
 
-        IERC20(sub.token).transferFrom(msg.sender, address(this), _amount);
+        IERC20(sub.token).safeTransferFrom(msg.sender, address(this), _amount);
         sub.balance += _amount;
 
         emit IncreaseSubBalance(msg.sender, sub.token, _amount, _id);
