@@ -72,7 +72,7 @@ const config: HardhatUserConfig = {
             accounts: accounts
         },
         bscTestnet: {
-            url: `https://cold-sleek-aura.bsc-testnet.discover.quiknode.pro/${BSC_TESTNET_RPC_KEY}/`,
+            url: `https://cold-sleek-aura.bsc-testnet.quiknode.pro/${BSC_TESTNET_RPC_KEY}/`,
             chainId: 97,
             accounts: accounts
         },
