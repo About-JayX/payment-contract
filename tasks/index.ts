@@ -5,7 +5,7 @@ export * from "./access/grant-owner";
 export * from "./access/grant-manager";
 export * from "./access/revoke-owner";
 export * from "./access/revoke-manager";
-export * from "./faucet-usdt";
+export * from "./faucet-erc20";
 export * from "./set-base-fee";
 export * from "./upgrade/facet";
 export * from "./register-token";
