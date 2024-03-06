@@ -2,7 +2,7 @@
 import { task, types } from "hardhat/config"
 import { get_contract_address, save_contract_address } from "../scripts/common";
 
-task("deploy-erc20", "Deploys the mock usdt contract")
+task("deploy-erc20", "Deploys the mock ERC20 contract")
     .addOptionalParam("name", "", "Tether USDT", types.string)
     .addOptionalParam("symbol", "", "USDT", types.stirng)
     .addOptionalParam("decimals", "", 6, types.int)
@@ -10,21 +10,23 @@ task("deploy-erc20", "Deploys the mock usdt contract")
     .addOptionalParam("save", "", true, types.boolean)
     .setAction(async (args) => {
 
+        const { name, symbol, decimals } = args;
+        
         console.log(`\n🌐 Deploying mock usdt contract to ${network.name}`);
 
         console.log(`\n💻 Compiling contract...\n`);;
         await run("compile");
 
         const erc20Factory = await ethers.getContractFactory("MockERC20");
-        const erc20 = await erc20Factory.deploy(args.name, args.symbol, args.decimals);
+        const erc20 = await erc20Factory.deploy(name, symbol, decimals);
 
         console.log(`\n🚧 Waiting transaction ${erc20.deployTransaction.hash} to be confirmed...`);
         await erc20.deployTransaction.wait();
 
         if (args.save) {
             let addresses = get_contract_address();
-            if (!addresses["usdt"]) addresses["usdt"] = {};
-            addresses["usdt"][network.name] = erc20.address.toLowerCase();
+            if (!addresses[symbol.toLowerCase()]) addresses[symbol.toLowerCase()] = {};
+            addresses[symbol.toLowerCase()][network.name] = erc20.address.toLowerCase();
             save_contract_address(addresses);
         }
 
@@ -38,9 +40,9 @@ task("deploy-erc20", "Deploys the mock usdt contract")
                 await run("verify:verify", {
                     address: erc20.address,
                     constructorArguments: [
-                        args.name,
-                        args.symbol,
-                        args.decimals
+                        name,
+                        symbol,
+                        decimals
                     ]
                 });
 

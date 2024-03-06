@@ -1,5 +1,5 @@
 export * from "./deploy-payment";
-export * from "./deploy-mock-usdt";
+export * from "./deploy-mock-erc20";
 export * from "./deploy-template";
 export * from "./access/grant-owner";
 export * from "./access/grant-manager";
