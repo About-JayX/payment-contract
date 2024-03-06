@@ -8,3 +8,4 @@ export * from "./access/revoke-manager";
 export * from "./faucet-usdt";
 export * from "./set-base-fee";
 export * from "./upgrade/facet";
+export * from "./register-token";
