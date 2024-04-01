@@ -12,13 +12,13 @@ task("claim-erc20", "")
 
         const accounts = await ethers.getSigners();
         const addresses = get_contract_address();
-        if (!addresses["usdt"] || !addresses["usdt"][network.name]) {
-            console.log("❗️ No found USDT address");
+        if (!addresses[token] || !addresses[token][network.name]) {
+            console.log(`❗️ No found ${token} address`);
             return;
         }
 
-        const usdt = await ethers.getContractAt("MockERC20", addresses[token][network.name]);
-        const faucet = await usdt
+        const erc20Token = await ethers.getContractAt("MockERC20", addresses[token][network.name]);
+        const faucet = await erc20Token
             .connect(accounts[account])
             .faucet(ethers.BigNumber.from(amount).mul(ethers.BigNumber.from(10).pow(decimals)));
         console.log(`🚧 Faucet tx: ${faucet.hash}`);
