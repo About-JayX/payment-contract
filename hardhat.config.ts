@@ -21,6 +21,7 @@ const {
     BSC_TESTNET_RPC_KEY,
     ARBITRUM_TESTNET_RPC_KEY,
     POLYGON_TESTNET_RPC_KEY,
+    POLYGON_AMOY_RPC_KEY,
     GAS_REPORTER_ENABLE
 } = process.env;
 
@@ -85,6 +86,11 @@ const config: HardhatUserConfig = {
             url: `https://polygon-mumbai.g.alchemy.com/v2/${POLYGON_TESTNET_RPC_KEY}`,
             chainId: 80001,
             accounts: accounts
+        },
+        polygonAmoy: {
+            url: `https://polygon-amoy.g.alchemy.com/v2/${POLYGON_AMOY_RPC_KEY}`,
+            chainId: 80002,
+            accounts: accounts,
         },
         local: {
             url: "HTTP://127.0.0.1:8545",
