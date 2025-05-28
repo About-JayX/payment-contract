@@ -73,7 +73,7 @@ const config: HardhatUserConfig = {
             accounts: accounts
         },
         bscTestnet: {
-            url: `https://cold-sleek-aura.bsc-testnet.quiknode.pro/${BSC_TESTNET_RPC_KEY}/`,
+            url: `https://bsc-testnet-rpc.publicnode.com`,
             chainId: 97,
             accounts: accounts
         },
@@ -88,9 +88,10 @@ const config: HardhatUserConfig = {
             accounts: accounts
         },
         polygonAmoy: {
-            url: `https://polygon-amoy.g.alchemy.com/v2/${POLYGON_AMOY_RPC_KEY}`,
+            url: `https://rpc-amoy.polygon.technology`,
             chainId: 80002,
             accounts: accounts,
+            gas: "auto"
         },
         local: {
             url: "HTTP://127.0.0.1:8545",
